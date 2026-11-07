@@ -1,0 +1,31 @@
+# Throughput setting: 32 MAS jobs in flight (closed loop) on 300 GSM8K questions.
+# Engines: APC off, APC on (full A100 KV cache), and APC on with the KV cache
+# capped at 11 GiB, the budget vLLM leaves on a 24 GB L4 for this model.
+suite: midterm_throughput
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+defaults: {dataset: gsm8k, n_questions: 300, n_agents: 6, rounds: 3, concurrency: 32, warmup_requests: 20}
+engines:
+  - {tag: apc_off, enable_prefix_caching: false}
+  - {tag: apc_on}
+  - {tag: apc_on_kv11g, kv_cache_memory_bytes: 11811160064}
+workloads:
+  - {topology: sc, dispatch: sequential}
+  - {topology: dense_mad, dispatch: sequential}
+  - {topology: sparse_mad, dispatch: sequential}
+  - {topology: moa, dispatch: sequential}
+  - {topology: sc, dispatch: dag}
+  - {topology: dense_mad, dispatch: dag}
+  - {topology: sparse_mad, dispatch: dag}
+  - {topology: moa, dispatch: dag}
+  - {topology: dense_mad, dispatch: dag, layout: shared}

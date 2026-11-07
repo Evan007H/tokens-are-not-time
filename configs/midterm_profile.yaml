@@ -1,0 +1,25 @@
+# Nsight Systems profiles of dense debate. Run one workload per server with
+#   python scripts/run_suite.py configs/midterm_profile.yaml --gpu 5 \
+#       --only sequential --nsys-output results/profiles/dense_seq
+# The measured jobs are wrapped in /start_profile and /stop_profile, which call
+# cudaProfilerStart/Stop so that nsys captures only that range.
+suite: midterm_profile
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+defaults: {dataset: gsm8k, n_agents: 6, rounds: 3, warmup_requests: 20, profile: true}
+engines:
+  - {tag: apc_on}
+workloads:
+  - {topology: dense_mad, dispatch: sequential, n_questions: 2, concurrency: 1}
+  - {topology: dense_mad, dispatch: dag, n_questions: 2, concurrency: 1}
+  - {topology: dense_mad, dispatch: dag, n_questions: 32, concurrency: 32}

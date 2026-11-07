@@ -1,0 +1,27 @@
+# Candidate third optimization picked from the throughput profile (decode
+# attention over long debate contexts dominates kernel time): FP8 KV cache.
+# Same workloads as the T1 rows of midterm_throughput.yaml.
+suite: midterm_fp8kv
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+  kv_cache_dtype: fp8
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+defaults: {dataset: gsm8k, n_questions: 300, n_agents: 6, rounds: 3, concurrency: 32, dispatch: dag, warmup_requests: 20}
+engines:
+  - {tag: apc_on_fp8kv}
+  - {tag: apc_on_fp8kv_kv11g, kv_cache_memory_bytes: 11811160064}
+workloads:
+  - {topology: sc}
+  - {topology: dense_mad}
+  - {topology: sparse_mad}
+  - {topology: moa}
+  - {topology: dense_mad, layout: shared}

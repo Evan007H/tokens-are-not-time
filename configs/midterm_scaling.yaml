@@ -1,0 +1,32 @@
+# Agent-count and round sweeps in the throughput setting (T1, APC on), for the
+# token-vs-GPU-time ranking across scales and as data for the cost model.
+suite: midterm_scaling
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+defaults: {dataset: gsm8k, n_questions: 300, rounds: 3, concurrency: 32, dispatch: dag, warmup_requests: 20}
+engines:
+  - {tag: apc_on}
+workloads:
+  - {topology: sc, n_agents: 4}
+  - {topology: dense_mad, n_agents: 4}
+  - {topology: sparse_mad, n_agents: 4}
+  - {topology: moa, n_agents: 4}
+  - {topology: sc, n_agents: 8}
+  - {topology: dense_mad, n_agents: 8}
+  - {topology: sparse_mad, n_agents: 8}
+  - {topology: moa, n_agents: 8}
+  - {topology: dense_mad, n_agents: 8, layout: shared}
+  - {topology: dense_mad, n_agents: 6, rounds: 2}
+  - {topology: sparse_mad, n_agents: 6, rounds: 2}
+  - {topology: dense_mad, n_agents: 6, rounds: 4}
+  - {topology: sparse_mad, n_agents: 6, rounds: 4}

@@ -1,0 +1,35 @@
+# Latency setting: one MAS job at a time (closed loop, concurrency 1).
+# Baseline = sequential dispatch (original MAD driver), APC off and on.
+# T1 = dependency-aware dispatch ("dag"); "round" = round-synchronous dispatch.
+# T2 = cache-aware layout ("shared") for dense debate.
+suite: midterm_latency
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+defaults: {dataset: gsm8k, n_questions: 50, n_agents: 6, rounds: 3, concurrency: 1, warmup_requests: 20}
+engines:
+  - {tag: apc_off, enable_prefix_caching: false}
+  - {tag: apc_on}
+workloads:
+  # baseline (both engines)
+  - {topology: sc, dispatch: sequential}
+  - {topology: dense_mad, dispatch: sequential}
+  - {topology: sparse_mad, dispatch: sequential}
+  - {topology: moa, dispatch: sequential}
+  # T1 (run with --engines apc_on)
+  - {topology: sc, dispatch: dag}
+  - {topology: dense_mad, dispatch: dag}
+  - {topology: sparse_mad, dispatch: dag}
+  - {topology: sparse_mad, dispatch: round}
+  - {topology: moa, dispatch: dag}
+  # T1 + T2
+  - {topology: dense_mad, dispatch: dag, layout: shared}

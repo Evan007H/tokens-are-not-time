@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+results/wandb/
+results/profiles/*.nsys-rep
+results/profiles/*.sqlite
+report/*.aux
+report/*.log
+report/*.bbl
+report/*.blg
+report/*.out
+.env
