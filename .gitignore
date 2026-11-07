@@ -10,3 +10,7 @@ report/*.bbl
 report/*.blg
 report/*.out
 .env
+results/runs/**/server.log
+results/runs/**/.lock
+results/profiles/
+report/sections/*.aux

@@ -15,6 +15,7 @@ import copy
 import json
 import math
 import os
+import socket
 import sys
 import time
 
@@ -47,6 +48,41 @@ def workload_name(w: dict) -> str:
     if w["topology"] == "sparse_mad" and w.get("routing") != "ring":
         name += f"-{w['routing']}"
     return name
+
+
+def claim(run_dir: str) -> bool:
+    """Atomically claim a workload so that several GPUs can share one suite.
+    A lock whose owner process is gone (same host) is treated as stale."""
+    os.makedirs(run_dir, exist_ok=True)
+    lock = os.path.join(run_dir, ".lock")
+    host = socket.gethostname()
+    for _ in range(2):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"{host} {os.getpid()} {time.time()}".encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            try:
+                owner_host, pid, _ = open(lock).read().split()
+                if owner_host == host and not os.path.exists(f"/proc/{pid}"):
+                    os.remove(lock)  # stale
+                    continue
+            except (OSError, ValueError):
+                pass
+            return False
+    return False
+
+
+def release(run_dir: str) -> None:
+    try:
+        os.remove(os.path.join(run_dir, ".lock"))
+    except FileNotFoundError:
+        pass
+
+
+def is_done(run_dir: str) -> bool:
+    return os.path.exists(os.path.join(run_dir, "summary.json"))
 
 
 def calls_per_job(w: dict) -> int:
@@ -156,6 +192,12 @@ def main():
             continue
         engine_dir = os.path.join(args.out, suite, engine["tag"])
         os.makedirs(engine_dir, exist_ok=True)
+        pending = [w for w in workloads
+                   if not (args.skip_existing and is_done(os.path.join(engine_dir, workload_name(w))))
+                   and not os.path.exists(os.path.join(engine_dir, workload_name(w), ".lock"))]
+        if args.repeat == 1 and not pending:
+            print(f"[{suite}/{engine['tag']}] nothing left to run", flush=True)
+            continue
         nsys = {"output": args.nsys_output} if args.nsys_output else None
         if nsys:
             engine = {**engine, "profiler_config": {"profiler": "cuda"}}
@@ -171,13 +213,19 @@ def main():
                         wr["seed"] = w["seed"] + rep
                     name = workload_name(wr)
                     run_dir = os.path.join(engine_dir, name)
-                    if args.skip_existing and os.path.exists(os.path.join(run_dir, "summary.json")):
+                    if args.skip_existing and is_done(run_dir):
                         print(f"  skip {name}", flush=True)
+                        continue
+                    if not claim(run_dir):
+                        print(f"  skip {name} (claimed by another worker)", flush=True)
                         continue
                     print(f"  run {name}", flush=True)
                     t0 = time.time()
-                    s = asyncio.run(run_one(server, engine, wr, sampling, run_dir, meta, suite,
-                                            not args.no_wandb, args.gpu))
+                    try:
+                        s = asyncio.run(run_one(server, engine, wr, sampling, run_dir, meta, suite,
+                                                not args.no_wandb, args.gpu))
+                    finally:
+                        release(run_dir)
                     print(f"  done {name} in {time.time() - t0:.0f}s: acc={s['accuracy']:.3f} "
                           f"gpu_s/q={s['gpu_s_per_q']:.2f} jct={s['jct_mean_s']:.2f}s "
                           f"tok/q={s['total_tok_per_q']:.0f} hit={s['srv_prefix_hit_rate']:.2f}", flush=True)

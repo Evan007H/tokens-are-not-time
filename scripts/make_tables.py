@@ -58,14 +58,16 @@ Tokens are per question. ``Cached'' is the share of prompt tokens served from th
 ``prefill'' is the share of job time with a call waiting for its first token; ``batch'' is the mean
 number of running sequences in the engine.}
 \label{tab:latency}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrrrrr}
 \toprule
 Topology & Configuration & Acc. & Prompt (k) & Output (k) & Cached & JCT (s) & p95 (s) & Prefill & Batch & kJ/q \\
 \midrule
 """ + body + r"""
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 """)
 
@@ -101,27 +103,114 @@ GPU-s/q is the steady-state GPU time per question; goodput counts questions per 
 finishes within """ + f"{slo_s:.0f}" + r""" s. ``Recomp.'' is prompt tokens per question that were not served from
 the prefix cache; ``KV max'' is the peak KV-cache usage.}
 \label{tab:throughput}
-\small
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lllrrrrrrrrrr}
 \toprule
 Topology & Engine & Dispatch & Acc. & GPU-s/q & Goodput & Recomp. (k) & Output (k) & Hit & Batch & KV max & Preempt. & J/q \\
 \midrule
 """ + body + r"""
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
+""")
+
+
+def kvpath_table(df: pd.DataFrame) -> str:
+    """T1 (and T1+T2) at 32 jobs across attention backend, KV dtype, and KV budget."""
+    engines = [("midterm_throughput", "apc_on", "FA2", "BF16", "62"),
+               ("midterm_fp8kv", "apc_on_flashinfer_bf16", "FlashInfer", "BF16", "62"),
+               ("midterm_fp8kv", "apc_on_fp8kv", "FlashInfer", "FP8", "62"),
+               ("midterm_throughput", "apc_on_kv11g", "FA2", "BF16", "11"),
+               ("midterm_fp8kv", "apc_on_flashinfer_bf16_kv11g", "FlashInfer", "BF16", "11"),
+               ("midterm_fp8kv", "apc_on_fp8kv_kv11g", "FlashInfer", "FP8", "11")]
+    rows = []
+    for t in TOPOS:
+        for opt in (["T1", "T1+T2"] if t == "dense_mad" else ["T1"]):
+            cells = []
+            for suite, eng, *_ in engines:
+                r = df[(df["suite"] == suite) & (df["engine"] == eng) & (df["topology"] == t) & (df["opt"] == opt)]
+                if r.empty:
+                    cells.append("--")
+                else:
+                    r = r.iloc[0]
+                    mark = r"$^\dagger$" if r["srv_preemptions"] > 0 else ""
+                    cells.append(fmt(r["gpu_s_per_q_steady"], 2) + mark)
+            name = TOPO_LABEL[t] + (" + T2" if opt == "T1+T2" else "")
+            rows.append(" & ".join([name] + cells) + r" \\")
+    return (r"""\begin{table}[t]
+\centering
+\caption{GPU-seconds per question at 32 jobs under T1 for each attention backend and KV-cache dtype,
+with the full A100 KV budget (left three columns, 62~GiB BF16 or 900k FP8 tokens) and an 11~GiB budget
+(right three). $^\dagger$: the scheduler preempted requests in this run.}
+\label{tab:kvpath}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Full KV budget} & \multicolumn{3}{c}{11 GiB KV budget} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Topology (T1) & FA2 & FI & FI FP8 & FA2 & FI & FI FP8 \\
+\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
+""")
+
+
+def nsys_table() -> str | None:
+    p = os.path.join(REPO, "results", "tables", "nsys_summary.json")
+    if not os.path.exists(p):
+        return None
+    import json
+
+    rows = []
+    label = {"gsm8k-dense_mad-N6R3-sequential-baseline-C1-q2-s0": "Baseline, 1 job",
+             "gsm8k-dense_mad-N6R3-dag-baseline-C1-q2-s0": "T1, 1 job",
+             "gsm8k-dense_mad-N6R3-dag-baseline-C32-q32-s0": "T1, 32 jobs"}
+    for r in json.load(open(p)):
+        if r.get("workload") not in label:
+            continue
+        sh = r["share"]
+        rows.append(" & ".join([label[r["workload"]], fmt(r["kernel_busy_frac"], pct=True),
+                                fmt(sh.get("gemm", 0), pct=True), fmt(sh.get("attention", 0) + sh.get("kv-cache write", 0), pct=True),
+                                fmt(sh.get("norm/act/rope", 0) + sh.get("other", 0), pct=True),
+                                fmt(sh.get("sampling", 0), pct=True)]) + r" \\")
+    return (r"""\begin{table}[t]
+\centering
+\caption{Nsight Systems kernel time for dense MAD ($N{=}6$, $R{=}3$, APC on) over the measured jobs.
+``Busy'' is total kernel time divided by the wall time of the measured window.}
+\label{tab:nsys}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & Busy & GEMM & Attention & Other & Sampling \\
+\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule
+\end{tabular}}
+\end{table}
 """)
 
 
 def accuracy_tests(df: pd.DataFrame) -> pd.DataFrame:
     """McNemar tests of each optimized configuration against its baseline (same questions)."""
     out = []
-    for suite in ["midterm_throughput", "midterm_mmlupro", "midterm_latency"]:
+    # FP8 / FlashInfer runs use the same 300 GSM8K questions as the throughput suite,
+    # so they are compared with the throughput suite's baseline.
+    base_suite = {"midterm_fp8kv": "midterm_throughput"}
+    for suite in ["midterm_throughput", "midterm_fp8kv", "midterm_mmlupro", "midterm_latency"]:
         d = df[df["suite"] == suite]
+        b_all = df[df["suite"] == base_suite.get(suite, suite)]
         for t in TOPOS:
-            base = d[(d["topology"] == t) & (d["opt"] == "baseline") & (d["engine"] == "apc_on")]
+            base = b_all[(b_all["topology"] == t) & (b_all["opt"] == "baseline") & (b_all["engine"] == "apc_on")]
             if base.empty:
-                base = d[(d["topology"] == t) & (d["opt"] == "T1") & (d["engine"] == "apc_on")]
+                base = b_all[(b_all["topology"] == t) & (b_all["opt"] == "T1") & (b_all["engine"] == "apc_on")]
             if base.empty:
                 continue
             b = load_jobs(base.iloc[0]["run_dir"]).set_index("qid")["correct"].astype(int)
@@ -142,6 +231,11 @@ def main():
         open(os.path.join(OUT, "latency.tex"), "w").write(latency_table(df))
     if (df["suite"] == "midterm_throughput").any():
         open(os.path.join(OUT, "throughput.tex"), "w").write(throughput_table(df, slo_s=60.0))
+    t = nsys_table()
+    if t:
+        open(os.path.join(OUT, "nsys.tex"), "w").write(t)
+    if (df["suite"] == "midterm_fp8kv").any():
+        open(os.path.join(OUT, "kvpath.tex"), "w").write(kvpath_table(df))
     t = accuracy_tests(df)
     if len(t):
         t.to_csv(os.path.join(REPO, "results", "tables", "mcnemar.csv"), index=False, float_format="%.4g")

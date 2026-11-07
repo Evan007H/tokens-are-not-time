@@ -100,25 +100,38 @@ class WandbRun:
     def log_series(self, prefix: str, cols, rows, every: int = 1) -> None:
         if self.run is None or not rows:
             return
-        t0 = rows[0][0]
-        for k, r in enumerate(rows):
-            if k % every:
-                continue
-            self.run.log({f"{prefix}/{c}": v for c, v in zip(cols, r)} | {f"{prefix}/elapsed_s": r[0] - t0})
+        try:
+            t0 = rows[0][0]
+            for k, r in enumerate(rows):
+                if k % every:
+                    continue
+                self.run.log({f"{prefix}/{c}": v for c, v in zip(cols, r)} | {f"{prefix}/elapsed_s": r[0] - t0})
+        except Exception as e:  # pragma: no cover
+            print(f"[wandb series skipped: {type(e).__name__}: {e}]")
 
     def log_table(self, key: str, rows: list[dict]) -> None:
+        """Log a table; lists/None become strings so column types stay consistent.
+        W&B problems never abort a run: the local run directory is the record."""
         if self.run is None or not rows:
             return
-        import wandb
+        try:
+            import wandb
 
-        cols = list(rows[0].keys())
-        self.run.log({key: wandb.Table(columns=cols, data=[[r.get(c) for c in cols] for r in rows])})
+            cols = list(rows[0].keys())
+            def cell(v):
+                return json.dumps(v) if isinstance(v, (list, dict)) or v is None else v
+            self.run.log({key: wandb.Table(columns=cols, data=[[cell(r.get(c)) for c in cols] for r in rows])})
+        except Exception as e:  # pragma: no cover
+            print(f"[wandb table skipped: {type(e).__name__}: {e}]")
 
     def finish(self, summary: dict) -> None:
         if self.run is None:
             return
-        self.run.summary.update({k: v for k, v in summary.items() if isinstance(v, (int, float, str, bool))})
-        self.run.finish()
+        try:
+            self.run.summary.update({k: v for k, v in summary.items() if isinstance(v, (int, float, str, bool))})
+            self.run.finish()
+        except Exception as e:  # pragma: no cover
+            print(f"[wandb finish failed: {type(e).__name__}: {e}]")
 
 
 def _netrc_has_wandb() -> bool:

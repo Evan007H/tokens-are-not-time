@@ -16,9 +16,14 @@ engine:
   kv_cache_dtype: fp8
 sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
 defaults: {dataset: gsm8k, n_questions: 300, n_agents: 6, rounds: 3, concurrency: 32, dispatch: dag, warmup_requests: 20}
+# On sm80 vLLM serves an FP8 KV cache with the FlashInfer backend (FlashAttention 2
+# has no FP8 KV path), so a BF16 FlashInfer engine is the control that isolates
+# the KV dtype from the attention-kernel change.
 engines:
   - {tag: apc_on_fp8kv}
   - {tag: apc_on_fp8kv_kv11g, kv_cache_memory_bytes: 11811160064}
+  - {tag: apc_on_flashinfer_bf16, kv_cache_dtype: auto, attention_backend: FLASHINFER}
+  - {tag: apc_on_flashinfer_bf16_kv11g, kv_cache_dtype: auto, attention_backend: FLASHINFER, kv_cache_memory_bytes: 11811160064}
 workloads:
   - {topology: sc}
   - {topology: dense_mad}
