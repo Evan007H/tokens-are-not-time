@@ -23,10 +23,11 @@ where the time of a MAS job goes, and only then apply optimizations that the
 profile supports.
 
 This midpoint report describes the measurement harness (Section~\ref{sec:setup}),
-the baseline and profile of four topologies on GSM8K and MMLU-Pro, and the first
-two optimizations: dependency-aware concurrent dispatch (T1) and a cache-aware
-context layout for dense debate (T2) (Sections~\ref{sec:method}
-and~\ref{sec:results}).
+the baseline and profile of four topologies on GSM8K and MMLU-Pro, the first two
+optimizations, dependency-aware concurrent dispatch (T1) and a cache-aware context
+layout for dense debate (T2), and first measurements of a third that the
+throughput profile pointed to: the attention backend and KV-cache data type
+(Sections~\ref{sec:method} and~\ref{sec:results}).
 
 \textbf{Change of platform.} The proposal planned a single NVIDIA L4. We moved the
 study to one NVIDIA A100-SXM4-80GB in a lab server that the team lead can use at
