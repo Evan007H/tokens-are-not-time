@@ -7,9 +7,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ENTITY=${1:-}
-ARGS=(--project tokens-are-not-time --include-offline)
+ARGS=(--project tokens-are-not-time --yes)
 [ -n "$ENTITY" ] && ARGS+=(--entity "$ENTITY")
 shopt -s nullglob
 runs=(results/wandb/wandb/offline-run-*)
 echo "syncing ${#runs[@]} offline runs"
+# Already-synced runs are skipped, so the script can be rerun after new experiments.
 wandb sync "${ARGS[@]}" "${runs[@]}"
