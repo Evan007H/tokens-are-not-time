@@ -24,8 +24,8 @@ sequence during decode.
 over 300 questions. (2) Open-loop Poisson arrivals and goodput under a job-level
 latency target. (3) A cost model that predicts GPU-seconds per question from
 recomputed prefill tokens, decode tokens, decode context length, and concurrency,
-fitted on half the configurations (including the agent-count and round sweeps) and
-tested on the rest. (4) FlashInfer as the default backend for all optimized runs, FP8 KV only
+fitted on half the configurations (including the agent-count and round sweeps,
+which are already measured) and tested on the rest. (4) FlashInfer as the default backend for all optimized runs, FP8 KV only
 under capacity pressure, and layout variants of T2 that keep answers short. (5) Optional: the main configurations on a real L4.
 
 \textbf{Contributions so far.} X.~Hu built the measurement harness (driver,

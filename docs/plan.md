@@ -90,9 +90,9 @@ optimization under way. Concretely:
 `report/main.pdf`). The profile also chose a third technique: under load the
 attention kernel dominates, and switching vLLM from FlashAttention 2 to
 FlashInfer cuts 30 to 42% of GPU time for the communicating topologies, while an
-FP8 KV cache helps only when KV capacity binds. Still running or queued:
-MMLU-Pro with APC off, FlashInfer at 11 GiB, and the agent-count and round sweep
-(`configs/midterm_scaling.yaml`).
+FP8 KV cache helps only when KV capacity binds. MMLU-Pro with APC off,
+FlashInfer at 11 GiB, and the agent-count and round sweep
+(`configs/midterm_scaling.yaml`) finished the same morning and are in the report.
 
 ## 5. Midterm experiment matrix
 

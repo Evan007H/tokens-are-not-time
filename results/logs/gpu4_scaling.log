@@ -1,0 +1,27 @@
+[midterm_scaling] GPU 4: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_scaling/apc_on] starting vLLM on GPU 4 port 8104
+[midterm_scaling/apc_on] ready after 52s
+  skip gsm8k-sc-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-sparse_mad-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-moa-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-sc-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N8R3-dag-baseline-C32-q300-s0 (claimed by another worker)
+  skip gsm8k-sparse_mad-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-moa-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N8R3-dag-shared-C32-q300-s0 (claimed by another worker)
+  skip gsm8k-dense_mad-N6R2-dag-baseline-C32-q300-s0
+  skip gsm8k-sparse_mad-N6R2-dag-baseline-C32-q300-s0 (claimed by another worker)
+  run gsm8k-dense_mad-N6R4-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R4-dag-baseline-C32-q300-s0 in 2796s: acc=0.933 gpu_s/q=9.21 jct=281.19s tok/q=79517 hit=0.14
+  skip gsm8k-sparse_mad-N6R4-dag-baseline-C32-q300-s0

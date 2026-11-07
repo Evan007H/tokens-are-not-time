@@ -14,10 +14,10 @@ with the full A100 KV budget (left three columns, 62~GiB BF16 or 900k FP8 tokens
 Topology (T1) & FA2 & FI & FI FP8 & FA2 & FI & FI FP8 \\
 \midrule
 SC & 0.24 & 0.22 & 0.23 & 0.25 & 0.22 & 0.23 \\
-Dense MAD & 4.50$^\dagger$ & 2.89$^\dagger$ & 2.18 & 4.85$^\dagger$ & -- & 3.44$^\dagger$ \\
-Dense MAD + T2 & 2.55 & 1.47 & 1.78 & 3.04$^\dagger$ & -- & 1.78$^\dagger$ \\
-Sparse MAD & 2.02 & 1.41 & 1.32 & 2.78$^\dagger$ & -- & 1.85$^\dagger$ \\
-MoA & 1.31 & 0.90 & 1.04 & 1.33$^\dagger$ & -- & 1.06 \\
+Dense MAD & 4.50$^\dagger$ & 2.89$^\dagger$ & 2.18 & 4.85$^\dagger$ & 4.04$^\dagger$ & 3.44$^\dagger$ \\
+Dense MAD + T2 & 2.55 & 1.47 & 1.78 & 3.04$^\dagger$ & 1.92$^\dagger$ & 1.78$^\dagger$ \\
+Sparse MAD & 2.02 & 1.41 & 1.32 & 2.78$^\dagger$ & 2.27$^\dagger$ & 1.85$^\dagger$ \\
+MoA & 1.31 & 0.90 & 1.04 & 1.33$^\dagger$ & 0.95$^\dagger$ & 1.06 \\
 \bottomrule
 \end{tabular}}
 \end{table}

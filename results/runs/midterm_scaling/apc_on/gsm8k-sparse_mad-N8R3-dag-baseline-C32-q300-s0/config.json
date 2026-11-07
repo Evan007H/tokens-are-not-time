@@ -1,0 +1,59 @@
+{
+  "dataset": "gsm8k",
+  "n_questions": 300,
+  "subset_seed": 0,
+  "seed": 0,
+  "topology": "sparse_mad",
+  "n_agents": 8,
+  "rounds": 3,
+  "layout": "baseline",
+  "routing": "ring",
+  "degree": 2,
+  "dispatch": "dag",
+  "concurrency": 32,
+  "arrival_rate": null,
+  "warmup_requests": 20,
+  "profile": false,
+  "engine": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "served_model_name": "qwen3-4b",
+    "dtype": "bfloat16",
+    "max_model_len": 32768,
+    "gpu_memory_utilization": 0.9,
+    "seed": 0,
+    "enable_prefix_caching": true,
+    "enable_prompt_tokens_details": true,
+    "enable_mfu_metrics": true,
+    "tag": "apc_on"
+  },
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "max_tokens": 1024
+  },
+  "suite": "midterm_scaling",
+  "env": {
+    "hostname": "tea",
+    "gpu_index": 7,
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "gpu_memory_gb": 80.0,
+    "gpu_power_limit_w": 400.0,
+    "driver_version": "620.70.06",
+    "cuda_driver_version": 13050,
+    "python": "3.12.16",
+    "vllm": "0.32.0",
+    "torch": "2.13.0",
+    "transformers": "5.19.0",
+    "flashinfer": "0.7.0.post1",
+    "cpu": "x86_64",
+    "git": {
+      "commit": "05258662ba993e042d901bfdea8dd8d5a8980818",
+      "dirty": true
+    },
+    "cuda_runtime": "13.0"
+  },
+  "warmup_jobs": 1,
+  "n_gpus": 1
+}

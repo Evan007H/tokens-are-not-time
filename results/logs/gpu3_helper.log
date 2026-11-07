@@ -44,3 +44,18 @@
     30/300 jobs
     60/300 jobs
     90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N8R3-dag-baseline-C32-q300-s0 in 2687s: acc=0.923 gpu_s/q=8.88 jct=271.32s tok/q=73706 hit=0.09
+  skip gsm8k-sparse_mad-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-moa-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N8R3-dag-shared-C32-q300-s0 (claimed by another worker)
+  skip gsm8k-dense_mad-N6R2-dag-baseline-C32-q300-s0
+  skip gsm8k-sparse_mad-N6R2-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N6R4-dag-baseline-C32-q300-s0 (claimed by another worker)
+  skip gsm8k-sparse_mad-N6R4-dag-baseline-C32-q300-s0 (claimed by another worker)

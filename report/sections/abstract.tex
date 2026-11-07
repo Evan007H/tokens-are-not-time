@@ -17,8 +17,8 @@ more tokens, while on GSM8K it also makes answers 16\% longer. Following the pro
 switching vLLM's attention backend from FlashAttention~2 to FlashInfer lowers GPU
 time by another 30 to 42\% for the communicating topologies, while an FP8 KV cache
 helps only where capacity binds. With these changes dense debate costs within 4\%
-of sparse debate's GPU time under load, and no more with an L4-sized 11~GiB KV
-cache, while using 76\% more tokens. Across serving configurations the cost of a
+of sparse debate's GPU time under load and 15\% less with an L4-sized 11~GiB KV
+cache, while using 75\% more tokens. Across serving configurations the cost of a
 topology relative to dense debate changes by up to 7$\times$, which token counts
 cannot predict.
 \end{abstract}

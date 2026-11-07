@@ -8,3 +8,35 @@
     30/300 jobs
     60/300 jobs
     90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0 in 710s: acc=0.923 gpu_s/q=2.28 jct=68.19s tok/q=26357 hit=0.11
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s0 in 312s: acc=0.923 gpu_s/q=0.97 jct=28.64s tok/q=20285 hit=0.73
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0 in 598s: acc=0.920 gpu_s/q=1.91 jct=56.96s tok/q=46055 hit=0.80

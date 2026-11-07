@@ -77,3 +77,54 @@
   done gsm8k-sc-N6R3-dag-baseline-C32-q300-s0 in 79s: acc=0.917 gpu_s/q=0.23 jct=6.67s tok/q=2627 hit=0.77
   run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0
     30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0 in 1218s: acc=0.930 gpu_s/q=3.96 jct=120.61s tok/q=43350 hit=0.07
+  skip gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+  skip gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0 (claimed by another worker)
+[midterm_scaling] GPU 2: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_scaling/apc_on] starting vLLM on GPU 2 port 8102
+[midterm_scaling/apc_on] ready after 52s
+  skip gsm8k-sc-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-sparse_mad-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-moa-N4R3-dag-baseline-C32-q300-s0
+  skip gsm8k-sc-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N8R3-dag-baseline-C32-q300-s0 (claimed by another worker)
+  skip gsm8k-sparse_mad-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-moa-N8R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N8R3-dag-shared-C32-q300-s0 (claimed by another worker)
+  run gsm8k-dense_mad-N6R2-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R2-dag-baseline-C32-q300-s0 in 523s: acc=0.920 gpu_s/q=1.69 jct=50.41s tok/q=17819 hit=0.22
+  run gsm8k-sparse_mad-N6R2-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R2-dag-baseline-C32-q300-s0 in 318s: acc=0.927 gpu_s/q=1.00 jct=29.53s tok/q=11696 hit=0.39
+  skip gsm8k-dense_mad-N6R4-dag-baseline-C32-q300-s0 (claimed by another worker)
+  skip gsm8k-sparse_mad-N6R4-dag-baseline-C32-q300-s0 (claimed by another worker)

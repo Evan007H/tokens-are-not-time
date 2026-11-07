@@ -92,7 +92,10 @@ even though answers are again 18\% longer. On the prefill-heavy MMLU-Pro workloa
 T2 cuts dense MAD's GPU time by 32\% (0.69 to 0.47), its peak KV usage from 42\% to
 13\%, and its inter-token latency from 60.5 to 39.4~ms, which brings dense MAD within
 5\% of sparse MAD (0.45) although dense MAD still uses 50\% more tokens (19.1k vs.\
-12.7k per question). The output-length effect on GSM8K is invisible in a prefill
+12.7k per question). On this workload APC matters more than on GSM8K: with sequential
+dispatch it saves 26\% of both debates' GPU time (12 to 14\% on GSM8K), and under T1
+32 to 51\% across the four topologies. T2 depends on it: with APC off, dense MAD with T2
+costs 1.28, no better than without T2 (1.22). The output-length effect on GSM8K is invisible in a prefill
 analysis and visible only because we measure time; layout variants that restore
 the revise-not-re-solve behavior are a next step.
 
@@ -123,6 +126,16 @@ they are within 1\%, and a topology's cost relative to dense MAD changes with th
 serving configuration by up to 7$\times$ (SC: 0.05 to 0.36), which token counts do
 not predict.
 
+The agent-count and round sweep (T1, 32 jobs, full KV cache) shows that the error
+of token counts changes sign with scale. With 4 agents sparse MAD costs 0.80 of
+dense MAD's GPU time and 0.82 of its tokens; with 8 agents it costs 0.30 of the GPU
+time but 0.48 of the tokens, because dense MAD's 8 agents no longer fit in the KV
+cache (172 preemptions) and its GPU time grows faster than its tokens (2.1$\times$ vs.\
+1.7$\times$ from 6 to 8 agents). Four rounds instead of three have the same effect
+(171 preemptions). T2 again removes the overflow: with 8 agents it cuts dense MAD's
+GPU time by 57\% (9.28 to 4.00). One job at a time, token counts overstate what
+sparse topologies save; under load and at larger scale they can understate it.
+
 \subsection{KV-cache capacity (11~GiB)}
 \label{sec:kvcap}
 
@@ -133,13 +146,14 @@ capacity problem. Under T1, sparse MAD becomes 38\% more expensive (2.02 to 2.78
 1{,}120 preemptions) and dense MAD 8\% (4.50 to 4.85, already capacity-bound), and the
 prefix-cache hit rate collapses to 7 to 11\% as agents' histories are evicted. With
 T2 dense MAD costs 3.04, 9\% more than sparse MAD although it uses 76\% more tokens
-(46.4k vs.\ 26.3k per question). With an FP8 KV cache at the same 11~GiB, dense MAD
-with T2 costs 1.78, the same as with the full A100 cache, against 1.85 for sparse
-MAD (Table~\ref{tab:kvpath}). This is the reversal the proposal anticipated: when
-KV capacity limits concurrency, the dense topology with a shared layout is no more
-expensive than the sparse one. With a single seed, a 4\% difference is within
-run-to-run variation, so we read this as parity, not a win, until the three-seed
-runs.
+(46.4k vs.\ 26.3k per question). The attention backend changes the outcome. With
+FlashInfer and the same BF16 cache, dense MAD with T2 costs 1.92 against 2.27 for
+sparse MAD, 15\% less; with an FP8 cache it costs 1.78 against 1.85, the same as
+with the full A100 cache (Table~\ref{tab:kvpath}). This is the reversal the
+proposal anticipated: when KV capacity limits concurrency, sparse MAD's agents each
+hold their own context and are preempted (1{,}230 preemptions with FlashInfer),
+while dense MAD's agents share one prefix per round. All of this rests on a single
+seed; the three-seed runs will show whether the 15\% gap holds.
 
 \subsection{Third technique: attention backend and FP8 KV cache}
 
@@ -168,7 +182,7 @@ second half.
 \label{sec:acc}
 
 We compare every optimized configuration with its baseline (APC on, sequential
-dispatch, original layout) on the same questions with exact McNemar tests. Of 51
+dispatch, original layout) on the same questions with exact McNemar tests. Of 63
 tests, one has $p<0.05$: MoA with FP8 KV and an 11~GiB cache answers 93.7\% against
 91.3\% for its baseline, in favor of the optimized configuration ($p=0.04$); no test
 survives a Holm--Bonferroni correction, and no optimization lowers accuracy

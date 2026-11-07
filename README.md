@@ -46,9 +46,10 @@ Full tables: `results/tables/all_runs.csv` and the report.
   FlashInfer attention cuts 30 to 42% more; an FP8 KV cache helps only when
   capacity binds.
 * With these changes dense debate is within 4% of sparse debate's GPU time
-  (1.47 vs 1.41) while using 76% more tokens; with an L4-sized 11 GiB KV cache
-  and FP8 it is no more expensive (1.78 vs 1.85).
-* No optimization changed accuracy measurably (51 paired McNemar tests, none
+  (1.47 vs 1.41) while using 76% more tokens; with an L4-sized 11 GiB KV cache it
+  is 15% cheaper than sparse debate (1.92 vs 2.27, FlashInfer, BF16), because
+  sparse debate's per-agent contexts no longer fit.
+* No optimization changed accuracy measurably (63 paired McNemar tests, none
   significant after correction).
 
 ## Setup
