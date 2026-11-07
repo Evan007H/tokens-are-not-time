@@ -1,0 +1,51 @@
+[midterm_latency] GPU 2: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_latency/apc_off] starting vLLM on GPU 2 port 8102
+[midterm_latency/apc_off] ready after 88s
+  run gsm8k-sc-N6R3-sequential-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sc-N6R3-sequential-baseline-C1-q50-s0 in 714s: acc=0.900 gpu_s/q=13.10 jct=13.09s tok/q=2422 hit=0.00
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s0 in 1927s: acc=0.900 gpu_s/q=36.57 jct=36.57s tok/q=39795 hit=0.00
+  run gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s0 in 1794s: acc=0.940 gpu_s/q=33.99 jct=33.99s tok/q=23932 hit=0.00
+  run gsm8k-moa-N6R3-sequential-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-moa-N6R3-sequential-baseline-C1-q50-s0 in 1529s: acc=0.920 gpu_s/q=29.09 jct=29.09s tok/q=18597 hit=0.00

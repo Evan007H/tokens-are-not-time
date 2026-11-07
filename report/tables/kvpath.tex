@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{GPU-seconds per question at 32 jobs under T1 for each attention backend and KV-cache dtype,
+with the full A100 KV budget (left three columns, 62~GiB BF16 or 900k FP8 tokens) and an 11~GiB budget
+(right three). $^\dagger$: the scheduler preempted requests in this run.}
+\label{tab:kvpath}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Full KV budget} & \multicolumn{3}{c}{11 GiB KV budget} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Topology (T1) & FA2 & FI & FI FP8 & FA2 & FI & FI FP8 \\
+\midrule
+SC & 0.24 & 0.22 & 0.23 & 0.25 & 0.22 & 0.23 \\
+Dense MAD & 4.50$^\dagger$ & 2.89$^\dagger$ & 2.18 & 4.85$^\dagger$ & -- & 3.44$^\dagger$ \\
+Dense MAD + T2 & 2.55 & 1.47 & 1.78 & 3.04$^\dagger$ & -- & 1.78$^\dagger$ \\
+Sparse MAD & 2.02 & 1.41 & 1.32 & 2.78$^\dagger$ & -- & 1.85$^\dagger$ \\
+MoA & 1.31 & 0.90 & 1.04 & 1.33$^\dagger$ & -- & 1.06 \\
+\bottomrule
+\end{tabular}}
+\end{table}

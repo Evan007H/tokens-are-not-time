@@ -1,0 +1,46 @@
+\begin{table*}[t]
+\centering
+\caption{Throughput setting: 32 jobs in flight, 300 GSM8K questions, $N{=}6$, $R{=}3$, one A100, one seed.
+GPU-s/q is the steady-state GPU time per question; goodput counts questions per minute whose job
+finishes within 60 s. ``Recomp.'' is prompt tokens per question that were not served from
+the prefix cache; ``KV max'' is the peak KV-cache usage.}
+\label{tab:throughput}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrrrrrrr}
+\toprule
+Topology & Engine & Dispatch & Acc. & GPU-s/q & Goodput & Recomp. (k) & Output (k) & Hit & Batch & KV max & Preempt. & J/q \\
+\midrule
+SC & APC off & baseline & 91\% & 0.60 & 85 & 0.6 & 2.00 & 0\% & 27 & 3\% & 0 & 212 \\
+ & APC off & T1 & 92\% & 0.26 & 217 & 0.6 & 1.98 & 0\% & 147 & 15\% & 0 & 106 \\
+ & APC on & baseline & 91\% & 0.58 & 87 & 0.1 & 1.99 & 77\% & 27 & 3\% & 0 & 201 \\
+ & APC on & T1 & 91\% & 0.24 & 221 & 0.1 & 1.98 & 77\% & 141 & 12\% & 0 & 98 \\
+ & 11 GiB KV & baseline & 92\% & 0.58 & 89 & 0.1 & 1.99 & 77\% & 27 & 18\% & 0 & 210 \\
+ & 11 GiB KV & T1 & 91\% & 0.25 & 233 & 0.1 & 2.00 & 77\% & 147 & 71\% & 0 & 100 \\
+\midrule
+Dense MAD & APC off & baseline & 93\% & 5.54 & 0 & 38.5 & 5.08 & 0\% & 29 & 30\% & 0 & 1,900 \\
+ & APC off & T1 & 93\% & 5.40 & 1 & 38.7 & 5.11 & 0\% & 140 & 100\% & 78 & 2,124 \\
+ & APC on & baseline & 93\% & 4.85 & 1 & 26.1 & 5.05 & 32\% & 29 & 26\% & 0 & 1,655 \\
+ & APC on & T1 & 92\% & 4.50 & 2 & 28.0 & 5.05 & 27\% & 148 & 100\% & 59 & 1,726 \\
+ & APC on & T1+T2 & 92\% & 2.55 & 12 & 6.0 & 5.98 & 85\% & 157 & 42\% & 0 & 1,005 \\
+ & 11 GiB KV & baseline & 93\% & 5.71 & 1 & 36.7 & 5.02 & 4\% & 26 & 100\% & 242 & 1,899 \\
+ & 11 GiB KV & T1 & 92\% & 4.85 & 1 & 35.6 & 5.01 & 7\% & 32 & 100\% & 610 & 1,717 \\
+ & 11 GiB KV & T1+T2 & 92\% & 3.04 & 3 & 8.1 & 5.99 & 80\% & 88 & 100\% & 2,813 & 1,126 \\
+\midrule
+Sparse MAD & APC off & baseline & 93\% & 3.46 & 3 & 21.3 & 5.04 & 0\% & 28 & 15\% & 0 & 1,191 \\
+ & APC off & T1 & 93\% & 2.75 & 10 & 21.3 & 5.03 & 0\% & 150 & 81\% & 0 & 1,094 \\
+ & APC on & baseline & 93\% & 2.99 & 6 & 10.0 & 5.02 & 53\% & 28 & 16\% & 0 & 1,008 \\
+ & APC on & T1 & 93\% & 2.02 & 19 & 9.4 & 5.05 & 56\% & 150 & 77\% & 0 & 801 \\
+ & 11 GiB KV & baseline & 93\% & 3.31 & 4 & 18.7 & 4.98 & 12\% & 28 & 85\% & 0 & 1,181 \\
+ & 11 GiB KV & T1 & 92\% & 2.78 & 3 & 18.9 & 5.01 & 11\% & 54 & 100\% & 1,115 & 1,027 \\
+\midrule
+MoA & APC off & baseline & 92\% & 3.01 & 6 & 16.1 & 4.25 & 0\% & 29 & 19\% & 0 & 1,008 \\
+ & APC off & T1 & 92\% & 2.29 & 15 & 16.1 & 4.25 & 0\% & 121 & 79\% & 0 & 890 \\
+ & APC on & baseline & 91\% & 2.55 & 10 & 4.3 & 4.28 & 73\% & 28 & 18\% & 0 & 813 \\
+ & APC on & T1 & 92\% & 1.31 & 38 & 4.3 & 4.24 & 73\% & 119 & 22\% & 0 & 514 \\
+ & 11 GiB KV & baseline & 93\% & 2.53 & 10 & 4.3 & 4.26 & 73\% & 29 & 96\% & 0 & 841 \\
+ & 11 GiB KV & T1 & 92\% & 1.33 & 37 & 4.3 & 4.22 & 73\% & 111 & 100\% & 918 & 523 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

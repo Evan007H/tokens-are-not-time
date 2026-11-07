@@ -1,0 +1,73 @@
+[midterm_scaling] GPU 7: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_scaling/apc_on] starting vLLM on GPU 7 port 8107
+[midterm_scaling/apc_on] ready after 54s
+  run gsm8k-sc-N4R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N4R3-dag-baseline-C32-q300-s0 in 66s: acc=0.910 gpu_s/q=0.18 jct=5.20s tok/q=1757 hit=0.69
+  run gsm8k-dense_mad-N4R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N4R3-dag-baseline-C32-q300-s0 in 509s: acc=0.917 gpu_s/q=1.64 jct=48.20s tok/q=21303 hit=0.52
+  run gsm8k-sparse_mad-N4R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N4R3-dag-baseline-C32-q300-s0 in 412s: acc=0.927 gpu_s/q=1.32 jct=38.83s tok/q=17506 hit=0.57
+  run gsm8k-moa-N4R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N4R3-dag-baseline-C32-q300-s0 in 280s: acc=0.920 gpu_s/q=0.87 jct=25.71s tok/q=11035 hit=0.63
+  run gsm8k-sc-N8R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N8R3-dag-baseline-C32-q300-s0 in 101s: acc=0.910 gpu_s/q=0.30 jct=8.88s tok/q=3501 hit=0.81
+  skip gsm8k-dense_mad-N8R3-dag-baseline-C32-q300-s0 (claimed by another worker)
+  run gsm8k-sparse_mad-N8R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs

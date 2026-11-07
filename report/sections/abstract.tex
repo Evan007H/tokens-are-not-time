@@ -1,0 +1,24 @@
+\begin{abstract}
+Work that makes LLM multi-agent systems (MAS) cheaper reports cost in tokens. We
+measure whether token counts rank four MAS topologies (self-consistency, dense and
+sparse multi-agent debate, and Mixture-of-Agents) correctly when they are served by
+vLLM on one A100 GPU, using Qwen3-4B-Instruct-2507 on GSM8K and MMLU-Pro. With one
+job at a time, the original sequential driver keeps the engine at a batch of one
+and spends 95 to 99\% of every job in decode limited by weight bandwidth, so sparse
+debate, which uses 40\% fewer tokens than dense debate, saves only 7\% of GPU time.
+Dispatching the independent calls of a round together (T1) cuts job completion time
+3.6 to 4.7$\times$ at unchanged accuracy. With 32 concurrent jobs the bottleneck
+moves to the KV cache: T1 lowers GPU-seconds per question by 32 to 59\% for three
+topologies but by 7\% for dense debate, which fills the cache, is preempted, and
+spends 57\% of kernel time in attention. A cache-aware prompt layout (T2) removes
+70\% of dense debate's recomputed prefill; on prefill-heavy MMLU-Pro it brings dense
+debate within 5\% of sparse debate's GPU time although dense debate still uses 50\%
+more tokens, while on GSM8K it also makes answers 16\% longer. Following the profile to the attention kernel,
+switching vLLM's attention backend from FlashAttention~2 to FlashInfer lowers GPU
+time by another 30 to 42\% for the communicating topologies, while an FP8 KV cache
+helps only where capacity binds. With these changes dense debate costs within 4\%
+of sparse debate's GPU time under load, and no more with an L4-sized 11~GiB KV
+cache, while using 76\% more tokens. Across serving configurations the cost of a
+topology relative to dense debate changes by up to 7$\times$, which token counts
+cannot predict.
+\end{abstract}

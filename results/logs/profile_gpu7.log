@@ -1,0 +1,30 @@
+[midterm_profile] GPU 7: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_profile/apc_on] starting vLLM on GPU 7 port 8107
+[midterm_profile/apc_on] ready after 54s
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C1-q2-s0
+    1/2 jobs
+    2/2 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C1-q2-s0 in 170s: acc=1.000 gpu_s/q=20.40 jct=20.40s tok/q=23807 hit=0.57
+[midterm_profile] GPU 7: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_profile/apc_on] starting vLLM on GPU 7 port 8107
+[midterm_profile/apc_on] ready after 56s
+  run gsm8k-dense_mad-N6R3-dag-baseline-C1-q2-s0
+    1/2 jobs
+    2/2 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C1-q2-s0 in 54s: acc=1.000 gpu_s/q=4.36 jct=4.36s tok/q=24198 hit=0.53
+[midterm_profile] GPU 7: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_profile/apc_on] starting vLLM on GPU 7 port 8107
+[midterm_profile/apc_on] ready after 58s
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q32-s0
+    3/32 jobs
+    6/32 jobs
+    9/32 jobs
+    12/32 jobs
+    15/32 jobs
+    18/32 jobs
+    21/32 jobs
+    24/32 jobs
+    27/32 jobs
+    30/32 jobs
+    32/32 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q32-s0 in 162s: acc=0.969 gpu_s/q=3.56 jct=56.74s tok/q=40977 hit=0.48

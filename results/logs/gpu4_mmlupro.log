@@ -1,0 +1,76 @@
+[midterm_mmlupro] GPU 4: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_mmlupro/apc_on] starting vLLM on GPU 4 port 8104
+[midterm_mmlupro/apc_on] ready after 54s
+  skip mmlu_pro-sc-N6R3-dag-baseline-C32-q300-s0
+  run mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s0 in 219s: acc=0.657 gpu_s/q=0.70 jct=20.78s tok/q=18615 hit=0.59
+  run mmlu_pro-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-sparse_mad-N6R3-dag-baseline-C32-q300-s0 in 151s: acc=0.673 gpu_s/q=0.48 jct=14.06s tok/q=12703 hit=0.69
+  run mmlu_pro-moa-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-moa-N6R3-dag-baseline-C32-q300-s0 in 109s: acc=0.677 gpu_s/q=0.34 jct=9.78s tok/q=9746 hit=0.77
+  run mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s0 in 153s: acc=0.657 gpu_s/q=0.49 jct=14.38s tok/q=19082 hit=0.86
+  run mmlu_pro-dense_mad-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-dense_mad-N6R3-sequential-baseline-C32-q300-s0 in 345s: acc=0.653 gpu_s/q=1.09 jct=29.56s tok/q=18579 hit=0.58
+  run mmlu_pro-sparse_mad-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-sparse_mad-N6R3-sequential-baseline-C32-q300-s0 in 275s: acc=0.667 gpu_s/q=0.85 jct=22.52s tok/q=12710 hit=0.68

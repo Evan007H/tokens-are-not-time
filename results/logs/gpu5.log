@@ -1,0 +1,145 @@
+[midterm_throughput] GPU 5: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_throughput/apc_on] starting vLLM on GPU 5 port 8105
+[midterm_throughput/apc_on] ready after 88s
+  run gsm8k-sc-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-sequential-baseline-C32-q300-s0 in 240s: acc=0.907 gpu_s/q=0.69 jct=18.92s tok/q=2631 hit=0.77
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s0 in 1586s: acc=0.927 gpu_s/q=5.08 jct=147.44s tok/q=43471 hit=0.32
+  run gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s0 in 1043s: acc=0.930 gpu_s/q=3.23 jct=91.81s tok/q=26311 hit=0.53
+  run gsm8k-moa-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-sequential-baseline-C32-q300-s0 in 864s: acc=0.913 gpu_s/q=2.71 jct=77.73s tok/q=20436 hit=0.73
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s0 in 92s: acc=0.907 gpu_s/q=0.27 jct=7.87s tok/q=2622 hit=0.77
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0 in 1332s: acc=0.920 gpu_s/q=4.37 jct=132.74s tok/q=43447 hit=0.27
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0 in 643s: acc=0.927 gpu_s/q=2.04 jct=60.64s tok/q=26330 hit=0.56
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s0 in 423s: acc=0.920 gpu_s/q=1.34 jct=39.82s tok/q=20325 hit=0.73
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0 in 795s: acc=0.920 gpu_s/q=2.57 jct=75.95s tok/q=46254 hit=0.85
+[midterm_throughput] GPU 5: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_throughput/apc_on_kv11g] starting vLLM on GPU 5 port 8105
+[midterm_throughput/apc_on_kv11g] ready after 46s
+  skip gsm8k-sc-N6R3-sequential-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s0
+  skip gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s0
+  skip gsm8k-moa-N6R3-sequential-baseline-C32-q300-s0
+  skip gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0 (claimed by another worker)
+  skip gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0 (claimed by another worker)
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s0 in 429s: acc=0.920 gpu_s/q=1.37 jct=40.46s tok/q=20254 hit=0.73
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0 in 919s: acc=0.917 gpu_s/q=2.98 jct=89.85s tok/q=46419 hit=0.80

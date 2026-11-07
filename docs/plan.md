@@ -86,6 +86,14 @@ optimization under way. Concretely:
 4. **First answer to the main question.** Token cost versus measured
    GPU-seconds per question for the four topologies in each setting.
 
+**Status on November 7:** items 1 to 4 are done (see the README summary and
+`report/main.pdf`). The profile also chose a third technique: under load the
+attention kernel dominates, and switching vLLM from FlashAttention 2 to
+FlashInfer cuts 30 to 42% of GPU time for the communicating topologies, while an
+FP8 KV cache helps only when KV capacity binds. Still running or queued:
+MMLU-Pro with APC off, FlashInfer at 11 GiB, and the agent-count and round sweep
+(`configs/midterm_scaling.yaml`).
+
 ## 5. Midterm experiment matrix
 
 Model Qwen3-4B-Instruct-2507, bf16; sampling temperature 0.7, top-p 0.8,

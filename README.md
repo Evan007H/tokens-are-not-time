@@ -22,7 +22,34 @@ optimizations recover the most GPU time.
 
 Status and plans: [docs/plan.md](docs/plan.md) (scope, related work, experiment
 matrix), [docs/team_plan.md](docs/team_plan.md) (work split after the
-midpoint), [report/](report/) (IEEE-format report).
+midpoint), [report/main.pdf](report/main.pdf) (IEEE-format midpoint report).
+
+## Midpoint results (November 7, 2026; one seed)
+
+GSM8K, N = 6 agents, 3 rounds, one A100-SXM4-80GB, vLLM 0.32.0, BF16.
+Full tables: `results/tables/all_runs.csv` and the report.
+
+| | Tokens / question | 1 job at a time: job time (s), baseline → T1 | 32 jobs: GPU-s / question, baseline → T1 → +T2 → +FlashInfer |
+|---|---|---|---|
+| Self-consistency | 2.6k | 13.0 → 2.75 | 0.58 → 0.24 → – → 0.22 |
+| Dense debate | 43.4k | 35.0 → 8.86 | 4.85 → 4.50 → 2.55 → 1.47 |
+| Sparse debate | 26.3k | 32.9 → 7.86 | 2.99 → 2.02 → – → 1.41 |
+| Mixture-of-Agents | 20.3k | 28.2 → 7.90 | 2.55 → 1.31 → – → 0.90 |
+
+* One job at a time, decode at batch 1 dominates (95 to 99% of job time; 77% of
+  kernel time in weight-streaming GEMMs). Sparse debate uses 40% fewer tokens than
+  dense debate but saves 7% of GPU time. T1 batches a round's calls: 3.6 to 4.7x
+  faster jobs.
+* Under load the bottleneck moves to the KV cache (57% of kernel time in
+  attention; dense debate fills the cache and is preempted under T1). T2 shares
+  one prefix across a round's agents and cuts dense debate's GPU time by 43%;
+  FlashInfer attention cuts 30 to 42% more; an FP8 KV cache helps only when
+  capacity binds.
+* With these changes dense debate is within 4% of sparse debate's GPU time
+  (1.47 vs 1.41) while using 76% more tokens; with an L4-sized 11 GiB KV cache
+  and FP8 it is no more expensive (1.78 vs 1.85).
+* No optimization changed accuracy measurably (51 paired McNemar tests, none
+  significant after correction).
 
 ## Setup
 

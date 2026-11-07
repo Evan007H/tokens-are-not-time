@@ -1,0 +1,176 @@
+\section{Results}
+\label{sec:results}
+
+Tables~\ref{tab:latency} and~\ref{tab:throughput} list the GSM8K configurations
+($N{=}6$, $R{=}3$, one seed); Fig.~\ref{fig:tokens} compares token-based and measured
+cost. Accuracy stays between 88\% and 94\% in every GSM8K configuration, and no
+optimization lowers accuracy measurably (Section~\ref{sec:acc}).
+
+\input{tables/latency}
+
+\subsection{Where the time goes in the baseline}
+\label{sec:profile}
+
+\textbf{Latency setting.} The baseline keeps one sequence in the engine (mean
+running batch 0.97 to 0.99), and decode takes 95 to 99\% of every job's wall time
+(Table~\ref{tab:latency}, Fig.~\ref{fig:breakdown}). Prefill is small even for
+dense MAD, whose prompts are 88\% of its tokens: 3.7\% of job time with APC and
+5.2\% without. Idle time between dependent calls is below 0.01~s per job, so
+client-side orchestration is negligible. NVML reports the GPU 99\% utilized, and
+Nsight Systems finds kernels running during 93\% of the measured window
+(Table~\ref{tab:nsys}); yet vLLM's counters show 1 to 10~TFLOP/s and about
+1.1~TB/s, i.e., about 55\% of the A100's 2.0~TB/s HBM bandwidth and at most 3\% of
+its 312~TFLOP/s BF16 peak. Nsight attributes 77\% of kernel time to GEMMs that
+stream all weights to produce one token. The limiting resource is memory bandwidth
+spent on weights for a batch of one, while the job holds up to $N$ independent
+calls that could share each weight read. APC matters little here: it shortens jobs
+by 1 to 4\% because prefill is such a small share.
+
+\textbf{Throughput setting.} With 32 jobs in flight the engine batch is 26 to 29
+even under sequential dispatch, and the context length of each sequence sets the
+cost of a step: inter-token latency is 9.2~ms for SC but 28.6~ms for dense MAD at
+nearly the same batch, because every dense MAD sequence carries a 2k to 4k-token
+debate context. Prefill matters more at this load, and APC now saves 12 to 15\% of
+the GPU time of the three communicating topologies (Table~\ref{tab:throughput}).
+APC's hit rate for dense MAD also falls from 48\% in the latency setting to 32\%:
+with sequential dispatch about a minute passes between an agent's consecutive
+calls, during which the other jobs allocate roughly the whole 453k-token cache,
+so the agent's history is evicted before it is reused.
+
+\input{tables/nsys}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_latency_breakdown.pdf}
+\caption{Mean job completion time in the latency setting (APC on, 50 GSM8K
+questions), split into time with a call waiting for its first token (prefill,
+including queueing) and time with only decoding calls in flight. Idle time with no
+call in flight is below 0.01~s per job and not drawn.}
+\label{fig:breakdown}
+\end{figure}
+
+\subsection{T1: dependency-aware dispatch}
+
+\textbf{Latency.} T1 sends the $N$ independent calls of a round together, which
+raises the running batch to about 4 to 5 at an inter-token latency of 7.4 to 9.0~ms
+instead of 7.2 to 7.5~ms. Job completion time falls 4.7$\times$ for SC (13.0 to 2.75~s),
+4.0$\times$ for dense MAD (35.0 to 8.86~s), 4.2$\times$ for sparse MAD (32.9 to
+7.86~s), and 3.6$\times$ for MoA (28.2 to 7.90~s), and energy per question falls by
+similar factors (Table~\ref{tab:latency}). Removing the round barrier for sparse
+MAD adds little: dependency-aware dispatch is 1.5\% faster than round-synchronous
+dispatch (7.86 vs.\ 7.98~s), because agents of one round finish within a few tokens
+of each other. Batching, not barrier removal, is what T1 contributes.
+
+\textbf{Throughput.} At 32 jobs T1 raises the engine batch from about 28 to 120 to
+150 sequences. It cuts GPU-seconds per question by 59\% for SC (0.58 to 0.24), 49\%
+for MoA (2.55 to 1.31), and 32\% for sparse MAD (2.99 to 2.02), but only 7\% for dense
+MAD (4.85 to 4.50). The profile explains the difference. Under T1 dense MAD fills
+the KV cache (peak usage 100\%), the scheduler preempts 59 requests and leaves on
+average 12 waiting, and inter-token latency rises to 127~ms; Nsight attributes 57\%
+of kernel time to attention (Table~\ref{tab:nsys}). The bottleneck has moved from
+weight bandwidth to KV-cache capacity and KV bandwidth, so the next optimizations
+should target the KV cache rather than batching.
+
+\input{tables/throughput}
+
+\subsection{T2: cache-aware layout for dense MAD}
+
+\textbf{Latency.} T2 does what it was designed to do for prefill: recomputed
+prompt tokens fall by 70\% (18.6k to 5.7k per question), the prefix-cache hit rate
+rises from 48\% to 85\%, and the prefill phase shrinks from 0.98 to 0.40~s. It also
+changes what the agents write. When an agent's earlier answer appears in a shared
+user turn instead of its own assistant turn, it tends to re-solve the problem
+rather than revise: debate-round answers grow from about 245 to 309 tokens and
+decode time grows 11\%. In this decode-bound setting the net effect is a 3\% slower
+job (8.86 to 9.15~s) at unchanged accuracy.
+
+\textbf{Throughput.} Under load T2 addresses the bottleneck that T1 exposed. With
+all agents of a round mapping one shared prefix, dense MAD's peak KV usage falls from
+100\% to 42\%, preemptions from 59 to none, and inter-token latency from 127 to
+67~ms, so GPU time per question drops by 43\% (4.50 to 2.55) at the same accuracy,
+even though answers are again 18\% longer. On the prefill-heavy MMLU-Pro workload,
+T2 cuts dense MAD's GPU time by 32\% (0.69 to 0.47), its peak KV usage from 42\% to
+13\%, and its inter-token latency from 60.5 to 39.4~ms, which brings dense MAD within
+5\% of sparse MAD (0.45) although dense MAD still uses 50\% more tokens (19.1k vs.\
+12.7k per question). The output-length effect on GSM8K is invisible in a prefill
+analysis and visible only because we measure time; layout variants that restore
+the revise-not-re-solve behavior are a next step.
+
+\subsection{Tokens versus GPU time}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_tokens_vs_time.pdf}
+\caption{Cost of SC, sparse MAD, and MoA relative to dense MAD (line at 1) on GSM8K:
+two token proxies (left of the divider) and measured GPU-seconds per question in
+six serving configurations (right). Token proxies come from the 300-question runs;
+GPU time in the throughput setting is the steady-state value.}
+\label{fig:tokens}
+\end{figure*}
+
+Fig.~\ref{fig:tokens} answers the main question for this midpoint. Token counts
+say sparse MAD costs 61\% of dense MAD and SC 6\%. One job at a time, sparse MAD
+actually costs 93\% of dense MAD's GPU time and SC 36\%, because decode dominates
+and every topology decodes a similar number of tokens per call. Under load with
+sequential dispatch the token ratio happens to match the time ratio for sparse
+MAD (0.62), but the agreement is fragile: T1 lowers it to 0.45 because dense MAD
+hits the KV-capacity limit first, and an FP8 KV cache raises it back to 0.61. T2
+moves dense MAD in the opposite direction from its token count: it uses 6\% more
+tokens than the original layout but costs 43\% less GPU time under load. SC is
+always the cheapest topology and dense MAD in the original layout always the most
+expensive, but sparse MAD and MoA swap places in the latency setting with T1, where
+they are within 1\%, and a topology's cost relative to dense MAD changes with the
+serving configuration by up to 7$\times$ (SC: 0.05 to 0.36), which token counts do
+not predict.
+
+\subsection{KV-cache capacity (11~GiB)}
+\label{sec:kvcap}
+
+Capping the KV cache at the 11~GiB an L4 would leave (80k BF16 tokens) barely
+affects SC and MoA, whose prefixes are shared or short (T1: 0.25 and 1.33~GPU-s per
+question against 0.24 and 1.31 with the full cache), but turns both debates into a
+capacity problem. Under T1, sparse MAD becomes 38\% more expensive (2.02 to 2.78,
+1{,}120 preemptions) and dense MAD 8\% (4.50 to 4.85, already capacity-bound), and the
+prefix-cache hit rate collapses to 7 to 11\% as agents' histories are evicted. With
+T2 dense MAD costs 3.04, 9\% more than sparse MAD although it uses 76\% more tokens
+(46.4k vs.\ 26.3k per question). With an FP8 KV cache at the same 11~GiB, dense MAD
+with T2 costs 1.78, the same as with the full A100 cache, against 1.85 for sparse
+MAD (Table~\ref{tab:kvpath}). This is the reversal the proposal anticipated: when
+KV capacity limits concurrency, the dense topology with a shared layout is no more
+expensive than the sparse one. With a single seed, a 4\% difference is within
+run-to-run variation, so we read this as parity, not a win, until the three-seed
+runs.
+
+\subsection{Third technique: attention backend and FP8 KV cache}
+
+\input{tables/kvpath}
+
+The throughput profile points at attention over the KV cache, so we tested an FP8
+KV cache, which halves KV bytes and doubles capacity (900k tokens). On the A100,
+vLLM serves an FP8 KV cache with the FlashInfer backend instead of
+FlashAttention~2, so we also ran FlashInfer with a BF16 cache to separate the two
+changes (Table~\ref{tab:kvpath}). The backend is the larger effect. With the same
+BF16 cache, FlashInfer lowers GPU time per question by 30 to 42\% for the three
+communicating topologies (dense MAD with T2: 2.55 to 1.47; sparse MAD: 2.02 to
+1.41; MoA: 1.31 to 0.90) and by 10\% for SC (0.24 to 0.22), without changing the
+computation. FP8 then helps only where KV capacity binds: dense MAD without T2,
+whose cache is full, improves from 2.89 to 2.18 because preemptions disappear, and
+sparse MAD from 1.41 to 1.32. Where capacity does not bind it costs time: dense MAD
+with T2 slows from 1.47 to 1.78 and MoA from 0.90 to 1.04. FP8 is therefore a
+capacity tool, which is how it behaves at 11~GiB (Section~\ref{sec:kvcap}).
+With FlashInfer, T1, and T2, dense MAD costs 1.47~GPU-s per question against 1.41
+for sparse MAD, within 4\% while using 76\% more tokens. Both changes keep accuracy
+(Section~\ref{sec:acc}); making FlashInfer the default backend for the remaining
+experiments and repeating these runs with three seeds is the first task of the
+second half.
+
+\subsection{Accuracy}
+\label{sec:acc}
+
+We compare every optimized configuration with its baseline (APC on, sequential
+dispatch, original layout) on the same questions with exact McNemar tests. Of 51
+tests, one has $p<0.05$: MoA with FP8 KV and an 11~GiB cache answers 93.7\% against
+91.3\% for its baseline, in favor of the optimized configuration ($p=0.04$); no test
+survives a Holm--Bonferroni correction, and no optimization lowers accuracy
+measurably. Because outputs differ between configurations even with fixed seeds,
+these tests, not identical outputs, are our evidence that quality is unchanged.

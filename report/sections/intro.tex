@@ -1,0 +1,59 @@
+\section{Introduction}
+
+LLM multi-agent systems (MAS) such as multi-agent debate (MAD)~\cite{du2024debate}
+and Mixture-of-Agents (MoA)~\cite{wang2025moa} improve answers by letting several
+model instances read and revise one another's outputs. Work that makes MAS cheaper,
+including sparse debate topologies~\cite{li2024sparse,wang2026distinct} and
+communication pruning~\cite{zhang2025agentprune}, reports cost as tokens or API
+price. On a serving engine such as vLLM~\cite{kwon2023vllm} the GPU cost of a token
+depends on where it sits. Prompt tokens are processed in parallel during
+compute-bound prefill, output tokens are generated one at a time during
+bandwidth-bound decode, and a prompt prefix seen before can be served from the KV
+cache without recomputation. Sparse topologies mainly remove prompt tokens, since
+every agent still writes a full answer in every round, and they give each agent a
+different set of peers, which removes the shared prefixes that dense debate could
+reuse.
+
+Our question is how much of the token-based cost ranking of MAS topologies
+survives on an optimized serving stack, and which serving optimizations recover
+the most GPU time at unchanged accuracy. The main metrics are GPU-seconds per
+question and goodput at fixed accuracy. Following the course methodology, we first
+build an unoptimized baseline that reproduces the original MAD driver, profile
+where the time of a MAS job goes, and only then apply optimizations that the
+profile supports.
+
+This midpoint report describes the measurement harness (Section~\ref{sec:setup}),
+the baseline and profile of four topologies on GSM8K and MMLU-Pro, and the first
+two optimizations: dependency-aware concurrent dispatch (T1) and a cache-aware
+context layout for dense debate (T2) (Sections~\ref{sec:method}
+and~\ref{sec:results}).
+
+\textbf{Change of platform.} The proposal planned a single NVIDIA L4. We moved the
+study to one NVIDIA A100-SXM4-80GB in a lab server that the team lead can use at
+any time, which makes matched before/after runs practical. The study remains
+single-GPU, as the proposal review asked. To keep the KV-capacity regime of the
+proposal, one engine configuration caps vLLM's KV cache at 11~GiB, the budget left
+on a 24~GB L4 for this model. The cap reproduces the L4's KV capacity, not its
+speed: the A100 has about 6.8 times the L4's memory bandwidth (2.0 vs.
+0.3~TB/s) and 2.6 times its dense BF16 tensor throughput (312 vs. 121~TFLOP/s),
+so decode-bound results will differ on an L4.
+
+\textbf{Related work.} Recent serving systems manage the KV cache of agent
+workflows: KVFlow uses the agent step graph for eviction and
+prefetching~\cite{pan2025kvflow}, Continuum pins the cache of tool-calling agents
+with a time-to-live~\cite{li2026continuum}, and CacheScout learns agent
+transitions online~\cite{zhang2026cachescout}. Others reuse KV across agents whose
+prompts share text at different positions: KVCOMM~\cite{ye2025kvcomm},
+KVCMAS~\cite{jeon2026kvcmas}, and TokenDance, which treats each all-gather round as
+one unit of work~\cite{bian2026tokendance}. Non-prefix reuse can hurt quality; a
+recent study reports up to a 90\% drop when agents have conflicting
+tasks~\cite{chen2026latentremedy}. Staircase streaming starts the MoA aggregator on
+partial proposer outputs to cut time to first token~\cite{wang2026staircase}. On
+the quality side, Choi et al. find that majority voting explains most of the gains
+attributed to debate~\cite{choi2025debate}, which is why self-consistency
+(SC)~\cite{wang2023sc} is a first-class topology here. Closest to our question,
+Satish et al. show for coding agents that compression policies using about a third
+of the tokens can run 20 to 80\% longer~\cite{satish2026beyond}. These works
+propose mechanisms or study single agents; we measure, on a standard engine,
+whether token counts rank MAS topologies correctly and which standard
+optimizations close the gap.

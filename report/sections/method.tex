@@ -1,0 +1,44 @@
+\section{Performance-Tuning Methodology}
+\label{sec:method}
+
+We apply an optimization only when the baseline profile shows that the resource it
+targets is limiting. The profile (Section~\ref{sec:profile}) points at different
+resources in the two settings. With one job at a time the engine decodes a single
+sequence, so every step streams all weights for one token. With 32 jobs in flight
+the batch is large, and the KV cache becomes the constraint: its capacity limits
+how many debate contexts fit, and reading it dominates kernel time.
+
+\textbf{T1: dependency-aware concurrent dispatch.} The baseline driver issues one
+call at a time. T1 builds the call DAG of a job and issues every call as soon as
+the calls it reads have finished. For SC and the first round of every topology
+this sends all $N$ calls together; for dense MAD and MoA it is equivalent to
+round-synchronous dispatch, because each call reads every output of the previous
+round; for sparse MAD an agent starts its next round as soon as it and its two
+neighbors are done, without a global barrier. T1 changes neither the prompts nor
+the per-call seeds. Condition for applying it: a small running batch or GPU idle
+time between dependent calls.
+
+\textbf{T2: cache-aware context layout (dense MAD).} In the original layout each
+agent keeps its own conversation, so the same peer answer appears at a different
+position in each agent's prompt, every agent recomputes the KV of $N{-}1$ peer
+answers per round, and each agent stores its own copy. T2 puts the shared content
+first (the question, then each finished round's answers from all agents in a fixed
+order) and moves the agent-specific instruction (``You are Agent $i$; your own
+previous answers are the ones labeled Agent $i$'') to the end. All agents of a
+round then share one prompt prefix, which APC computes once and maps into every
+agent's block table, and the prefix of round $r$ extends that of round $r{-}1$.
+vLLM's V1 scheduler inserts blocks into the prefix cache when it schedules them,
+so agents dispatched together by T1 share the prefix within one engine step. T2
+changes the prompt text, so it counts only if accuracy holds. Condition:
+recomputed prefill or KV-cache capacity limits throughput or concurrency.
+
+\textbf{Third technique: KV-cache data path.} Once the throughput profile showed
+attention over the KV cache at 57\% of kernel time and the cache full under T1, we
+tested an FP8 KV cache, which halves the bytes read per step and doubles capacity.
+On the A100 this also switches vLLM from FlashAttention~2 to FlashInfer, so we
+measure the backend change separately with a BF16 FlashInfer engine. Neither
+change alters the prompts; FP8 quantizes the cache, so it also needs the accuracy
+check. Other candidates stay open: non-prefix KV reuse for sparse MAD, whose peers
+differ per agent~\cite{yao2025cacheblend,ye2025kvcomm} (with the quality risk noted
+in~\cite{chen2026latentremedy}), and streaming partial outputs into the MoA
+aggregator~\cite{wang2026staircase}.

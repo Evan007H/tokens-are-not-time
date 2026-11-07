@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Nsight Systems kernel time for dense MAD ($N{=}6$, $R{=}3$, APC on) over the measured jobs.
+``Busy'' is total kernel time divided by the wall time of the measured window.}
+\label{tab:nsys}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & Busy & GEMM & Attention & Other & Sampling \\
+\midrule
+Baseline, 1 job & 93\% & 77\% & 12\% & 8\% & 3\% \\
+T1, 1 job & 98\% & 71\% & 16\% & 10\% & 3\% \\
+T1, 32 jobs & 91\% & 37\% & 57\% & 5\% & 1\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

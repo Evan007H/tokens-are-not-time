@@ -1,0 +1,10 @@
+[midterm_fp8kv] GPU 4: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_fp8kv/apc_on_flashinfer_bf16] nothing left to run
+[midterm_fp8kv/apc_on_flashinfer_bf16_kv11g] starting vLLM on GPU 4 port 8104
+[midterm_fp8kv/apc_on_flashinfer_bf16_kv11g] ready after 38s
+  skip gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0 (claimed by another worker)
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs

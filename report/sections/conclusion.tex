@@ -1,0 +1,37 @@
+\section{Status, Limitations, and Next Steps}
+\label{sec:conclusion}
+
+\textbf{Status at the midpoint.} The baseline runs for all four topologies on both
+datasets, the profile is in hand (client spans, engine counters, NVML, Nsight
+Systems), T1 and T2 are implemented and measured in both settings with accuracy checks, and
+the throughput profile led to a third technique (FlashInfer attention, with an FP8
+KV cache where capacity binds) that already has first measurements.
+
+\textbf{Limitations.} All midpoint numbers come from one seed and one model.
+Accuracy on GSM8K is near 90\% for every topology, so the subset has little room to
+separate them, and the 50-question latency runs are too small for accuracy claims;
+accuracy comparisons use the 300-question runs and paired tests. Fixed per-call
+seeds do not make outputs reproducible across batching or caching configurations:
+only 50 to 60\% of calls produce byte-identical text when the dispatch policy or
+APC setting changes, so every accuracy comparison has to be statistical. The 11~GiB
+cap reproduces an L4's KV capacity on an A100 but not its bandwidth or compute. The
+throughput setting uses a closed loop; goodput under open-loop arrivals is not yet
+measured. Our conclusions about T2 are specific to vLLM 0.32, which no longer has
+a shared-prefix (cascade) attention path, so a shared prefix is still read once per
+sequence during decode.
+
+\textbf{Next steps.} (1) Three seeds for every main configuration and McNemar tests
+over 300 questions. (2) Open-loop Poisson arrivals and goodput under a job-level
+latency target. (3) A cost model that predicts GPU-seconds per question from
+recomputed prefill tokens, decode tokens, decode context length, and concurrency,
+fitted on half the configurations (including the agent-count and round sweeps) and
+tested on the rest. (4) FlashInfer as the default backend for all optimized runs, FP8 KV only
+under capacity pressure, and layout variants of T2 that keep answers short. (5) Optional: the main configurations on a real L4.
+
+\textbf{Contributions so far.} X.~Hu built the measurement harness (driver,
+topologies, dispatch policies, T1, T2, samplers, run records), ran all midpoint
+experiments on the A100, and wrote this report. The work split for the second half
+assigns the cost model and statistics to H.~Guo, dispatch and latency studies to
+F.~Zhu, the layout and prefix-cache study to C.~Yan, profiling and the third
+optimization to T.~Zhang, and load generation, tracking, and energy to Z.~Lu
+(see \texttt{docs/team\_plan.md}).

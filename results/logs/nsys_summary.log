@@ -1,0 +1,306 @@
+{
+ "report": "results/profiles/dense_seq_c1.nsys-rep",
+ "kernel_time_s": 37.897747107,
+ "n_kernels": 2587446,
+ "share": {
+  "gemm": 0.7681915102975253,
+  "attention": 0.12170499879524672,
+  "norm/act/rope": 0.04050319183000928,
+  "other": 0.03924827981991737,
+  "sampling": 0.030352019257301337
+ },
+ "top_kernels": [
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn",
+   "share": 0.3133003341986758,
+   "instances": 185904,
+   "avg_us": 63.868300000000005,
+   "category": "gemm"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x6_tn",
+   "share": 0.1627767189058202,
+   "instances": 185904,
+   "avg_us": 33.183099999999996,
+   "category": "gemm"
+  },
+  {
+   "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_64x64_64x6_tn_align8>(",
+   "share": 0.11044188917570003,
+   "instances": 185904,
+   "avg_us": 22.5143,
+   "category": "gemm"
+  },
+  {
+   "name": "void cutlass::Kernel2<cutlass_80_tensorop_s16816gemm_bf16_64x64_64x6_tn_align8>(T1::Params",
+   "share": 0.07941450916601052,
+   "instances": 185904,
+   "avg_us": 16.1892,
+   "category": "gemm"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+   "share": 0.060825730207435466,
+   "instances": 6280,
+   "avg_us": 367.0634,
+   "category": "gemm"
+  },
+  {
+   "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (int)128, ",
+   "share": 0.05273759654781265,
+   "instances": 185904,
+   "avg_us": 10.7509,
+   "category": "attention"
+  },
+  {
+   "name": "void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (i",
+   "share": 0.05067776766723042,
+   "instances": 185904,
+   "avg_us": 10.331,
+   "category": "attention"
+  },
+  {
+   "name": "triton_red_fused_3",
+   "share": 0.028913872898729723,
+   "instances": 182000,
+   "avg_us": 6.0207,
+   "category": "other"
+  },
+  {
+   "name": "_topk_topp_kernel",
+   "share": 0.023147963875614238,
+   "instances": 5200,
+   "avg_us": 168.703,
+   "category": "sampling"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+   "share": 0.01508059838982977,
+   "instances": 2556,
+   "avg_us": 223.5996,
+   "category": "gemm"
+  },
+  {
+   "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheD",
+   "share": 0.014974668715734222,
+   "instances": 187200,
+   "avg_us": 3.0316,
+   "category": "attention"
+  },
+  {
+   "name": "triton_red_fused_fused_add_rms_norm_2",
+   "share": 0.014919754369661772,
+   "instances": 187200,
+   "avg_us": 3.0204,
+   "category": "norm/act/rope"
+  }
+ ],
+ "memcpy_time_s": 0.739500719,
+ "makespan_s": 40.79813241958618,
+ "kernel_busy_frac": 0.9289088705640414,
+ "workload": "gsm8k-dense_mad-N6R3-sequential-baseline-C1-q2-s0"
+}
+{
+ "report": "results/profiles/dense_dag_c1.nsys-rep",
+ "kernel_time_s": 8.512260579,
+ "n_kernels": 552380,
+ "share": {
+  "gemm": 0.7097566481816698,
+  "attention": 0.16332869337081884,
+  "other": 0.061980810162414086,
+  "norm/act/rope": 0.0388352724792684,
+  "sampling": 0.02609857580582884
+ },
+ "top_kernels": [
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+   "share": 0.3960974891109475,
+   "instances": 67900,
+   "avg_us": 49.6566,
+   "category": "gemm"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x4_tn",
+   "share": 0.18577974197610617,
+   "instances": 61884,
+   "avg_us": 25.5544,
+   "category": "gemm"
+  },
+  {
+   "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (int)128, ",
+   "share": 0.10939943418759855,
+   "instances": 34488,
+   "avg_us": 27.0018,
+   "category": "attention"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+   "share": 0.06733459034536918,
+   "instances": 1692,
+   "avg_us": 338.7527,
+   "category": "gemm"
+  },
+  {
+   "name": "triton_red_fused_3",
+   "share": 0.027217798239350634,
+   "instances": 34160,
+   "avg_us": 6.7823,
+   "category": "other"
+  },
+  {
+   "name": "void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl_noc",
+   "share": 0.02479642628900776,
+   "instances": 66888,
+   "avg_us": 3.1555999999999997,
+   "category": "other"
+  },
+  {
+   "name": "void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (i",
+   "share": 0.021735594238790984,
+   "instances": 30816,
+   "avg_us": 6.004,
+   "category": "attention"
+  },
+  {
+   "name": "void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, __nv_bfloat16, __nv_bfloat16, fl",
+   "share": 0.01914630919571148,
+   "instances": 66456,
+   "avg_us": 2.4524,
+   "category": "gemm"
+  },
+  {
+   "name": "_topk_topp_kernel",
+   "share": 0.018958870619884015,
+   "instances": 976,
+   "avg_us": 165.35129999999998,
+   "category": "sampling"
+  },
+  {
+   "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (int)128, ",
+   "share": 0.015450383335827154,
+   "instances": 648,
+   "avg_us": 202.9594,
+   "category": "attention"
+  },
+  {
+   "name": "triton_red_fused_fused_add_rms_norm_2",
+   "share": 0.013416664696772789,
+   "instances": 35136,
+   "avg_us": 3.2504,
+   "category": "norm/act/rope"
+  },
+  {
+   "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheD",
+   "share": 0.013259620984636213,
+   "instances": 35136,
+   "avg_us": 3.2124,
+   "category": "attention"
+  }
+ ],
+ "memcpy_time_s": 0.017877475,
+ "makespan_s": 8.726197481155396,
+ "kernel_busy_frac": 0.9754833760504042,
+ "workload": "gsm8k-dense_mad-N6R3-dag-baseline-C1-q2-s0"
+}
+{
+ "report": "results/profiles/dense_dag_c32.nsys-rep",
+ "kernel_time_s": 104.192665876,
+ "n_kernels": 1680273,
+ "share": {
+  "attention": 0.5699619745757852,
+  "gemm": 0.3710618841158328,
+  "other": 0.02612601880481325,
+  "norm/act/rope": 0.02239164795703149,
+  "sampling": 0.01045847454653719
+ },
+ "top_kernels": [
+  {
+   "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (int)128, ",
+   "share": 0.22971331104517903,
+   "instances": 11952,
+   "avg_us": 2002.547,
+   "category": "attention"
+  },
+  {
+   "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (int)64, (",
+   "share": 0.21361476409950228,
+   "instances": 53676,
+   "avg_us": 414.6563,
+   "category": "attention"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_tn",
+   "share": 0.19339267912561803,
+   "instances": 63259,
+   "avg_us": 318.5333,
+   "category": "gemm"
+  },
+  {
+   "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<(int)128, (int)64, (int)128, ",
+   "share": 0.1176031169082744,
+   "instances": 46764,
+   "avg_us": 262.026,
+   "category": "attention"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_64x64_sliced1x2_ldg8_f2f_stages_64x5_tn",
+   "share": 0.051970107353278526,
+   "instances": 121245,
+   "avg_us": 44.6608,
+   "category": "gemm"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x4_tn",
+   "share": 0.0476106770403948,
+   "instances": 163404,
+   "avg_us": 30.358400000000003,
+   "category": "gemm"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn",
+   "share": 0.0351817234080807,
+   "instances": 17492,
+   "avg_us": 209.56310000000002,
+   "category": "gemm"
+  },
+  {
+   "name": "triton_red_fused_3",
+   "share": 0.011922574219172002,
+   "instances": 109270,
+   "avg_us": 11.3686,
+   "category": "other"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn",
+   "share": 0.011515179105100182,
+   "instances": 17244,
+   "avg_us": 69.5777,
+   "category": "gemm"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_256x64_ldg8_f2f_stages_64x3_tn",
+   "share": 0.01070461231241911,
+   "instances": 10142,
+   "avg_us": 109.9726,
+   "category": "gemm"
+  },
+  {
+   "name": "triton_poi_fused_mul_silu_slice_1",
+   "share": 0.010645401839703668,
+   "instances": 112392,
+   "avg_us": 9.868799999999998,
+   "category": "norm/act/rope"
+  },
+  {
+   "name": "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn",
+   "share": 0.009926081507798582,
+   "instances": 29484,
+   "avg_us": 35.0775,
+   "category": "gemm"
+  }
+ ],
+ "memcpy_time_s": 0.088652838,
+ "makespan_s": 114.07291150093079,
+ "kernel_busy_frac": 0.9133865744730276,
+ "workload": "gsm8k-dense_mad-N6R3-dag-baseline-C32-q32-s0"
+}

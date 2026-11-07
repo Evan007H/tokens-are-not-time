@@ -1,0 +1,68 @@
+\section{Model, Workloads, and Measurement Setup}
+\label{sec:setup}
+
+\subsection{Model and data}
+All runs serve Qwen3-4B-Instruct-2507~\cite{yang2025qwen3} in BF16, a 4B-parameter
+non-thinking instruct model whose KV cache takes 144~KiB per token (36 layers, 8 KV
+heads of dimension 128). Sampling uses the model's recommended temperature 0.7,
+top-$p$ 0.8, and top-$k$ 20, with a fixed seed per call derived from the question
+and the call's position in the job, so every dispatch policy issues the same
+requests. GSM8K~\cite{cobbe2021gsm8k} uses the debate prompts of the original MAD
+code~\cite{madcode} and at most 1024 new tokens; it is decode-heavy. MMLU-Pro~\cite{wang2024mmlupro}
+uses ten-option questions with an instruction to answer in at most three sentences
+and at most 512 new tokens, which makes it prefill-heavy. Both use a fixed shuffle
+of the test split; smaller subsets are prefixes of the 300-question subset.
+
+\subsection{Topologies}
+With $N$ agents and $R$ rounds (we use $N{=}6$, $R{=}3$):
+\begin{itemize}
+\item \textbf{SC}: $N$ independent samples of the question, majority vote ($N$ calls).
+\item \textbf{Dense MAD}~\cite{du2024debate}: in each round after the first, every
+agent receives all other agents' previous answers as a new user turn in its own
+conversation; majority vote over the last round ($NR$ calls).
+\item \textbf{Sparse MAD}~\cite{li2024sparse}: as dense, but each agent reads only
+its two ring neighbors ($NR$ calls).
+\item \textbf{MoA}~\cite{wang2025moa}: $N$ proposers, $N$ refiners that receive all
+proposals in the MoA aggregation prompt~\cite{moacode}, and one aggregator that
+receives all refinements ($2N{+}1$ calls).
+\end{itemize}
+Each job is a DAG of calls; a call depends on the calls whose outputs appear in its
+prompt.
+
+\subsection{Serving stack and hardware}
+One NVIDIA A100-SXM4-80GB (driver 620.70, CUDA 13.0 runtime) serves each run with
+vLLM 0.32.0 (V1 engine, chunked prefill, CUDA graphs, FlashAttention~2 backend),
+PyTorch 2.13, maximum context 32k tokens, and 90\% GPU memory utilization, which
+leaves a KV cache of 453k tokens (62~GiB). Automatic prefix caching (APC) is either
+off or on; a third configuration keeps APC on and caps the KV cache at 11~GiB
+(about 80k tokens). Different configurations ran at the same time on separate GPUs
+of one 8-GPU node (256 CPU cores, 2~TB RAM); each run owns one GPU and its own
+server process.
+
+\subsection{Driver and settings}
+An \texttt{asyncio} driver sends streaming chat requests to vLLM's
+OpenAI-compatible server. The \emph{baseline} reproduces the original MAD code: one
+call at a time in round order. The \emph{latency setting} runs one job at a time on
+50 GSM8K questions; the \emph{throughput setting} keeps 32 jobs in flight (closed
+loop) over 300 questions. Every run starts with at least 20 warm-up requests on
+questions outside the measured subset, which are discarded, then resets the prefix
+cache. The midpoint numbers use one seed.
+
+\subsection{Metrics and profiling}
+\textbf{GPU-seconds per question} is the measured wall time of a run times the number
+of GPUs (one) divided by questions answered. In the throughput setting we report
+the steady-state value, computed between the 10th and 90th percentile of job
+completion times to exclude ramp-up and drain. For each call the client logs submit,
+first-token, and last-token times and the server-reported prompt, cached, and
+output tokens. From these spans we split a job's wall time into \emph{prefill}
+(some call waits for its first token, including queueing), \emph{decode} (only
+decoding calls in flight), and \emph{idle} (no call in flight). The server's
+Prometheus counters give prefix-cache hits, preemptions, the number of engine steps
+and tokens per step, and vLLM's estimates of FLOPs and bytes moved, from which we
+derive achieved TFLOP/s and GB/s. A 4~Hz sampler records running and waiting
+requests and KV-cache usage; a 20~Hz NVML sampler records power, utilization, and
+the energy counter, from which we report joules per question. Nsight Systems traces
+the server with a CUDA-profiler capture range around the measured jobs. Each run
+writes its configuration (hardware, driver and library versions, dtype,
+concurrency, warm-up, seed, git commit), per-call spans, and summary to a run
+directory and to Weights \& Biases.

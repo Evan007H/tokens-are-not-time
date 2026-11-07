@@ -1,0 +1,79 @@
+[midterm_fp8kv] GPU 2: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_fp8kv/apc_on_flashinfer_bf16] starting vLLM on GPU 2 port 8102
+[midterm_fp8kv/apc_on_flashinfer_bf16] ready after 122s
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s0 in 103s: acc=0.917 gpu_s/q=0.26 jct=7.40s tok/q=2623 hit=0.77
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0 in 880s: acc=0.927 gpu_s/q=2.84 jct=84.78s tok/q=43915 hit=0.26
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0 in 462s: acc=0.923 gpu_s/q=1.46 jct=42.87s tok/q=26146 hit=0.56
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s0 in 298s: acc=0.923 gpu_s/q=0.94 jct=27.70s tok/q=20433 hit=0.73
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0 in 475s: acc=0.933 gpu_s/q=1.52 jct=44.46s tok/q=46045 hit=0.85
+[midterm_fp8kv/apc_on_flashinfer_bf16_kv11g] starting vLLM on GPU 2 port 8102
+[midterm_fp8kv/apc_on_flashinfer_bf16_kv11g] ready after 40s
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s0 in 79s: acc=0.917 gpu_s/q=0.23 jct=6.67s tok/q=2627 hit=0.77
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs

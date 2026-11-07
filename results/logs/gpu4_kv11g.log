@@ -1,0 +1,67 @@
+[midterm_throughput] GPU 4: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_throughput/apc_on_kv11g] starting vLLM on GPU 4 port 8104
+[midterm_throughput/apc_on_kv11g] ready after 44s
+  run gsm8k-sc-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-sequential-baseline-C32-q300-s0 in 233s: acc=0.917 gpu_s/q=0.68 jct=18.43s tok/q=2626 hit=0.77
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s0 in 1781s: acc=0.933 gpu_s/q=5.70 jct=167.24s tok/q=43382 hit=0.04
+  skip gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s0 (claimed by another worker)
+  run gsm8k-moa-N6R3-sequential-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-sequential-baseline-C32-q300-s0 in 852s: acc=0.930 gpu_s/q=2.66 jct=76.63s tok/q=20389 hit=0.73
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s0 in 88s: acc=0.907 gpu_s/q=0.26 jct=7.49s tok/q=2635 hit=0.77
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0 in 1449s: acc=0.923 gpu_s/q=4.75 jct=144.07s tok/q=43252 hit=0.07
+  skip gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+  skip gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+  skip gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0

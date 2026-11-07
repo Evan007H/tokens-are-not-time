@@ -1,0 +1,133 @@
+[midterm_latency] GPU 4: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_latency/apc_on] starting vLLM on GPU 4 port 8104
+[midterm_latency/apc_on] ready after 88s
+  run gsm8k-sc-N6R3-dag-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C1-q50-s0 in 166s: acc=0.920 gpu_s/q=2.75 jct=2.75s tok/q=2453 hit=0.77
+  run gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s0 in 471s: acc=0.900 gpu_s/q=8.86 jct=8.86s tok/q=40637 hit=0.48
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s0 in 418s: acc=0.880 gpu_s/q=7.86 jct=7.86s tok/q=24418 hit=0.57
+  run gsm8k-sparse_mad-N6R3-round-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sparse_mad-N6R3-round-baseline-C1-q50-s0 in 427s: acc=0.900 gpu_s/q=7.98 jct=7.98s tok/q=24490 hit=0.57
+  run gsm8k-moa-N6R3-dag-baseline-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C1-q50-s0 in 419s: acc=0.880 gpu_s/q=7.90 jct=7.90s tok/q=18835 hit=0.73
+  run gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s0
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s0 in 486s: acc=0.900 gpu_s/q=9.15 jct=9.15s tok/q=43048 hit=0.85
+[midterm_mmlupro] GPU 4: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_mmlupro/apc_on] starting vLLM on GPU 4 port 8104
+[midterm_mmlupro/apc_on] ready after 54s
+  run mmlu_pro-sc-N6R3-dag-baseline-C32-q300-s0
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 240, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 225, in main
+    s = asyncio.run(run_one(server, engine, wr, sampling, run_dir, meta, suite,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 151, in run_one
+    wb.log_table("jobs", [j.row() for j in jobs])
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/tracking.py", line 115, in log_table
+    self.run.log({key: wandb.Table(columns=cols, data=[[r.get(c) for c in cols] for r in rows])})
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/site-packages/wandb/sdk/data_types/table.py", line 314, in __init__
+    self._init_from_list(data, columns, optional, dtype)
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/site-packages/wandb/sdk/data_types/table.py", line 365, in _init_from_list
+    self.add_data(*row)
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/site-packages/wandb/sdk/data_types/table_decorators.py", line 41, in wrapper
+    return method(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/site-packages/wandb/sdk/data_types/table_decorators.py", line 57, in wrapper
+    res = method(self, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/site-packages/wandb/sdk/data_types/table.py", line 624, in add_data
+    result_type = self._get_updated_result_type(data)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/local2/data/yz5296/anaconda3_tea/envs/hpml_mas/lib/python3.12/site-packages/wandb/sdk/data_types/table.py", line 645, in _get_updated_result_type
+    raise TypeError(
+TypeError: Data row contained incompatible types:
+{'job_id': 'job-0056', 'qid': 'mmlupro-4519', 't_start': 1794046514.9482656, 't_end': 1794046526.127222, 'pred': 'D', 'gold': 'E', 'correct': False, 'agent_preds': ['D', None, 'D', 'B', None, None], 'n_calls': 6, 'prompt_tokens': 1932, 'completion_tokens': 2518, 'cached_tokens': 1632, 'n_errors': 0, 'n_truncated': 3, 'jct': 11.178956508636475} of type {'job_id': String, 'qid': String, 't_start': Number, 't_end': Number, 'pred': String, 'gold': String, 'correct': Boolean, 'agent_preds': None or String[], 'n_calls': Number, 'prompt_tokens': Number, 'completion_tokens': Number, 'cached_tokens': Number, 'n_errors': Number, 'n_truncated': Number, 'jct': Number} is not assignable to {'job_id': None or String, 'qid': None or String, 't_start': None or Number, 't_end': None or Number, 'pred': None or String, 'gold': None or String, 'correct': Boolean or None, 'agent_preds': None or String[], 'n_calls': None or Number, 'prompt_tokens': None or Number, 'completion_tokens': None or Number, 'cached_tokens': None or Number, 'n_errors': None or Number, 'n_truncated': None or Number, 'jct': None or Number}
+Key 'agent_preds':
+	None or String[] not assignable to None or String[]
+		None or String[] not assignable to None
+	and
+		None or String[] not assignable to String[]
+		Index 1:
+			None not assignable to String
