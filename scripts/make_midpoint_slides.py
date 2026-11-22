@@ -427,14 +427,14 @@ def build(args):
 
     # KV data path (T1 at 32 jobs)
     KVP = [("FA2", THR, "apc_on"), ("FlashInfer", FP8, "apc_on_flashinfer_bf16"), ("FlashInfer+FP8", FP8, "apc_on_fp8kv"),
-           ("11 GiB, FA2", THR, "apc_on_kv11g"), ("11 GiB, FlashInfer", FP8, "apc_on_flashinfer_bf16_kv11g"),
-           ("11 GiB, FlashInfer+FP8", FP8, "apc_on_fp8kv_kv11g")]
+           ("11 GiB FA2", THR, "apc_on_kv11g"), ("11 GiB FlashInfer", FP8, "apc_on_flashinfer_bf16_kv11g"),
+           ("11 GiB FlashInfer+FP8", FP8, "apc_on_fp8kv_kv11g")]
     kv = {lab: {"dense": D.stat(G, s, e, "dense_mad", "T1"), "dense_t2": D.stat(G, s, e, "dense_mad", "T1+T2"),
                 "sparse": D.stat(G, s, e, "sparse_mad", "T1"), "moa": D.stat(G, s, e, "moa", "T1"),
                 "sc": D.stat(G, s, e, "sc", "T1")} for lab, s, e in KVP}
     fi_gain = [1 - kv["FlashInfer"][k][0] / kv["FA2"][k][0] for k in ("dense_t2", "sparse", "moa")]
     fi_sc_gain = 1 - kv["FlashInfer"]["sc"][0] / kv["FA2"]["sc"][0]
-    rev = 1 - kv["11 GiB, FlashInfer"]["dense_t2"][0] / kv["11 GiB, FlashInfer"]["sparse"][0]
+    rev = 1 - kv["11 GiB FlashInfer"]["dense_t2"][0] / kv["11 GiB FlashInfer"]["sparse"][0]
     tok = {t: D.mean("total_tok_per_q", THR, "apc_on", t, "T1") for t in TOPOS}
     tok_t2 = D.mean("total_tok_per_q", THR, "apc_on", "dense_mad", "T1+T2")
     tok_fi_t2 = D.mean("total_tok_per_q", FP8, "apc_on_flashinfer_bf16_kv11g", "dense_mad", "T1+T2")
@@ -456,7 +456,7 @@ def build(args):
         ("32 jobs,\nbaseline", THR, "apc_on", "baseline", G),
         ("32 jobs,\nT1", THR, "apc_on", "T1", G),
         ("32 jobs, T1,\nFlashInfer", FP8, "apc_on_flashinfer_bf16", "T1", G),
-        ("32 jobs, T1,\n11 GiB KV", THR, "apc_on_kv11g", "T1", G),
+        ("32 jobs, T1,\n11 GiB FA2", THR, "apc_on_kv11g", "T1", G),
     ]
     rel = {}
     for lab, s, e, o, mtr in rel_settings:
@@ -471,8 +471,23 @@ def build(args):
     nsys = {r["workload"]: r for r in nsys}
 
     # accuracy tests
+    # Each family compares one change with the baseline on the same questions: T1 alone (FA2, BF16 KV, APC on),
+    # T2 (any BF16 engine), FP8 KV (any dispatch). Mixed engine/opt pairs are not counted as evidence for T1.
     mc = pd.read_csv(os.path.join(REPO, "results", "tables", "mcnemar.csv"))
-    mc_t1 = mc[mc.other.str.endswith("/T1")]
+    mc["eng"] = mc.other.str.split("/").str[0]
+    mc["opt_o"] = mc.other.str.split("/", n=1).str[1]
+    mc_t1 = mc[mc.baseline.str.startswith("apc_on/baseline") & (mc.eng == "apc_on") & (mc.opt_o == "T1")]
+    mc_t2 = mc[(mc.opt_o == "T1+T2") & ~mc.eng.str.contains("fp8")]
+    mc_fp8 = mc[mc.eng.str.contains("fp8")]
+
+    def holm_sig(p, alpha=0.05):
+        p = np.sort(np.asarray(p, float))
+        k = 0
+        for i, pi in enumerate(p):
+            if pi > alpha / (len(p) - i):
+                break
+            k += 1
+        return k
 
     lat_stats = [lat[t][o] for t in TOPOS for o in ("baseline", "T1")]
     thr_stats = [thr[t][o] for t in TOPOS for o in ("baseline", "T1")] + [thr["dense_mad"]["T1+T2"]]
@@ -487,6 +502,26 @@ def build(args):
              "steady-state GPU-s per question")
     CFG_LAT = f"{CFG} · {LAT_X} · {nrange(lat_stats)}"
     CFG_THR = f"{CFG} · {THR_X} · {nrange(thr_stats)}"
+    # result slides cite the shared settings once and state their own conditions next to each result
+    COMMON = ("Common setup (slide 4): 1× A100-SXM4-80GB · Qwen3-4B-Instruct-2507, BF16 weights · vLLM 0.32.0, "
+              "chunked prefill, CUDA graphs, APC on · N = 6, R = 3 · context ≤ 32k; ≤ 1,024 new tokens (GSM8K), "
+              "≤ 512 (MMLU-Pro) · warm-up ≥ 20 requests discarded, prefix cache reset per run · "
+              "FlashAttention 2 (FA2) and BF16 KV cache unless labeled")
+
+    def seeds(*stats):
+        ns = sorted({s_[2] for s_ in stats if s_[2] > 0})
+        if not ns:
+            return "no runs"
+        if len(ns) == 1:
+            return f"{ns[0]} seed{'s' if ns[0] > 1 else ''}"
+        return f"{ns[0]}–{ns[-1]} seeds"
+
+    mm_stats = [D.stat(G, MMLU, "apc_on", "dense_mad", o, dataset="mmlu_pro") for o in ("T1", "T1+T2")]
+    lat_t2_stats = [lat["dense_mad"]["T1"], lat["dense_mad"]["T1+T2"]]
+    fp8_stats = [kv[k][s_] for k in kv if "FP8" in k for s_ in ("dense", "dense_t2", "sparse", "moa", "sc")]
+    fi_stats = [kv[k][s_] for k in ("FA2", "FlashInfer") for s_ in ("dense_t2", "sparse", "moa", "sc")]
+    rev_stats = [kv["11 GiB FlashInfer"]["dense_t2"], kv["11 GiB FlashInfer"]["sparse"]]
+    rd_n = len(rd_rows)
 
     prs = Presentation(args.template)
     s_title, s_sum, s_prog, s_fut, s_blk = list(prs.slides)
@@ -572,7 +607,8 @@ def build(args):
         ("b", "Output tokens: one at a time, bandwidth-bound decode"),
         ("b", "Sparse topologies mainly remove prompt tokens; every agent still writes a full answer"),
     ], size=12.5)
-    footnote(s_sum, f"Tokens and accuracy: 300 GSM8K questions, T1 dispatch, 32 jobs in flight, APC on; {nrange(list(acc.values()))}.")
+    footnote(s_sum, f"Tokens and accuracy: 300 GSM8K questions, T1 dispatch, 32 jobs in flight, FlashAttention 2, "
+                    f"BF16 KV cache, APC on; {nrange(list(acc.values()))}. Full setup on slide 4.")
 
     # ---------------- 3. project summary (methods, tools, links)
     s_sum2 = new_slide()
@@ -681,8 +717,9 @@ def build(args):
               "with FlashAttention 2 (FlashInfer where marked), chunked prefill, CUDA graphs, APC on unless marked"),
         ("b", "Batch / context: engine batch ≈ 1 (baseline, 1 job), 4–5 (T1, 1 job), 26–157 sequences (32 jobs); "
               "context ≤ 32k, ≤ 1,024 new tokens (GSM8K), ≤ 512 (MMLU-Pro)"),
-        ("b", f"Warm-up ≥ 20 requests discarded and prefix cache reset before each run; repetitions: "
-              f"{'3 seeds (mean ± sd) for the main configurations; 1 seed for APC off, FP8, FA2 at 11 GiB, scaling, and profiles' if max_n >= 3 else nrange(lat_stats + thr_stats + kv_stats)}"),
+        ("b", "Warm-up ≥ 20 requests discarded, prefix cache reset before each run. Repetitions: 3 seeds "
+              "(mean ± sd) for the main configurations; 1 seed for APC off, FP8 KV, FA2 at 11 GiB, MMLU-Pro "
+              "baselines, scaling, profiles, and the single runs marked on slides 6–7"),
     ], size=12, name="Configuration")
 
     # ---------------- 5. current progress: profiling
@@ -704,9 +741,11 @@ def build(args):
         label_size=10, gap=55, name="Nsight chart", label_color=RGBColor(0xFF, 0xFF, 0xFF),
         hide_labels=("Sampling",), reverse=True)
     busy = [nsys[wl]["kernel_busy_frac"] for wl, _ in order]
-    textbox(s_prof, LM, TOP + 3.95, 5.6, 0.75, [("p", [(f"Kernels run {pct(busy[0])}, {pct(busy[1])}, and {pct(busy[2])} "
-                                                         f"of the measured window; NVML reports ≈ 99% utilization in "
-                                                         f"every case, so it cannot show the batch-of-one problem.",
+    textbox(s_prof, LM, TOP + 3.95, 5.6, 0.95, [("p", [(f"One Nsight Systems run per bar (dense MAD, 2 questions at "
+                                                         f"1 job, 32 at 32 jobs). Kernels run {pct(busy[0])}, "
+                                                         f"{pct(busy[1])}, and {pct(busy[2])} of the measured window; "
+                                                         f"NVML reports ≈ 99% utilization in every case, so it cannot "
+                                                         f"show the batch-of-one problem.",
                                                          {"color": MUTED})])], size=11)
     findings = [
         ("1", "One job at a time: the GPU decodes a batch of one",
@@ -726,50 +765,63 @@ def build(args):
         textbox(s_prof, 7.1, y - 0.02, 5.63, 1.62, [("p", [(head, {"bold": True})]), ("p", [(body, {"color": INK})])],
                 size=13.5, name=f"Finding {num}")
         y += 1.62
-    footnote(s_prof, f"Nsight Systems 2025.5, CUDA-profiler range around the measured jobs (dense MAD; 2 questions at "
-                     f"1 job, 32 at 32 jobs; n = 1) · phases and shares: {CFG} · {LAT_X} · {nrange(lat_stats)}")
+    footnote(s_prof, f"{COMMON} · Chart: Nsight Systems 2025.5, CUDA-profiler range around the measured jobs · "
+                     f"Findings 1–2 (phase split, bandwidth, APC): 1 job, 50 GSM8K, {seeds(*lat_stats)} (APC off: "
+                     f"{seeds(*[D.stat('jct_mean_s', LAT, 'apc_off', t, 'baseline') for t in TOPOS])}) · Finding 3 "
+                     f"(cache peak, preemptions): 32 jobs, 300 GSM8K, T1, "
+                     f"{seeds(D.stat('kv_usage_max', THR, 'apc_on', 'dense_mad', 'T1'))}")
 
     # ---------------- 6. current progress: T1
     s_t1 = new_slide()
     set_title(s_t1, "Current Progress: First Optimization (T1)")
     drop_body_placeholders(s_t1)
     cats = [LABEL[t] for t in TOPOS]
-    bar_chart(s_t1, LM, TOP, 4.05, 5.2, cats, [
+    bar_chart(s_t1, LM, TOP, 4.05, 4.85, cats, [
         {"name": "Baseline (sequential)", "values": [lat[t]["baseline"][0] for t in TOPOS], "color": BASE_GRAY,
          "sds": [lat[t]["baseline"][1] for t in TOPOS]},
         {"name": "T1", "values": [lat[t]["T1"][0] for t in TOPOS], "color": "2A78D6",
          "sds": [lat[t]["T1"][1] for t in TOPOS]},
     ], number_format="0.0", title="1 job at a time: job completion time (s)", name="T1 latency chart")
-    bar_chart(s_t1, LM + 4.2, TOP, 4.05, 5.2, cats, [
+    bar_chart(s_t1, LM + 4.2, TOP, 4.05, 4.85, cats, [
         {"name": "Baseline (sequential)", "values": [thr[t]["baseline"][0] for t in TOPOS], "color": BASE_GRAY,
          "sds": [thr[t]["baseline"][1] for t in TOPOS]},
         {"name": "T1", "values": [thr[t]["T1"][0] for t in TOPOS], "color": "2A78D6",
          "sds": [thr[t]["T1"][1] for t in TOPOS]},
     ], number_format="0.00", title="32 jobs in flight: GPU-seconds per question", name="T1 throughput chart")
+    textbox(s_t1, LM, TOP + 4.9, 4.05, 0.45, [("p", [(f"50 GSM8K, 1 job at a time · "
+                                                      f"{seeds(*lat_stats)}, ± 1 sd", {"color": MUTED})])],
+            size=11, name="T1 latency conditions")
+    textbox(s_t1, LM + 4.2, TOP + 4.9, 4.05, 0.45, [("p", [(f"300 GSM8K, 32 jobs in flight · "
+                                                            f"{seeds(*thr_stats)}, ± 1 sd", {"color": MUTED})])],
+            size=11, name="T1 throughput conditions")
     sp = sorted(lat_speed.values())
     en = sorted(lat_energy.values())
     textbox(s_t1, 9.05, TOP, 3.68, 5.3, [
         ("h", "First Optimization / Implementation Status"),
         ("b", [("Implemented and measured. ", {"bold": True}),
-               (f"T1 batches each round's calls: engine batch 1 → 4–5 at {min(itl_t1):.1f}–{max(itl_t1):.1f} ms per "
-                f"token (baseline {min(itl_b):.1f}–{max(itl_b):.1f}).", {})]),
+               (f"T1 batches each round's calls; at 1 job the engine batch grows from 1 to 4–5 at "
+                f"{min(itl_t1):.1f}–{max(itl_t1):.1f} ms per token (baseline {min(itl_b):.1f}–{max(itl_b):.1f}).", {})]),
         ("b", f"1 job: {sp[0]:.1f}–{sp[-1]:.1f}× faster jobs, {en[0]:.1f}–{en[-1]:.1f}× less energy per question."),
         ("b", f"32 jobs: −{pct(thr_red['sc'])} GPU-s/q for SC, −{pct(thr_red['moa'])} MoA, −{pct(thr_red['sparse_mad'])} "
               f"sparse MAD, but only −{pct(thr_red['dense_mad'])} dense MAD, which overflows the KV cache."),
-        ("b", f"Removing the round barrier adds only {100 * barrier:.1f}% (sparse MAD, same seed): the gain "
-              f"comes from batching."),
-        ("b", f"Accuracy unchanged: {len(mc_t1)} paired McNemar tests of T1 configurations vs. baseline, none "
-              f"significant after Holm correction (smallest p = {mc_t1.p_value.min():.2f}, where T1 was more accurate)."),
+        ("b", f"Removing the round barrier adds only {100 * barrier:.1f}% (sparse MAD, 1 job, "
+              f"{rd_n} seed{'s' if rd_n > 1 else ''}): the gain comes from batching."),
+        ("b", (f"Paired McNemar tests found no significant accuracy difference between T1 and baseline "
+               f"({len(mc_t1)} tests at 1 job, 32 jobs, and on MMLU-Pro; smallest p = {mc_t1.p_value.min():.3g})."
+               if holm_sig(mc_t1.p_value) == 0 else
+               f"Paired McNemar tests: {holm_sig(mc_t1.p_value)} of {len(mc_t1)} T1 vs. baseline comparisons differ "
+               f"significantly after Holm correction.")),
     ], size=13, head_size=16, name="T1 status")
-    footnote(s_t1, f"{CFG} · Left: {LAT_X}, {nrange(lat_stats)} · Right: {THR_X}, {nrange(thr_stats)} · "
-                   f"error bars ± 1 sd where n > 1")
+    footnote(s_t1, f"{COMMON} · Engine batch: ≈ 1 (baseline) and 4–5 (T1) at 1 job; 26–29 and 119–157 at 32 jobs · "
+                   f"GPU-s per question over the 10th–90th percentile of job completions · MMLU-Pro tests: 300 "
+                   f"questions, T1 seeds paired with the single baseline seed")
 
     # ---------------- 7. current progress: T2 and KV data path
     s_t2 = new_slide()
     set_title(s_t2, "Current Progress: T2 and the KV-Cache Data Path")
     drop_body_placeholders(s_t2)
     cats = [lab for lab, _, _ in KVP]
-    bar_chart(s_t2, LM, TOP, 7.35, 4.7, cats, [
+    bar_chart(s_t2, LM, TOP, 7.35, 4.45, cats, [
         {"name": "Dense MAD (T1)", "values": [kv[c]["dense"][0] for c in cats], "color": DENSE_LIGHT,
          "sds": [kv[c]["dense"][1] for c in cats]},
         {"name": "Dense MAD + T2", "values": [kv[c]["dense_t2"][0] for c in cats], "color": TOPO_COLOR["dense_mad"],
@@ -779,38 +831,77 @@ def build(args):
     ], number_format="0.00", title="32 jobs, T1: GPU-seconds per question by backend and KV budget",
         gap=45, name="KV data path chart", rotate=True,
         y_max=1.25 * max(kv[c][k][0] for c in cats for k in ("dense", "dense_t2", "sparse")))
-    textbox(s_t2, LM, TOP + 4.75, 7.35, 0.6, [
-        ("p", [("FA2 = FlashAttention 2; FlashInfer runs with a BF16 cache unless +FP8; 11 GiB = KV cache capped at "
-                "an L4's budget (80k BF16 tokens).", {"color": MUTED})])], size=11)
-    textbox(s_t2, 8.2, TOP, 4.53, 5.3, [
+    # bars backed by a single run have no error bar; name them under the chart
+    ser = {"dense": "dense MAD (T1)", "dense_t2": "dense MAD + T2", "sparse": "sparse MAD"}
+    whole = [c for c in cats if all(kv[c][k][2] == 1 for k in ser)]
+    part = [f"{ser[k]} in {c}" for c in cats if c not in whole for k in ser if kv[c][k][2] == 1]
+    single = ", ".join(whole[:-1]) + (" and " if len(whole) > 1 else "") + (whole[-1] if whole else "")
+    single = (f"all bars in {single}" if whole else "") + ("; " if whole and part else "") + "; ".join(part)
+    textbox(s_t2, LM, TOP + 4.5, 7.35, 0.85, [
+        ("p", [(f"300 GSM8K questions, 32 jobs in flight, T1 dispatch. FA2 = FlashAttention 2; FlashInfer uses a BF16 "
+                f"KV cache unless +FP8; 11 GiB = KV cache capped at an L4's budget (80k BF16 tokens). Error bars ± 1 sd "
+                f"over {seeds(*[kv[c][k] for c in cats for k in ser if kv[c][k][2] > 1])}; single runs: {single}.",
+                {"color": MUTED})])], size=10.5, name="KV chart conditions")
+    cond = {"color": MUTED}
+    sg = lambda x: ("+" if x >= 0 else "−") + pct(abs(x))
+    # FP8 vs. BF16 KV, same backend (FlashInfer) and KV budget
+    fp8_r = {(b, k): kv[b + "+FP8"][k][0] / kv[b][k][0] - 1
+             for b in ("FlashInfer", "11 GiB FlashInfer") for k in ("dense", "dense_t2", "sparse", "moa", "sc")}
+    deb = [v for (b, k), v in fp8_r.items() if k in ("dense", "sparse") or (k == "dense_t2" and b != "FlashInfer")]
+    oth = [v for (b, k), v in fp8_r.items() if k in ("moa", "sc")]
+    fp8_deb, fp8_other = (max(deb), min(deb)), (min(oth), max(oth))
+    fp8_t2_full = fp8_r[("FlashInfer", "dense_t2")]
+    assert max(deb) < 0 < fp8_t2_full and min(oth) > 0, "FP8 pattern changed; rewrite the FP8 bullet"
+    fp8_sig = holm_sig(mc_fp8.p_value)
+    t2_sig = holm_sig(mc_t2.p_value)
+    textbox(s_t2, 8.2, TOP, 4.53, 5.35, [
         ("h", "T2: shared prefix for dense MAD"),
-        ("b", f"Recomputed prompt tokens −{pct(1 - unc_t2 / unc_t1)}, prefix-cache hit rate {pct(hit_t1)} → {pct(hit_t2)}."),
-        ("b", f"32 jobs: removes the KV overflow (peak {pct(dense_t1_kv)} → {pct(dense_t2_kv)}, preemptions "
-              f"{dense_t1_pre:.0f} → {dense_t2_pre:.0f}): −{pct(t2_red)} GPU-s/q. MMLU-Pro: −{pct(1 - mm_t2 / mm_t1)}."),
-        ("b", f"1 job: {pct(lat['dense_mad']['T1+T2'][0] / lat['dense_mad']['T1'][0] - 1)} slower, because agents "
-              f"re-solve instead of revising (+{pct(out_t2 / out_t1 - 1)} output tokens)."),
+        ("b", [(f"1 job, 50 GSM8K, {seeds(*lat_t2_stats)}: ", cond),
+               (f"recomputed prompt tokens −{pct(1 - unc_t2 / unc_t1)}, prefix-cache hit rate {pct(hit_t1)} → "
+                f"{pct(hit_t2)}; jobs {pct(lat['dense_mad']['T1+T2'][0] / lat['dense_mad']['T1'][0] - 1)} slower, "
+                f"because agents re-solve instead of revising (+{pct(out_t2 / out_t1 - 1)} output tokens).", {})]),
+        ("b", [(f"32 jobs, 300 GSM8K, {seeds(thr['dense_mad']['T1'], thr['dense_mad']['T1+T2'])}: ", cond),
+               (f"no KV overflow (peak {pct(dense_t1_kv)} → {pct(dense_t2_kv)}, preemptions {dense_t1_pre:.0f} → "
+                f"{dense_t2_pre:.0f}); −{pct(t2_red)} GPU-s/q.", {})]),
+        ("b", [(f"32 jobs, 300 MMLU-Pro, {seeds(*mm_stats)}: ", cond), (f"−{pct(1 - mm_t2 / mm_t1)} GPU-s/q.", {})]),
         ("h", "T3: attention backend and FP8 KV"),
-        ("b", f"FlashInfer (exact) cuts {pct(min(fi_gain))}–{pct(max(fi_gain))} for the debates and MoA, "
-              f"{pct(fi_sc_gain)} for SC; FP8 helps only when capacity binds."),
-        ("b", [(f"11 GiB, FlashInfer: dense MAD + T2 is {pct(rev)} cheaper than sparse MAD ", {"bold": True}),
-               (f"({f2(kv['11 GiB, FlashInfer']['dense_t2'][0])} vs. {f2(kv['11 GiB, FlashInfer']['sparse'][0])}) while "
+        ("b", [(f"FlashInfer, BF16 KV, {seeds(*fi_stats)}: ", cond),
+               (f"−{pct(min(fi_gain))} to −{pct(max(fi_gain))} for the debates and MoA, −{pct(fi_sc_gain)} for SC.", {})]),
+        ("b", [(f"FP8 vs. BF16 KV (FlashInfer, both budgets), {seeds(*fp8_stats)}: ", cond),
+               (f"{sg(fp8_deb[0])} to {sg(fp8_deb[1])} for the debates except dense MAD + T2 with the full "
+                f"cache ({sg(fp8_t2_full)}); {sg(fp8_other[0])} to {sg(fp8_other[1])} for SC and MoA.", {})]),
+        ("b", [(f"11 GiB FlashInfer, BF16 KV, {seeds(*rev_stats)}: ", cond),
+               (f"dense MAD + T2 is {pct(rev)} cheaper than sparse MAD ", {"bold": True}),
+               (f"({f2(kv['11 GiB FlashInfer']['dense_t2'][0])} vs. {f2(kv['11 GiB FlashInfer']['sparse'][0])}) while "
                 f"using {pct(tok_fi_t2 / tok_fi_sp - 1)} more tokens.", {})]),
-    ], size=13, head_size=16, name="T2 and T3 findings")
-    footnote(s_t2, f"{CFG.replace('FlashAttention 2', 'FlashAttention 2 or FlashInfer as labeled')} · {THR_X} · "
-                   f"{nrange(kv_stats)} · error bars ± 1 sd where n > 1")
+        ("b", [("Quality, pending: ", {"bold": True}),
+               (f"preliminary paired tests vs. baseline: {t2_sig or 'none'} of {len(mc_t2)} T2 tests and "
+                f"{fp8_sig or 'none'} of {len(mc_fp8)} FP8 tests significant after Holm correction; validation "
+                f"with 3 seeds on both datasets is listed under Future Work.", {})]),
+    ], size=12.5, head_size=15, name="T2 and T3 findings")
+    footnote(s_t2, f"{COMMON} · All results on this slide use T1 dispatch; T2 applies to dense MAD only")
 
     # ---------------- 8. current progress: tokens vs time
     s_tok = new_slide()
     set_title(s_tok, "Current Progress: Tokens vs. GPU Time")
     drop_body_placeholders(s_tok)
     cats = [lab for lab, *_ in rel_settings]
-    bar_chart(s_tok, LM, TOP, 8.45, 4.95, cats, [
+    bar_chart(s_tok, LM, TOP, 8.45, 4.6, cats, [
         {"name": "SC", "values": [rel[c]["sc"] for c in cats], "color": TOPO_COLOR["sc"]},
         {"name": "Sparse MAD", "values": [rel[c]["sparse_mad"] for c in cats], "color": TOPO_COLOR["sparse_mad"]},
         {"name": "MoA", "values": [rel[c]["moa"] for c in cats], "color": TOPO_COLOR["moa"]},
         {"name": "Dense MAD + T2", "values": [rel[c]["dense_t2"] for c in cats], "color": DENSE_LIGHT},
     ], number_format="0.00", y_max=1.3, title="Cost relative to dense MAD (= 1.00): token proxies vs. measured time",
         gap=40, label_size=9, name="Tokens vs time chart", rotate=True)
+    rel_n = {lab: seeds(*[D.stat(mtr, s_, e, t, o) for t in TOPOS]) for lab, s_, e, o, mtr in rel_settings}
+    ones = [lab.replace(chr(10), " ") for lab in cats if rel_n[lab] == "1 seed"]
+    many = sorted({v for v in rel_n.values() if v != "1 seed"})
+    textbox(s_tok, LM, TOP + 4.65, 8.45, 0.75, [
+        ("p", [(f"Tokens and API price: 300 GSM8K, 32 jobs, T1. 1 job: job completion time, 50 GSM8K. 32 jobs: "
+                f"steady-state GPU-s per question, 300 GSM8K. FA2 and BF16 KV in every column except FlashInfer "
+                f"(BF16 KV). Ratios of seed means; {', '.join(many)} per column"
+                + (f" except {', '.join(ones)} (1 seed)." if ones else "."), {"color": MUTED})])],
+            size=10.5, name="Tokens vs time conditions")
     textbox(s_tok, 9.25, TOP, 3.48, 5.0, [
         ("h", "What the data say"),
         ("b", f"Tokens say sparse MAD costs {f2(rel['Tokens']['sparse_mad'])} of dense MAD and SC "
@@ -824,19 +915,21 @@ def build(args):
         ("b", "Ranking: SC is always cheapest and dense MAD (original layout) most expensive; the gaps between "
               "them are what change."),
     ], size=13, head_size=16, name="Tokens vs time findings")
-    footnote(s_tok, f"Tokens and API price (output priced 4× input) from the 300-question runs; 1 job: job completion "
-                    f"time; 32 jobs: steady-state GPU-s per question · {CFG} · {nrange(lat_stats + thr_stats)}")
+    footnote(s_tok, f"{COMMON} · API price weights output tokens 4× input tokens")
 
     # ---------------- 9. future work
     set_title(s_fut, "Future Work")
     drop_body_placeholders(s_fut)
     textbox(s_fut, LM, TOP, 7.6, 0.45, [("h", "Remaining Work & Experiments")], head_size=19)
     rows = [["Task", "Owner", "Due"],
-            ["Three seeds for the remaining single-seed runs (APC off, FP8, FA2 at 11 GiB, scaling); bootstrap CIs",
+            ["Three seeds for the remaining single-seed runs (APC off, FP8, FA2 at 11 GiB, MMLU-Pro baselines, "
+             "scaling); bootstrap CIs",
              "H. Guo, X. Hu", "Nov 30"],
-            ["FlashInfer as default backend; Nsight profile of FlashInfer; FP8 KV only under capacity pressure",
+            ["FP8 KV quality check on the three-seed runs (McNemar vs. BF16 KV); FlashInfer as default backend; "
+             "Nsight profile of FlashInfer",
              "T. Zhang", "Nov 30"],
-            ["T2 layout variants that keep answers short; MMLU-Pro accuracy validation", "C. Yan", "Dec 1"],
+            ["T2 accuracy validation (GSM8K and MMLU-Pro, 3 seeds, McNemar vs. baseline); layout variants that "
+             "keep answers short", "C. Yan", "Dec 1"],
             ["Open-loop Poisson arrivals; goodput under a job-level latency target", "Z. Lu", "Dec 3"],
             ["Cost model: GPU-s/q from recomputed prefill, decode tokens, context, concurrency (fit half, test half)",
              "H. Guo", "Dec 3"],
@@ -867,9 +960,9 @@ def build(args):
              "T2 shares one prefix per round; FlashInfer; FP8 KV where capacity binds"],
             ["FP8 KV forces a backend switch, confounding the comparison", [("Resolved", {"bold": True, "color": G_})],
              "Added BF16 FlashInfer controls: the backend explains most of the gain"],
-            ["Outputs differ across batching or caching even with fixed seeds", [("Resolved", {"bold": True, "color": G_})],
-             "Quality judged by paired McNemar tests over 300 questions; main configurations repeated with "
-             + ("three seeds" if max_n >= 3 else "three seeds (runs in progress)")],
+            ["Outputs differ across batching or caching even with fixed seeds", [("In progress", {"bold": True, "color": Y_})],
+             "Paired McNemar tests on the same questions: T1 checked over three seeds; T2 and FP8 checks are "
+             "preliminary (FP8: one seed); owners C. Yan and T. Zhang"],
             ["T2 makes answers longer (re-solving instead of revising)", [("Open", {"bold": True, "color": Y_})],
              "Layout variants that mark an agent's own answer; owner C. Yan, Dec 1"],
             ["vLLM 0.32 has no shared-prefix (cascade) attention", [("Limitation", {"bold": True, "color": Y_})],
