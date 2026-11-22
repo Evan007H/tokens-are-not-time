@@ -891,7 +891,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", default=TEMPLATE)
     ap.add_argument("--out", default=OUT)
-    ap.add_argument("--wandb", default=None, help="URL of the W&B project dashboard")
+    ap.add_argument("--wandb", default="https://wandb.ai/xinyanhu2773-columbia-university/tokens-are-not-time",
+                    help="URL of the W&B project dashboard")
     args = ap.parse_args()
     build(args)
 

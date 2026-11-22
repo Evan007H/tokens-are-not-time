@@ -109,7 +109,7 @@ measured jobs.
 | `nvml.csv.gz`, `gauges.csv.gz` | Power, utilization, energy counter (20 Hz); running/waiting requests and KV usage (4 Hz) |
 | `metrics_delta.json` | Change of every vLLM Prometheus counter over the measured window |
 
-Runs are also logged to Weights & Biases (project `tokens-are-not-time`). Without
+Runs are also logged to Weights & Biases: [W&B project dashboard](https://wandb.ai/xinyanhu2773-columbia-university/tokens-are-not-time) (runs grouped by suite). Without
 an API key they are written in offline mode under `results/wandb/`; upload them
 with `wandb sync results/wandb/wandb/offline-run-*`.
 
