@@ -208,19 +208,26 @@ def accuracy_tests(df: pd.DataFrame) -> pd.DataFrame:
         d = df[df["suite"] == suite]
         b_all = df[df["suite"] == base_suite.get(suite, suite)]
         for t in TOPOS:
-            base = b_all[(b_all["topology"] == t) & (b_all["opt"] == "baseline") & (b_all["engine"] == "apc_on")]
+            base = b_all[(b_all["topology"] == t) & (b_all["opt"] == "baseline") & (b_all["engine"] == "apc_on")
+                         & (b_all["n_agents"] == 6) & (b_all["rounds"] == 3)]
             if base.empty:
-                base = b_all[(b_all["topology"] == t) & (b_all["opt"] == "T1") & (b_all["engine"] == "apc_on")]
+                base = b_all[(b_all["topology"] == t) & (b_all["opt"] == "T1") & (b_all["engine"] == "apc_on")
+                             & (b_all["n_agents"] == 6) & (b_all["rounds"] == 3)]
             if base.empty:
                 continue
-            b = load_jobs(base.iloc[0]["run_dir"]).set_index("qid")["correct"].astype(int)
-            for _, r in d[(d["topology"] == t)].iterrows():
-                if r["run_dir"] == base.iloc[0]["run_dir"]:
-                    continue
+            base_key = (base.iloc[0]["engine"], base.iloc[0]["opt"])
+            for _, r in d[(d["topology"] == t) & (d["n_agents"] == 6) & (d["rounds"] == 3)].iterrows():
+                if suite == base_suite.get(suite, suite) and (r["engine"], r["opt"]) == base_key:
+                    continue  # another seed of the baseline itself
+                # pair with the baseline run of the same seed when it exists
+                same = base[base["seed"] == r["seed"]]
+                b_row = same.iloc[0] if len(same) else base.sort_values("seed").iloc[0]
+                b = load_jobs(b_row["run_dir"]).set_index("qid")["correct"].astype(int)
                 o = load_jobs(r["run_dir"]).set_index("qid")["correct"].astype(int)
                 res = mcnemar(b, o)
-                out.append({"suite": suite, "topology": t, "baseline": base.iloc[0]["engine"] + "/" + base.iloc[0]["opt"],
-                            "other": r["engine"] + "/" + r["opt"], "acc_baseline": b.mean(), "acc_other": o.mean(), **res})
+                out.append({"suite": suite, "topology": t, "baseline": f"{b_row['engine']}/{b_row['opt']}/s{b_row['seed']}",
+                            "other": f"{r['engine']}/{r['opt']}", "seed": int(r["seed"]), "acc_baseline": b.mean(),
+                            "acc_other": o.mean(), **res})
     return pd.DataFrame(out)
 
 
