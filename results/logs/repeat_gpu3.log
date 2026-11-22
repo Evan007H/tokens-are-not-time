@@ -1,0 +1,35 @@
+[midterm_fp8kv] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_fp8kv/apc_on_flashinfer_bf16] starting vLLM on GPU 3 port 28130
+[midterm_fp8kv/apc_on_flashinfer_bf16] ready after 174s
+  skip gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s1
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s1 in 82s: acc=0.903 gpu_s/q=0.23 jct=6.78s tok/q=2655 hit=0.77
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s2 in 78s: acc=0.893 gpu_s/q=0.23 jct=6.71s tok/q=2633 hit=0.77
+  skip gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs

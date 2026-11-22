@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -13,6 +14,26 @@ import urllib.request
 from .monitor import fetch
 
 BOOL_FLAGS_WITH_NEGATION = {"enable_prefix_caching", "enable_chunked_prefill", "async_scheduling"}
+
+
+def port_is_free(port: int) -> bool:
+    """A port is free if nothing listens on it on any interface."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # ignore TIME_WAIT, still fail on a listener
+    try:
+        s.bind(("0.0.0.0", port))
+        return True
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
+def find_free_port(start: int, tries: int = 50) -> int:
+    for p in range(start, start + tries):
+        if port_is_free(p):
+            return p
+    raise RuntimeError(f"no free port in [{start}, {start + tries})")
 
 
 def engine_cli_args(engine: dict) -> list[str]:
@@ -58,7 +79,21 @@ class VLLMServer:
                    "--capture-range=cudaProfilerApi", "--capture-range-end=stop"] + cmd
         return cmd
 
+    def _owns_endpoint(self) -> bool:
+        """True if the server answering on our port is this process serving our model
+        (on a shared machine another user's server may hold a nearby port)."""
+        if self.proc is None or self.proc.poll() is not None:
+            return False
+        name = self.engine.get("served_model_name") or self.engine["model"]
+        try:
+            models = json.loads(fetch(self.base_url + "/v1/models"))
+            return any(m.get("id") == name for m in models.get("data", []))
+        except Exception:
+            return False
+
     def start(self, timeout_s: float = 1200) -> None:
+        if not port_is_free(self.port):
+            raise RuntimeError(f"port {self.port} is already in use; pick another with --port")
         env = os.environ.copy()
         env.update({
             "CUDA_VISIBLE_DEVICES": str(self.gpu),
@@ -79,8 +114,13 @@ class VLLMServer:
                 raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
             try:
                 if urllib.request.urlopen(self.base_url + "/health", timeout=5).status == 200:
+                    if not self._owns_endpoint():
+                        self.stop()
+                        raise RuntimeError(f"port {self.port} answers, but not with this server; see {self.log_path}")
                     self.startup_s = time.time() - t0
                     return
+            except RuntimeError:
+                raise
             except Exception:
                 pass
             time.sleep(2)

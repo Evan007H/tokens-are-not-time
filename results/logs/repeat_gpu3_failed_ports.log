@@ -1,0 +1,71 @@
+[midterm_fp8kv] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_fp8kv/apc_on_flashinfer_bf16] starting vLLM on GPU 3 port 8103
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 244, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 214, in main
+    server.start()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/server.py", line 79, in start
+    raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
+RuntimeError: vLLM exited with code 1; see /home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/server.log
+[midterm_fp8kv] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_fp8kv/apc_on_flashinfer_bf16_kv11g] starting vLLM on GPU 3 port 8103
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 244, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 214, in main
+    server.start()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/server.py", line 79, in start
+    raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
+RuntimeError: vLLM exited with code 1; see /home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/results/runs/midterm_fp8kv/apc_on_flashinfer_bf16_kv11g/server.log
+[midterm_latency] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_latency/apc_on] starting vLLM on GPU 3 port 8103
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 244, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 214, in main
+    server.start()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/server.py", line 79, in start
+    raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
+RuntimeError: vLLM exited with code 1; see /home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/results/runs/midterm_latency/apc_on/server.log
+[midterm_throughput] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_throughput/apc_on] starting vLLM on GPU 3 port 8103
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 244, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 214, in main
+    server.start()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/server.py", line 79, in start
+    raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
+RuntimeError: vLLM exited with code 1; see /home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/results/runs/midterm_throughput/apc_on/server.log
+[midterm_mmlupro] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_mmlupro/apc_on] starting vLLM on GPU 3 port 8103
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 244, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 214, in main
+    server.start()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/server.py", line 79, in start
+    raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
+RuntimeError: vLLM exited with code 1; see /home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/results/runs/midterm_mmlupro/apc_on/server.log
+[midterm_latency] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_latency/apc_on] starting vLLM on GPU 3 port 8103
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 244, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 214, in main
+    server.start()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/server.py", line 79, in start
+    raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
+RuntimeError: vLLM exited with code 1; see /home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/results/runs/midterm_latency/apc_on/server.log
+[midterm_throughput] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_throughput/apc_on] starting vLLM on GPU 3 port 8103
+Traceback (most recent call last):
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 244, in <module>
+    main()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/scripts/run_suite.py", line 214, in main
+    server.start()
+  File "/home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/mas/server.py", line 79, in start
+    raise RuntimeError(f"vLLM exited with code {self.proc.returncode}; see {self.log_path}")
+RuntimeError: vLLM exited with code 1; see /home/yz5296/xinyan/HPML/Final_Project/tokens-are-not-time/results/runs/midterm_throughput/apc_on/server.log
+WORKER_DONE

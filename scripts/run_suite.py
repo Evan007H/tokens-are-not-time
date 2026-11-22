@@ -28,7 +28,7 @@ from mas.client import ChatClient  # noqa: E402
 from mas.data import load_questions  # noqa: E402
 from mas.driver import run_workload  # noqa: E402
 from mas.monitor import GaugeSampler, NvmlSampler, parse_prometheus  # noqa: E402
-from mas.server import VLLMServer  # noqa: E402
+from mas.server import VLLMServer, find_free_port  # noqa: E402
 from mas.summarize import summarize  # noqa: E402
 from mas.topologies import build_topology  # noqa: E402
 from mas.tracking import WandbRun, env_metadata, write_csv_gz, write_json, write_jsonl_gz  # noqa: E402
@@ -172,7 +172,6 @@ def main():
     suite = spec["suite"]
     base_engine = spec["engine"]
     sampling = spec["sampling"]
-    port = args.port or (8100 + args.gpu)
     meta = env_metadata(args.gpu, REPO)
     print(f"[{suite}] GPU {args.gpu}: {meta['gpu_name']}  vllm {meta['vllm']}  torch {meta['torch']}", flush=True)
 
@@ -192,46 +191,52 @@ def main():
             continue
         engine_dir = os.path.join(args.out, suite, engine["tag"])
         os.makedirs(engine_dir, exist_ok=True)
-        pending = [w for w in workloads
-                   if not (args.skip_existing and is_done(os.path.join(engine_dir, workload_name(w))))
-                   and not os.path.exists(os.path.join(engine_dir, workload_name(w), ".lock"))]
-        if args.repeat == 1 and not pending:
+        # One item per (workload, repetition); repetition k uses seed + k.
+        items = []
+        for w in workloads:
+            for rep in range(args.repeat):
+                wr = copy.deepcopy(w)
+                if args.repeat > 1:
+                    wr["seed"] = w["seed"] + rep
+                items.append(wr)
+        pending = [wr for wr in items
+                   if not (args.skip_existing and is_done(os.path.join(engine_dir, workload_name(wr))))
+                   and not os.path.exists(os.path.join(engine_dir, workload_name(wr), ".lock"))]
+        if not pending:
             print(f"[{suite}/{engine['tag']}] nothing left to run", flush=True)
             continue
         nsys = {"output": args.nsys_output} if args.nsys_output else None
         if nsys:
             engine = {**engine, "profiler_config": {"profiler": "cuda"}}
+        # Shared machines: other users' servers may hold nearby ports, so pick a free one per server.
+        port = args.port or find_free_port(28100 + 10 * args.gpu)
         server = VLLMServer(engine, args.gpu, port, os.path.join(engine_dir, "server.log"), nsys=nsys)
         print(f"[{suite}/{engine['tag']}] starting vLLM on GPU {args.gpu} port {port}", flush=True)
         server.start()
         print(f"[{suite}/{engine['tag']}] ready after {server.startup_s:.0f}s", flush=True)
         try:
-            for w in workloads:
-                for rep in range(args.repeat):
-                    wr = copy.deepcopy(w)
-                    if args.repeat > 1:
-                        wr["seed"] = w["seed"] + rep
-                    name = workload_name(wr)
-                    run_dir = os.path.join(engine_dir, name)
-                    if args.skip_existing and is_done(run_dir):
-                        print(f"  skip {name}", flush=True)
-                        continue
-                    if not claim(run_dir):
-                        print(f"  skip {name} (claimed by another worker)", flush=True)
-                        continue
-                    print(f"  run {name}", flush=True)
-                    t0 = time.time()
-                    try:
-                        s = asyncio.run(run_one(server, engine, wr, sampling, run_dir, meta, suite,
-                                                not args.no_wandb, args.gpu))
-                    finally:
-                        release(run_dir)
-                    print(f"  done {name} in {time.time() - t0:.0f}s: acc={s['accuracy']:.3f} "
-                          f"gpu_s/q={s['gpu_s_per_q']:.2f} jct={s['jct_mean_s']:.2f}s "
-                          f"tok/q={s['total_tok_per_q']:.0f} hit={s['srv_prefix_hit_rate']:.2f}", flush=True)
-                    with open(os.path.join(args.out, suite, "index.jsonl"), "a") as f:
-                        f.write(json.dumps({"engine": engine["tag"], "workload": name, "run_dir": run_dir,
-                                            "finished": time.time()}) + "\n")
+            for wr in items:
+                name = workload_name(wr)
+                run_dir = os.path.join(engine_dir, name)
+                if args.skip_existing and is_done(run_dir):
+                    print(f"  skip {name}", flush=True)
+                    continue
+                if not claim(run_dir):
+                    print(f"  skip {name} (claimed by another worker)", flush=True)
+                    continue
+                print(f"  run {name}", flush=True)
+                t0 = time.time()
+                try:
+                    s = asyncio.run(run_one(server, engine, wr, sampling, run_dir, meta, suite,
+                                            not args.no_wandb, args.gpu))
+                finally:
+                    release(run_dir)
+                print(f"  done {name} in {time.time() - t0:.0f}s: acc={s['accuracy']:.3f} "
+                      f"gpu_s/q={s['gpu_s_per_q']:.2f} jct={s['jct_mean_s']:.2f}s "
+                      f"tok/q={s['total_tok_per_q']:.0f} hit={s['srv_prefix_hit_rate']:.2f}", flush=True)
+                with open(os.path.join(args.out, suite, "index.jsonl"), "a") as f:
+                    f.write(json.dumps({"engine": engine["tag"], "workload": name, "run_dir": run_dir,
+                                        "finished": time.time()}) + "\n")
         finally:
             server.stop()
 
