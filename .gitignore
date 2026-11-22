@@ -14,3 +14,4 @@ results/runs/**/server.log
 results/runs/**/.lock
 results/profiles/
 report/sections/*.aux
+/wandb/
