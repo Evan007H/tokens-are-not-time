@@ -33,3 +33,747 @@ Could not refresh your Hugging Face access token: Cannot reach https://huggingfa
     60/300 jobs
     90/300 jobs
     120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s1 in 838s: acc=0.930 gpu_s/q=2.72 jct=81.29s tok/q=43580 hit=0.28
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s2 in 819s: acc=0.930 gpu_s/q=2.66 jct=80.14s tok/q=43297 hit=0.30
+  skip gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s1 in 464s: acc=0.920 gpu_s/q=1.48 jct=43.68s tok/q=26383 hit=0.56
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s2 in 462s: acc=0.933 gpu_s/q=1.46 jct=43.25s tok/q=26163 hit=0.56
+  skip gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s1 in 298s: acc=0.920 gpu_s/q=0.93 jct=27.38s tok/q=20258 hit=0.73
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s2 in 297s: acc=0.920 gpu_s/q=0.93 jct=27.45s tok/q=20401 hit=0.73
+  skip gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s1 in 496s: acc=0.920 gpu_s/q=1.57 jct=46.17s tok/q=46478 hit=0.85
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s2 in 494s: acc=0.923 gpu_s/q=1.56 jct=46.03s tok/q=46464 hit=0.85
+[midterm_fp8kv] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_fp8kv/apc_on_flashinfer_bf16_kv11g] starting vLLM on GPU 3 port 28130
+[midterm_fp8kv/apc_on_flashinfer_bf16_kv11g] ready after 42s
+  skip gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s1
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s1 in 694s: acc=0.923 gpu_s/q=2.25 jct=67.65s tok/q=26252 hit=0.11
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s2 in 696s: acc=0.920 gpu_s/q=2.24 jct=67.75s tok/q=26295 hit=0.12
+  skip gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s1 in 595s: acc=0.927 gpu_s/q=1.90 jct=56.62s tok/q=46111 hit=0.80
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s2 in 604s: acc=0.923 gpu_s/q=1.94 jct=58.16s tok/q=46440 hit=0.80
+[midterm_latency] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_latency/apc_on] starting vLLM on GPU 3 port 28130
+[midterm_latency/apc_on] ready after 50s
+  skip gsm8k-sc-N6R3-dag-baseline-C1-q50-s0
+  run gsm8k-sc-N6R3-dag-baseline-C1-q50-s1
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C1-q50-s1 in 145s: acc=0.900 gpu_s/q=2.56 jct=2.56s tok/q=2427 hit=0.77
+  run gsm8k-sc-N6R3-dag-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C1-q50-s2 in 143s: acc=0.920 gpu_s/q=2.59 jct=2.59s tok/q=2368 hit=0.77
+  skip gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s0
+  run gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s1
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s1 in 441s: acc=0.920 gpu_s/q=8.29 jct=8.29s tok/q=39619 hit=0.48
+  run gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s2 in 434s: acc=0.920 gpu_s/q=8.18 jct=8.18s tok/q=38965 hit=0.48
+  skip gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s0
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s1
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s1 in 387s: acc=0.880 gpu_s/q=7.27 jct=7.27s tok/q=23946 hit=0.57
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s2 in 393s: acc=0.940 gpu_s/q=7.34 jct=7.34s tok/q=23381 hit=0.57
+  skip gsm8k-moa-N6R3-dag-baseline-C1-q50-s0
+  run gsm8k-moa-N6R3-dag-baseline-C1-q50-s1
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C1-q50-s1 in 404s: acc=0.880 gpu_s/q=7.59 jct=7.59s tok/q=18605 hit=0.73
+  run gsm8k-moa-N6R3-dag-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C1-q50-s2 in 393s: acc=0.920 gpu_s/q=7.45 jct=7.45s tok/q=18087 hit=0.73
+  skip gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s0
+  run gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s1
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s1 in 465s: acc=0.920 gpu_s/q=8.76 jct=8.76s tok/q=42295 hit=0.85
+  run gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s2 in 464s: acc=0.920 gpu_s/q=8.79 jct=8.79s tok/q=41373 hit=0.85
+[midterm_throughput] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_throughput/apc_on] starting vLLM on GPU 3 port 28130
+[midterm_throughput/apc_on] ready after 50s
+  skip gsm8k-sc-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s1
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s1 in 89s: acc=0.913 gpu_s/q=0.26 jct=7.46s tok/q=2640 hit=0.77
+  run gsm8k-sc-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-dag-baseline-C32-q300-s2 in 88s: acc=0.913 gpu_s/q=0.26 jct=7.47s tok/q=2634 hit=0.77
+  skip gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s1 in 1343s: acc=0.920 gpu_s/q=4.40 jct=133.79s tok/q=43432 hit=0.29
+  run gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s2 in 1320s: acc=0.927 gpu_s/q=4.32 jct=130.61s tok/q=43706 hit=0.31
+  skip gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s1 in 620s: acc=0.933 gpu_s/q=1.99 jct=59.87s tok/q=26176 hit=0.56
+  run gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s2 in 636s: acc=0.927 gpu_s/q=2.04 jct=61.18s tok/q=26324 hit=0.56
+  skip gsm8k-moa-N6R3-dag-baseline-C32-q300-s0
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s1 in 428s: acc=0.917 gpu_s/q=1.37 jct=40.47s tok/q=20389 hit=0.73
+  run gsm8k-moa-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-dag-baseline-C32-q300-s2 in 426s: acc=0.920 gpu_s/q=1.35 jct=40.57s tok/q=20398 hit=0.73
+  skip gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s0
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s1 in 793s: acc=0.917 gpu_s/q=2.55 jct=75.72s tok/q=46132 hit=0.85
+  run gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s2 in 804s: acc=0.920 gpu_s/q=2.57 jct=76.66s tok/q=46409 hit=0.85
+[midterm_mmlupro] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_mmlupro/apc_on] starting vLLM on GPU 3 port 28130
+[midterm_mmlupro/apc_on] ready after 48s
+  skip mmlu_pro-sc-N6R3-dag-baseline-C32-q300-s0
+  run mmlu_pro-sc-N6R3-dag-baseline-C32-q300-s1
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-sc-N6R3-dag-baseline-C32-q300-s1 in 37s: acc=0.647 gpu_s/q=0.10 jct=2.96s tok/q=2081 hit=0.83
+  run mmlu_pro-sc-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-sc-N6R3-dag-baseline-C32-q300-s2 in 36s: acc=0.633 gpu_s/q=0.10 jct=2.99s tok/q=2082 hit=0.83
+  skip mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s0
+  run mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s1 in 232s: acc=0.663 gpu_s/q=0.75 jct=21.67s tok/q=18813 hit=0.58
+  run mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s2 in 229s: acc=0.667 gpu_s/q=0.73 jct=21.60s tok/q=18743 hit=0.58
+  skip mmlu_pro-sparse_mad-N6R3-dag-baseline-C32-q300-s0
+  run mmlu_pro-sparse_mad-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-sparse_mad-N6R3-dag-baseline-C32-q300-s1 in 155s: acc=0.673 gpu_s/q=0.49 jct=14.37s tok/q=12725 hit=0.68
+  run mmlu_pro-sparse_mad-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-sparse_mad-N6R3-dag-baseline-C32-q300-s2 in 153s: acc=0.673 gpu_s/q=0.49 jct=14.19s tok/q=12743 hit=0.69
+  skip mmlu_pro-moa-N6R3-dag-baseline-C32-q300-s0
+  run mmlu_pro-moa-N6R3-dag-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-moa-N6R3-dag-baseline-C32-q300-s1 in 111s: acc=0.683 gpu_s/q=0.34 jct=10.14s tok/q=9859 hit=0.77
+  run mmlu_pro-moa-N6R3-dag-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-moa-N6R3-dag-baseline-C32-q300-s2 in 115s: acc=0.670 gpu_s/q=0.35 jct=10.14s tok/q=9844 hit=0.77
+  skip mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s0
+  run mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s1 in 157s: acc=0.667 gpu_s/q=0.50 jct=14.59s tok/q=19242 hit=0.86
+  run mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s2 in 156s: acc=0.663 gpu_s/q=0.49 jct=14.47s tok/q=19103 hit=0.86
+[midterm_latency] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_latency/apc_on] starting vLLM on GPU 3 port 28130
+[midterm_latency/apc_on] ready after 48s
+  skip gsm8k-sc-N6R3-sequential-baseline-C1-q50-s0
+  run gsm8k-sc-N6R3-sequential-baseline-C1-q50-s1
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sc-N6R3-sequential-baseline-C1-q50-s1 in 701s: acc=0.940 gpu_s/q=12.81 jct=12.81s tok/q=2383 hit=0.77
+  run gsm8k-sc-N6R3-sequential-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sc-N6R3-sequential-baseline-C1-q50-s2 in 686s: acc=0.920 gpu_s/q=12.72 jct=12.72s tok/q=2372 hit=0.77
+  skip gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s0
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s1
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s1 in 1884s: acc=0.900 gpu_s/q=35.35 jct=35.34s tok/q=39231 hit=0.48
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s2 in 1799s: acc=0.940 gpu_s/q=34.33 jct=34.33s tok/q=38648 hit=0.48
+  skip gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s0
+  run gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s1
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s1 in 1767s: acc=0.920 gpu_s/q=33.23 jct=33.23s tok/q=23607 hit=0.57
+  run gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s2 in 1756s: acc=0.940 gpu_s/q=33.18 jct=33.18s tok/q=23597 hit=0.57
+  skip gsm8k-moa-N6R3-sequential-baseline-C1-q50-s0
+  run gsm8k-moa-N6R3-sequential-baseline-C1-q50-s1
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-moa-N6R3-sequential-baseline-C1-q50-s1 in 1494s: acc=0.920 gpu_s/q=28.26 jct=28.26s tok/q=18260 hit=0.73
+  run gsm8k-moa-N6R3-sequential-baseline-C1-q50-s2
+    5/50 jobs
+    10/50 jobs
+    15/50 jobs
+    20/50 jobs
+    25/50 jobs
+    30/50 jobs
+    35/50 jobs
+    40/50 jobs
+    45/50 jobs
+    50/50 jobs
+  done gsm8k-moa-N6R3-sequential-baseline-C1-q50-s2 in 1470s: acc=0.940 gpu_s/q=28.10 jct=28.10s tok/q=18168 hit=0.73
+[midterm_throughput] GPU 3: NVIDIA A100-SXM4-80GB  vllm 0.32.0  torch 2.13.0
+[midterm_throughput/apc_on] starting vLLM on GPU 3 port 28130
+[midterm_throughput/apc_on] ready after 48s
+  skip gsm8k-sc-N6R3-sequential-baseline-C32-q300-s0
+  run gsm8k-sc-N6R3-sequential-baseline-C32-q300-s1
+Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-sequential-baseline-C32-q300-s1 in 245s: acc=0.910 gpu_s/q=0.68 jct=18.33s tok/q=2625 hit=0.77
+  run gsm8k-sc-N6R3-sequential-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sc-N6R3-sequential-baseline-C32-q300-s2 in 230s: acc=0.900 gpu_s/q=0.68 jct=18.45s tok/q=2636 hit=0.77
+  skip gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s0
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s1 in 1663s: acc=0.930 gpu_s/q=5.23 jct=151.76s tok/q=43676 hit=0.32
+  run gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s2 in 1620s: acc=0.927 gpu_s/q=5.15 jct=151.99s tok/q=43884 hit=0.32
+  skip gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s0
+  run gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s1 in 1075s: acc=0.927 gpu_s/q=3.29 jct=93.14s tok/q=26244 hit=0.52
+  run gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s2 in 1009s: acc=0.933 gpu_s/q=3.13 jct=89.71s tok/q=26166 hit=0.53
+  skip gsm8k-moa-N6R3-sequential-baseline-C32-q300-s0
+  run gsm8k-moa-N6R3-sequential-baseline-C32-q300-s1
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-sequential-baseline-C32-q300-s1 in 861s: acc=0.930 gpu_s/q=2.60 jct=75.75s tok/q=20319 hit=0.73
+  run gsm8k-moa-N6R3-sequential-baseline-C32-q300-s2
+    30/300 jobs
+    60/300 jobs
+    90/300 jobs
+    120/300 jobs
+    150/300 jobs
+    180/300 jobs
+    210/300 jobs
+    240/300 jobs
+    270/300 jobs
+    300/300 jobs
+  done gsm8k-moa-N6R3-sequential-baseline-C32-q300-s2 in 864s: acc=0.923 gpu_s/q=2.68 jct=76.60s tok/q=20392 hit=0.73
+WORKER_DONE

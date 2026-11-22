@@ -393,7 +393,12 @@ def build(args):
     lat_energy = {t: (D.mean("energy_j_per_q", LAT, "apc_on", t, "baseline") /
                       D.mean("energy_j_per_q", LAT, "apc_on", t, "T1")) for t in TOPOS}
     lat_speed = {t: lat[t]["baseline"][0] / lat[t]["T1"][0] for t in TOPOS}
-    barrier = 1 - lat["sparse_mad"]["T1"][0] / D.mean("jct_mean_s", LAT, "apc_on", "sparse_mad", "round/baseline")
+    # round-synchronous dispatch has one seed, so compare it with T1 at the same seed
+    t1_rows = D.rows(LAT, "apc_on", "sparse_mad", "T1")
+    rd_rows = D.rows(LAT, "apc_on", "sparse_mad", "round/baseline")
+    common = sorted(set(t1_rows.seed) & set(rd_rows.seed))
+    barrier = 1 - (t1_rows[t1_rows.seed.isin(common)].jct_mean_s.mean() /
+                   rd_rows[rd_rows.seed.isin(common)].jct_mean_s.mean())
     itl_t1 = [D.mean("itl_mean_ms", LAT, "apc_on", t, "T1") for t in TOPOS]
     itl_b = [D.mean("itl_mean_ms", LAT, "apc_on", t, "baseline") for t in TOPOS]
     apc_gain = [1 - lat[t]["baseline"][0] / lat_off[t] for t in TOPOS]
@@ -639,7 +644,7 @@ def build(args):
     set_title(s_prog, "Current Progress: Baseline & Experimental Setup")
     drop_body_placeholders(s_prog)
     n_runs = len(df)
-    textbox(s_prog, LM, TOP, 5.45, 3.5, [
+    textbox(s_prog, LM, TOP, 5.45, 3.3, [
         ("h", "Baseline & Experimental Setup"),
         ("b", f"Working pipeline: asyncio MAS driver → vLLM OpenAI-compatible server; the baseline reproduces the "
               f"original MAD code (one call at a time). {n_runs} recorded runs so far."),
@@ -666,10 +671,10 @@ def build(args):
             ["Scaling", "32 jobs", "300 GSM8K", "N = 4, 6, 8; rounds = 2, 3, 4 (T1)",
              f"{len(D.df[D.df.suite == 'midterm_scaling'])}"],
             ["Profiling", "1 and 32 jobs", "2 / 32 GSM8K", "Nsight Systems on dense MAD", f"{len(D.df[D.df.suite == 'midterm_profile'])}"]]
-    table(s_prog, 6.3, TOP + 0.05, 6.43, rows, [1.3, 1.25, 1.05, 2.3, 0.53], size=11, row_h=0.5,
+    table(s_prog, 6.3, TOP + 0.05, 6.43, rows, [1.3, 1.25, 1.05, 2.3, 0.53], size=11, row_h=0.46,
           name="Experiment design", bold_first_col=True)
-    panel(s_prog, LM, 5.0, CW, 1.68, name="Configuration panel")
-    textbox(s_prog, LM + 0.2, 5.06, CW - 0.4, 1.58, [
+    panel(s_prog, LM, 4.75, CW, 1.95, name="Configuration panel")
+    textbox(s_prog, LM + 0.2, 4.81, CW - 0.4, 1.85, [
         ("p", [("Run configuration behind every number", {"bold": True, "color": HEAD})]),
         ("b", "Hardware: 1× NVIDIA A100-SXM4-80GB (driver 620.70, CUDA 13.0); one GPU and one vLLM server per run"),
         ("b", "Model / dtype / backend: Qwen3-4B-Instruct-2507, BF16 weights and KV (FP8 KV where marked); vLLM 0.32.0 "
@@ -677,7 +682,7 @@ def build(args):
         ("b", "Batch / context: engine batch ≈ 1 (baseline, 1 job), 4–5 (T1, 1 job), 26–157 sequences (32 jobs); "
               "context ≤ 32k, ≤ 1,024 new tokens (GSM8K), ≤ 512 (MMLU-Pro)"),
         ("b", f"Warm-up ≥ 20 requests discarded and prefix cache reset before each run; repetitions: "
-              f"{nrange(lat_stats + thr_stats + kv_stats)}"),
+              f"{'3 seeds (mean ± sd) for the main configurations; 1 seed for APC off, FP8, FA2 at 11 GiB, scaling, and profiles' if max_n >= 3 else nrange(lat_stats + thr_stats + kv_stats)}"),
     ], size=12, name="Configuration")
 
     # ---------------- 5. current progress: profiling
@@ -751,7 +756,8 @@ def build(args):
         ("b", f"1 job: {sp[0]:.1f}–{sp[-1]:.1f}× faster jobs, {en[0]:.1f}–{en[-1]:.1f}× less energy per question."),
         ("b", f"32 jobs: −{pct(thr_red['sc'])} GPU-s/q for SC, −{pct(thr_red['moa'])} MoA, −{pct(thr_red['sparse_mad'])} "
               f"sparse MAD, but only −{pct(thr_red['dense_mad'])} dense MAD, which overflows the KV cache."),
-        ("b", f"Removing the round barrier adds only {100 * barrier:.1f}% (sparse MAD): the gain comes from batching."),
+        ("b", f"Removing the round barrier adds only {100 * barrier:.1f}% (sparse MAD, same seed): the gain "
+              f"comes from batching."),
         ("b", f"Accuracy unchanged: {len(mc_t1)} paired McNemar tests of T1 configurations vs. baseline, none "
               f"significant after Holm correction (smallest p = {mc_t1.p_value.min():.2f}, where T1 was more accurate)."),
     ], size=13, head_size=16, name="T1 status")
@@ -826,7 +832,8 @@ def build(args):
     drop_body_placeholders(s_fut)
     textbox(s_fut, LM, TOP, 7.6, 0.45, [("h", "Remaining Work & Experiments")], head_size=19)
     rows = [["Task", "Owner", "Due"],
-            ["Three seeds for every reported configuration; McNemar and bootstrap CIs", "H. Guo, X. Hu", "Nov 30"],
+            ["Three seeds for the remaining single-seed runs (APC off, FP8, FA2 at 11 GiB, scaling); bootstrap CIs",
+             "H. Guo, X. Hu", "Nov 30"],
             ["FlashInfer as default backend; Nsight profile of FlashInfer; FP8 KV only under capacity pressure",
              "T. Zhang", "Nov 30"],
             ["T2 layout variants that keep answers short; MMLU-Pro accuracy validation", "C. Yan", "Dec 1"],
@@ -861,8 +868,8 @@ def build(args):
             ["FP8 KV forces a backend switch, confounding the comparison", [("Resolved", {"bold": True, "color": G_})],
              "Added BF16 FlashInfer controls: the backend explains most of the gain"],
             ["Outputs differ across batching or caching even with fixed seeds", [("Resolved", {"bold": True, "color": G_})],
-             "Quality judged by paired McNemar tests over 300 questions; three seeds per configuration"
-             + ("" if max_n >= 3 else " (runs in progress)")],
+             "Quality judged by paired McNemar tests over 300 questions; main configurations repeated with "
+             + ("three seeds" if max_n >= 3 else "three seeds (runs in progress)")],
             ["T2 makes answers longer (re-solving instead of revising)", [("Open", {"bold": True, "color": Y_})],
              "Layout variants that mark an agent's own answer; owner C. Yan, Dec 1"],
             ["vLLM 0.32 has no shared-prefix (cascade) attention", [("Limitation", {"bold": True, "color": Y_})],
