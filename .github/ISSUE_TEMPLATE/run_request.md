@@ -1,6 +1,6 @@
 ---
 name: A100 运行请求
-about: 请组长在 A100 上运行实验（流程见 docs/final_plan_zh.md §6.3）
+about: 请组长在 A100 上运行实验（流程见组内分工文档 §6.3）
 title: "[Run] 模块 X：简述"
 labels: run-request
 ---
@@ -17,7 +17,7 @@ labels: run-request
 python scripts/run_suite.py configs/final_<主题>.yaml --gpu <N> --repeat 3 --skip-existing
 ```
 
-**运行次数和预计 A100 时间**：例如 12 次 × 约 8 分钟 ≈ 1.6 小时（参考 `docs/final_plan_zh.md` §6.4）
+**运行次数和预计 A100 时间**：例如 12 次 × 约 8 分钟 ≈ 1.6 小时（参考组内分工文档 §6.4）
 
 **smoke 测试**：
 

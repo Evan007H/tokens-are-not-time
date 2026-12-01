@@ -1,6 +1,6 @@
 ---
 name: 模块认领与进度
-about: 认领一个模块（见 docs/final_plan_zh.md §4），并在这里记录进度
+about: 认领一个模块（见组内分工文档 §4），并在这里记录进度
 title: "[模块 X] 你的名字"
 labels: module
 ---
@@ -13,7 +13,7 @@ labels: module
 
 ## 子问题
 
-从 `docs/final_plan_zh.md` 复制本模块的子问题，完成一项勾一项。
+从组内分工文档复制本模块的子问题，完成一项勾一项。
 
 - [ ] 
 
