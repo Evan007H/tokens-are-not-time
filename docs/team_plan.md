@@ -1,5 +1,8 @@
 # Team plan after the midpoint checkpoint
 
+> Superseded on 2026-11-30 by [final_plan_zh.md](final_plan_zh.md) (final-phase
+> modules, owners, and schedule, in Chinese). This version is kept for the record.
+
 Midpoint status: the lead built the shared infrastructure (vLLM server control,
 MAS driver for four topologies, metric collection, per-run records, W&B logging,
 analysis scripts) and ran the baseline, profiling, and first-optimization

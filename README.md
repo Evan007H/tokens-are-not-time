@@ -21,8 +21,10 @@ optimizations recover the most GPU time.
   context layout; the third is chosen from the profile (see `docs/plan.md`).
 
 Status and plans: [docs/plan.md](docs/plan.md) (scope, related work, experiment
-matrix), [docs/team_plan.md](docs/team_plan.md) (work split after the
-midpoint), [report/main.pdf](report/main.pdf) (IEEE-format midpoint report).
+matrix), [docs/final_plan_zh.md](docs/final_plan_zh.md) (final-phase modules,
+owners, and schedule; in Chinese), [report/main.pdf](report/main.pdf)
+(IEEE-format midpoint report). [docs/team_plan.md](docs/team_plan.md) keeps the
+earlier work split for the record.
 
 ## Midpoint results (November 7, 2026; one seed)
 
@@ -61,7 +63,10 @@ pip install -r requirements.txt
 ```
 
 `requirements.txt` pins vLLM 0.32.0, which installs PyTorch 2.13 with CUDA 13.0
-wheels (NVIDIA driver with CUDA 13 support required). The model and datasets
+wheels (NVIDIA driver with CUDA 13 support required). For analysis only, without
+a GPU, `pip install -r requirements-analysis.txt` is enough: the scripts that read
+`results/runs` (`analyze.py`, `make_tables.py`, `make_figures.py`) do not import
+vLLM. The model and datasets
 are pinned to Hugging Face revisions:
 
 ```bash
@@ -143,6 +148,7 @@ docs/           plan, team split
 ## Team
 
 Xinyan Hu (xh2773, lead), Haoxiang Guo (hg2825), Forrest Zhu (fz2426),
-Chenrui Yan (cy2829), Tuo Zhang (tz2735), Zixuan Lu (zl3796). Individual
-contributions are listed in [docs/team_plan.md](docs/team_plan.md) and will be
-finalized in `CONTRIBUTIONS.md` for the final submission.
+Chenrui Yan (cy2829), Tuo Zhang (tz2735), Zixuan Lu (zl3796). Module owners
+for the final phase are listed in [docs/final_plan_zh.md](docs/final_plan_zh.md);
+individual contributions will be recorded in `CONTRIBUTIONS.md` for the final
+submission.

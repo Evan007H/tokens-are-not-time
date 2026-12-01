@@ -124,3 +124,6 @@ in every setting); the 50-question latency runs measure job completion time.
   bandwidth dominates, staircase-style streaming for MoA if idle time
   dominates, or non-prefix KV reuse if recomputed peer text still dominates.
 * Optional: L4 cross-platform runs, Qwen3-8B scale check.
+
+The final-phase modules, owners, and schedule (including the real-L4 runs, now
+part of module D) are in [final_plan_zh.md](final_plan_zh.md) (in Chinese).
