@@ -99,6 +99,45 @@ suite, `--n-questions` overrides the subset size, `--repeat K` runs K seeds,
 the server under Nsight Systems with a CUDA-profiler capture range around the
 measured jobs.
 
+## Paired statistics
+
+Install `requirements-analysis.txt`, then list the comparisons in a CSV with
+one row per hypothesis. Each path pattern is relative to the repository root
+and must match exactly three run directories with distinct seeds. Give the
+baseline first so differences are variant minus baseline.
+
+```csv
+label,family,baseline,variant
+Dense GSM8K T2,T2,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+```
+
+Save this example as `comparisons.csv` and run the following command. The
+3 percentage point margin is an example. Choose and record your margin before
+looking at the results.
+
+```bash
+python scripts/stats.py comparisons.csv --margin-pp 3 --out-dir results/tables/stats
+```
+
+- `summary.csv` and `summary.tex` report means, sample standard deviations across
+  seeds, and percentile bootstrap 95% intervals for accuracy, mean job
+  completion time, and total tokens per question. The bootstrap resamples
+  questions together with their outcomes across all three seeds. The paired
+  difference is resampled within each question. The resulting intervals
+  describe question variation conditional on these seeds. GPU seconds per
+  question is computed from shared run wall time, so it is summarized across
+  seeds and has no question-bootstrap interval.
+- `mcnemar.csv` and `mcnemar.tex` give one exact paired test per seed.
+  `only_a` counts questions only the baseline got right, and `only_b` counts
+  questions only the variant got right.
+- `accuracy.csv` and `accuracy.tex` include equivalence tests using paired
+  t-based TOST on the per-question accuracy differences averaged over seeds.
+  Equivalence requires an adjusted TOST p-value below 0.05. Accuracy and
+  its intervals are fractions, while `--margin-pp` is in percentage points.
+- Include every comparison in the relevant family in the same invocation.
+  Holm adjustment is separate for McNemar and TOST within each of T1, T2,
+  FlashInfer, and FP8.
+
 ## What each run records
 
 `results/runs/<suite>/<engine>/<workload>/`:

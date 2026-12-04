@@ -6,3 +6,4 @@ scipy==1.18.1
 statsmodels==0.15.0
 matplotlib==3.11.2
 PyYAML==6.0.3
+Jinja2==3.1.6
