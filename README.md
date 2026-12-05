@@ -175,6 +175,43 @@ scale in log space using either total tokens or the existing API-price proxy
 midpoint A100 snapshot and split seed 42. Regenerate the results when the final
 runs are available.
 
+## Tokens vs. GPU time and cost explorer
+
+Run the A3 figure on the midpoint snapshot:
+
+```bash
+python scripts/tokens_vs_gpu_time.py --preview
+```
+
+The script writes PDF, PNG and SVG figures to `report/figures/` and two CSVs
+with the plotted means, standard deviations across seeds, and pairwise ranking
+comparisons to `results/tables/`. The GPU axis uses full-run GPU seconds per
+question, matching the A2 target. Pairwise rankings use only seeds shared by
+both configurations. A reversal means the mean token and GPU time differences
+have opposite signs.
+
+The [snapshot figure](report/figures/tokens_vs_gpu_time_preview.svg) has four
+GSM8K panels on the lab A100 (N=6, R=3). Three points in the 11 GiB panel
+currently have only one seed. The reversals below each have three paired seeds
+and describe the observed means.
+
+| Condition | Comparison | Tokens / question | GPU time / question |
+| --- | --- | ---: | ---: |
+| 1 job · default attention | Sparse MAD vs. MoA | +29.2% | -2.0% |
+| 32 jobs · default attention | Dense MAD + T2 vs. Dense MAD | +6.3% | -41.2% |
+| 32 jobs · FlashInfer | Dense MAD + T2 vs. Dense MAD | +6.3% | -43.4% |
+| 32 jobs · FlashInfer, 11 GiB KV | Dense MAD + T2 vs. Sparse MAD | +75.7% | -15.2% |
+
+For the final figure, remove `--preview` once each plotted series has three
+matching seeds. To select final runs stored under different suite names, pass
+`--panels` with a JSON array of objects with `label`, `suite`, `engine`,
+`dataset`, `concurrency`, and `n_questions`.
+
+Open [`cost_explorer.ipynb`](notebooks/cost_explorer.ipynb) in Jupyter with the CPU
+analysis dependencies and `ipywidgets`. Pick the topology, N, R and run
+configuration to see measured tokens, measured GPU seconds, and the A2
+prediction. The notebook generates the predictions CSV if it is missing.
+
 ## What each run records
 
 `results/runs/<suite>/<engine>/<workload>/`:
