@@ -1,0 +1,41 @@
+% Final-report entry point. Compile with report/ as the project root.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\placeholder}[1]{\textcolor{gray}{[#1]}}
+% Enable after adding bibliography citations.
+\newif\iffinalreferences
+\finalreferencesfalse
+
+\begin{document}
+\title{Tokens Are Not Time: Measuring and Reducing the Serving Cost of LLM Multi-Agent Systems}
+\author{
+\IEEEauthorblockN{Xinyan Hu (xh2773), Haoxiang Guo (hg2825), Forrest Zhu (fz2426),\\
+Chenrui Yan (cy2829), Tuo Zhang (tz2735), Zixuan Lu (zl3796)}
+\IEEEauthorblockA{Columbia University\\Final Report, HPML Fall 2026, Team 21}
+}
+\maketitle
+
+% Owners are recorded in each section's source comments.
+\input{sections/final/abstract}
+\input{sections/final/introduction}
+\input{sections/final/model_data}
+\input{sections/final/profiling}
+\input{sections/final/tuning}
+\input{sections/final/results}
+\input{sections/final/conclusion}
+
+\iffinalreferences
+  \bibliographystyle{IEEEtran}
+  \bibliography{references}
+\else
+  \section*{References}
+  \placeholder{Add citations and enable the bibliography in final\_main.tex.}
+\fi
+\end{document}
