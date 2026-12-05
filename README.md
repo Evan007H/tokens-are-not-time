@@ -138,6 +138,43 @@ python scripts/stats.py comparisons.csv --margin-pp 3 --out-dir results/tables/s
   Holm adjustment is separate for McNemar and TOST within each of T1, T2,
   FlashInfer, and FP8.
 
+## GPU time cost model
+
+Run the analysis with the CPU dependencies from `requirements-analysis.txt`.
+
+```bash
+python scripts/cost_model.py --out-dir results/tables/cost_model
+```
+
+The target is measured run wall time times the number of GPUs, divided by
+completed questions (`gpu_s_per_q`). The script analyzes closed-loop runs on
+one GPU type and skips smoke and profiling runs. Use `--gpu` to select an exact
+GPU name when the results directory contains multiple GPU types.
+
+The model uses recorded uncached prompt tokens, output tokens, concurrency,
+dispatch, attention backend, and KV cache settings. For a call with P prompt
+tokens and D output tokens, it estimates the mean decode context as
+`P + (D - 1) / 2` and weights the call by D. These features describe work
+observed during a run. Estimating cost before a run would also require estimates
+for its output length and cache hits.
+
+Runs are averaged by seed and then by configuration. The script splits
+matched conditions roughly in half by configuration count, keeping all seeds
+of a configuration and all comparable topologies in the same partition.
+A ridge regression fits log GPU time. The two baselines each fit one positive
+scale in log space using either total tokens or the existing API-price proxy
+(one unit per input token and four per output token).
+
+- `predictions.csv` lists measured and predicted GPU seconds per question,
+  the split, seed counts and source run directories.
+- `metrics.csv` reports held-out MAPE (%), R² and mean Kendall τ-b.
+- `rankings.csv` gives Kendall τ-b for each test condition with multiple
+  topologies. The two token baselines use their raw scores for ranking.
+
+[`example_metrics.csv`](results/tables/cost_model/example_metrics.csv) uses the
+midpoint A100 snapshot and split seed 42. Regenerate the results when the final
+runs are available.
+
 ## What each run records
 
 `results/runs/<suite>/<engine>/<workload>/`:
