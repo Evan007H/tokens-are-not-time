@@ -1,0 +1,4 @@
+label,family,baseline,variant
+Dense GSM8K T1,T1,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*
+Dense GSM8K T2,T2,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+Sparse GSM8K T1,T1,results/runs/midterm_throughput/apc_on/gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s*

@@ -99,6 +99,119 @@ suite, `--n-questions` overrides the subset size, `--repeat K` runs K seeds,
 the server under Nsight Systems with a CUDA-profiler capture range around the
 measured jobs.
 
+## Paired statistics
+
+Install `requirements-analysis.txt`, then list the comparisons in a CSV with
+one row per hypothesis. Each path pattern is relative to the repository root
+and must match exactly three run directories with distinct seeds. Give the
+baseline first so differences are variant minus baseline.
+
+```csv
+label,family,baseline,variant
+Dense GSM8K T2,T2,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+```
+
+Save this example as `comparisons.csv` and run the following command. The
+3 percentage point margin is an example. Choose and record your margin before
+looking at the results.
+
+```bash
+python scripts/stats.py comparisons.csv --margin-pp 3 --out-dir results/tables/stats
+```
+
+- `summary.csv` and `summary.tex` report means, sample standard deviations across
+  seeds, and percentile bootstrap 95% intervals for accuracy, mean job
+  completion time, and total tokens per question. The bootstrap resamples
+  questions together with their outcomes across all three seeds. The paired
+  difference is resampled within each question. The resulting intervals
+  describe question variation conditional on these seeds. GPU seconds per
+  question is computed from shared run wall time, so it is summarized across
+  seeds and has no question-bootstrap interval.
+- `mcnemar.csv` and `mcnemar.tex` give one exact paired test per seed.
+  `only_a` counts questions only the baseline got right, and `only_b` counts
+  questions only the variant got right.
+- `accuracy.csv` and `accuracy.tex` include equivalence tests using paired
+  t-based TOST on the per-question accuracy differences averaged over seeds.
+  Equivalence requires an adjusted TOST p-value below 0.05. Accuracy and
+  its intervals are fractions, while `--margin-pp` is in percentage points.
+- Include every comparison in the relevant family in the same invocation.
+  Holm adjustment is separate for McNemar and TOST within each of T1, T2,
+  FlashInfer, and FP8.
+
+## GPU time cost model
+
+Run the analysis with the CPU dependencies from `requirements-analysis.txt`.
+
+```bash
+python scripts/cost_model.py --out-dir results/tables/cost_model
+```
+
+The target is measured run wall time times the number of GPUs, divided by
+completed questions (`gpu_s_per_q`). The script analyzes closed-loop runs on
+one GPU type and skips smoke and profiling runs. Use `--gpu` to select an exact
+GPU name when the results directory contains multiple GPU types.
+
+The model uses recorded uncached prompt tokens, output tokens, concurrency,
+dispatch, attention backend, and KV cache settings. For a call with P prompt
+tokens and D output tokens, it estimates the mean decode context as
+`P + (D - 1) / 2` and weights the call by D. These features describe work
+observed during a run. Estimating cost before a run would also require estimates
+for its output length and cache hits.
+
+Runs are averaged by seed and then by configuration. The script splits
+matched conditions roughly in half by configuration count, keeping all seeds
+of a configuration and all comparable topologies in the same partition.
+A ridge regression fits log GPU time. The two baselines each fit one positive
+scale in log space using either total tokens or the existing API-price proxy
+(one unit per input token and four per output token).
+
+- `predictions.csv` lists measured and predicted GPU seconds per question,
+  the split, seed counts and source run directories.
+- `metrics.csv` reports held-out MAPE (%), R² and mean Kendall τ-b.
+- `rankings.csv` gives Kendall τ-b for each test condition with multiple
+  topologies. The two token baselines use their raw scores for ranking.
+
+[`example_metrics.csv`](results/tables/cost_model/example_metrics.csv) uses the
+midpoint A100 snapshot and split seed 42. Regenerate the results when the final
+runs are available.
+
+## Tokens vs. GPU time and cost explorer
+
+Run the A3 figure on the midpoint snapshot:
+
+```bash
+python scripts/tokens_vs_gpu_time.py --preview
+```
+
+The script writes PDF, PNG and SVG figures to `report/figures/` and two CSVs
+with the plotted means, standard deviations across seeds, and pairwise ranking
+comparisons to `results/tables/`. The GPU axis uses full-run GPU seconds per
+question, matching the A2 target. Pairwise rankings use only seeds shared by
+both configurations. A reversal means the mean token and GPU time differences
+have opposite signs.
+
+The [snapshot figure](report/figures/tokens_vs_gpu_time_preview.svg) has four
+GSM8K panels on the lab A100 (N=6, R=3). Three points in the 11 GiB panel
+currently have only one seed. The reversals below each have three paired seeds
+and describe the observed means.
+
+| Condition | Comparison | Tokens / question | GPU time / question |
+| --- | --- | ---: | ---: |
+| 1 job · default attention | Sparse MAD vs. MoA | +29.2% | -2.0% |
+| 32 jobs · default attention | Dense MAD + T2 vs. Dense MAD | +6.3% | -41.2% |
+| 32 jobs · FlashInfer | Dense MAD + T2 vs. Dense MAD | +6.3% | -43.4% |
+| 32 jobs · FlashInfer, 11 GiB KV | Dense MAD + T2 vs. Sparse MAD | +75.7% | -15.2% |
+
+For the final figure, remove `--preview` once each plotted series has three
+matching seeds. To select final runs stored under different suite names, pass
+`--panels` with a JSON array of objects with `label`, `suite`, `engine`,
+`dataset`, `concurrency`, and `n_questions`.
+
+Open [`cost_explorer.ipynb`](notebooks/cost_explorer.ipynb) in Jupyter with the CPU
+analysis dependencies and `ipywidgets`. Pick the topology, N, R and run
+configuration to see measured tokens, measured GPU seconds, and the A2
+prediction. The notebook generates the predictions CSV if it is missing.
+
 ## What each run records
 
 `results/runs/<suite>/<engine>/<workload>/`:

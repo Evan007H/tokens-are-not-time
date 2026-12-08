@@ -1,0 +1,10 @@
+label,family,seed,n,only_a,only_b,p_value,mcnemar_p_holm
+Dense GSM8K T1,T1,0,300,4,2,0.6875,1.0
+Dense GSM8K T1,T1,1,300,4,1,0.375,1.0
+Dense GSM8K T1,T1,2,300,2,2,1.0,1.0
+Dense GSM8K T2,T2,0,300,4,4,1.0,1.0
+Dense GSM8K T2,T2,1,300,2,1,1.0,1.0
+Dense GSM8K T2,T2,2,300,5,3,0.7265625,1.0
+Sparse GSM8K T1,T1,0,300,5,4,1.0,1.0
+Sparse GSM8K T1,T1,1,300,2,4,0.6875,1.0
+Sparse GSM8K T1,T1,2,300,4,2,0.6875,1.0
