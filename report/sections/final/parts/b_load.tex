@@ -1,0 +1,66 @@
+% Owner: B (Forrest Zhu). Load generation, open-loop design, SLO and goodput.
+An \texttt{asyncio} driver sends streaming chat requests to vLLM's
+OpenAI-compatible server and records, for every call, the submit, first-token
+and last-token times and the server-reported prompt, cached and output tokens.
+Each measured run starts with at least 20 warm-up requests on questions outside
+the measured subset, which are discarded, and then resets the prefix cache.
+Jobs are generated in one of three ways.
+
+\textbf{One job at a time} (50 questions) measures a job in isolation.
+\textbf{Closed loop} (300 questions) keeps 32 jobs in flight and starts a new
+job whenever one finishes; GPU-seconds per question is then the inverse of
+throughput. A closed loop never offers more work than the server completes, so
+it does not show how latency grows with demand.
+
+\textbf{Open loop.} Jobs arrive as a Poisson process of rate $\lambda$
+questions per second, independent of how fast the server answers: the driver
+starts job $k$, sleeps for an exponential gap drawn from a generator seeded
+with the run seed, and starts job $k{+}1$ without waiting. A job's completion
+time (JCT) runs from its arrival to the last token of its last call, so it
+includes all queueing in the engine. All rates of one seed reuse the same
+uniform draws scaled by $1/\lambda$, so two load levels of a seed differ only
+in their rate. Rates are set relative to each configuration's closed-loop
+throughput $\mu = 1/(\text{GPU-s per question at 32 jobs})$, the 3-seed mean of
+the midpoint runs: $\lambda \in \{0.4, 0.55, 0.7, 0.85, 1.0\}\,\mu$, with 100
+questions at $0.4\mu$ and 200 at the other rates (prefixes of one subset). The
+realized rate of a run differs from the nominal one by sampling: over the first
+100 arrivals seeds 0 and 2 run at 0.82--0.85$\lambda$, over 200 arrivals all
+three seeds are within 8\%. We report the realized rate next to the nominal
+one.
+
+The open-loop matrix is GSM8K with $N{=}6$, $R{=}3$, APC on and a BF16 KV
+cache: SC, dense MAD with T1 and with T1+T2, sparse MAD with T1, and MoA with T1
+on FlashInfer with the full KV cache; dense MAD T1+T2 and sparse MAD T1 with the
+KV cache capped at 11~GiB; and the unoptimized dense and sparse MAD baselines
+(sequential dispatch, original layout, FlashAttention~2). The FlashInfer
+configurations use three seeds; \placeholder{baseline seed count; total runs and
+A100 hours}.
+
+\textbf{SLO, goodput and sustainable rate.} These definitions were fixed before
+any open-loop run. A job meets the service-level objective (SLO) if its JCT is
+at most 60~s, the same deadline for every topology. That is about seven times
+the unloaded JCT of dense MAD with T1 (8.4~s, one job at a time) and 1.7 times
+that of the sequential dense-MAD baseline (35~s): every configuration meets it
+at light load, and debate can miss it under load. We repeat the analysis for
+30~s, 120~s, and three times each topology's unloaded T1 JCT. A question is
+\emph{good} if it is answered correctly and within the SLO. Counting only
+correct answers is how goodput holds accuracy fixed; we draw no accuracy
+conclusion from the open-loop runs. The \emph{goodput} at rate $\lambda$ is the
+realized arrival rate times the fraction of good questions. The \emph{maximum
+sustainable rate} $\lambda^*$ of a configuration and seed is the highest tested
+rate at which this and every lower rate reach an SLO attainment (fraction of all
+jobs within the SLO) of at least 90\%; we also interpolate attainment linearly
+between the last passing and the first failing rate. $\lambda^*$ is reported in
+questions per second and as a fraction of $\mu$, as mean $\pm$ standard
+deviation over seeds, and the ranking of configurations by $\lambda^*$ is
+compared with their ranking by tokens per question and by closed-loop GPU time
+(Kendall's $\tau_b$).
+
+\textbf{Limits of the load model.} Each rate is a finite burst of 100--200
+arrivals that starts from an empty server, not a steady state: near
+$\lambda \approx \mu$ the queue is still growing when arrivals stop, so JCT at
+the top rates depends on the run length. The rates are tied to a closed-loop
+estimate of $\mu$. The warm-up runs one job at a time before the cache reset,
+so the prefix cache is empty at the first arrival. Because
+\texttt{asyncio.sleep} can only overshoot, we regenerate the intended arrival
+times from the seed and report each arrival's lag.

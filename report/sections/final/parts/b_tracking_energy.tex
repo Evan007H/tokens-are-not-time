@@ -1,0 +1,38 @@
+% Owner: B (Forrest Zhu). Run records, W&B, energy measurement.
+\textbf{Run records.} Every experiment is a suite file
+(\texttt{configs/*.yaml}) that lists engine configurations and workloads, run
+by one command (\texttt{scripts/run\_suite.py}). Each run writes a
+self-contained directory \texttt{results/runs/<suite>/<engine>/<workload>/}
+with its full configuration (engine flags, sampling, hardware, driver, CUDA and
+library versions, git commit), one record per LLM call and per job, the vLLM
+counter deltas, the NVML and engine-gauge samples, and a summary. The run
+directories are committed to the repository and are the primary record; every
+table and figure in this report is generated from them by a script.
+
+\textbf{Weights \& Biases.} Each run is also logged to W\&B with the same
+configuration, the summary metrics, the engine gauges as time series, and the
+per-job table. Runs are grouped by suite and named
+\texttt{<engine>/<workload>}; the workload name encodes dataset, topology, $N$,
+$R$, dispatch, layout, load (concurrency or arrival rate), question count and
+seed. Runs made without W\&B access, such as those on the cloud L4, are
+uploaded later from their run directories by
+\texttt{scripts/wandb\_from\_records.py}, which derives a fixed W\&B run id from
+the directory path and stores a digest of the records, so repeating the upload
+neither duplicates runs nor re-logs time series. \placeholder{W\&B project link
+and dashboard layout; TA access.}
+
+\textbf{Energy.} A 20~Hz sampler reads the GPU's NVML power, utilization, SM
+clock and total-energy counter during each measured window. The energy of a run
+is the counter difference between the first job's start and the last job's end,
+divided by the number of questions (J/question) or by prompt plus output tokens
+(J/token). Because the counter is cumulative, the sampling rate only affects the
+window edges (one 50~ms sample at about 400~W, under 20~J per run). The static
+power of the allocated GPU (model loaded, no request running) is the median
+power reading 0.4--1.0~s after the last job ends, about 95~W on our A100s; we
+also report energy above this floor, which matters in the open loop, where a
+lightly loaded GPU spends much of its time idle. The measurement covers the GPU
+board only: not the host CPU, DRAM, network or cooling, and not the other GPUs
+of the node. We did not calibrate the counter against an external meter, so we
+compare configurations measured the same way rather than claim absolute
+efficiency. One server process owns the GPU during a run, so all of its energy
+belongs to that configuration.

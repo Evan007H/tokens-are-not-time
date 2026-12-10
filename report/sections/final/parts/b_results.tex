@@ -1,0 +1,52 @@
+% Owner: B (Forrest Zhu). Goodput (B2) and energy (B3) results.
+% Tables: scripts/energy.py --latex report/tables/energy_midterm.tex
+%         scripts/goodput.py --latex report/tables/goodput.tex (after the open-loop runs)
+
+\textbf{Goodput under load.} \placeholder{B2: $\lambda^*$ and peak goodput per
+configuration at the 60~s SLO (Table~goodput), SLO attainment versus offered
+load, the ranking by $\lambda^*$ against the ranking by tokens and by
+closed-loop GPU time (Kendall $\tau_b$), and the sensitivity to the 30~s,
+120~s and $3\times$ unloaded-JCT SLOs. Conditions: A100-SXM4-80GB, vLLM 0.32.0,
+GSM8K, Poisson arrivals at 0.4--1.0$\mu$, 100--200 questions per rate, BF16 KV,
+seeds as in Section~\ref{sec:final-profiling}.}
+
+\textbf{Energy follows GPU time, not tokens.} Table~\ref{tab:final-energy}
+gives the energy of the closed-loop counterparts of the open-loop
+configurations (GSM8K, 300 questions, 32 jobs in flight, A100-SXM4-80GB, BF16
+weights and KV cache, APC on, three seeds). Under load the GPU draws 330--390~W
+whatever the configuration, so energy per question is close to mean power times
+GPU-seconds per question, and the energy ranking repeats the GPU-time ranking.
+In the FlashInfer group with the full KV cache the two rankings agree exactly
+(Kendall $\tau_b{=}1.0$ over five configurations), while energy and tokens
+agree less ($\tau_b{=}0.8$): T2 adds 6\% tokens to dense MAD with T1 but cuts its
+energy by 42\% ($608 \pm 14$ vs.\ $1057 \pm 21$~J/question). With the 11~GiB KV
+cache, dense MAD with T1+T2 uses 76\% more tokens than sparse MAD with T1 but
+10\% less energy ($739 \pm 21$ vs.\ $819 \pm 12$~J/question), the same reversal
+as in GPU time. Energy per token is therefore not a constant: across the nine
+configurations it ranges from 13.1~mJ (dense MAD T1+T2, FlashInfer) to 40.1~mJ
+(sparse MAD baseline), a factor of three.
+
+\textbf{The fastest configuration is also the most efficient.} The optimized
+configurations draw more power than the sequential baselines (363--392~W
+vs.\ 327--336~W) because they keep larger batches on the GPU, but they finish so
+much sooner that their energy is lower: dense MAD with T1, T2 and FlashInfer
+uses 65\% less energy per question than the sequential dense baseline on
+FlashAttention~2 ($608 \pm 14$ vs.\ $1734 \pm 69$~J), a combined effect of the
+three changes. Over all twelve comparison groups in the midpoint records (same
+suite, engine, dataset and load; most with one seed), the fastest configuration
+had the lowest energy per question in every group; Kendall $\tau_b$ between the
+energy and GPU-time rankings was 0.80--1.00, between energy and tokens
+0.24--1.00.
+
+\textbf{Static power.} The allocated but idle A100 draws about 95~W. At 32 jobs
+in flight that floor is 24--30\% of the energy of a run; one job at a time it is
+31--34\%. \placeholder{B3 open loop: J/question and above-floor J/question
+against offered load; at low rates the static floor dominates.}
+
+\textbf{Limitations.} Energy is the GPU board's NVML counter only, uncalibrated,
+and excludes host, memory and cooling. The closed-loop results are for one
+model, one GPU type and GSM8K at 32 jobs; the open-loop runs cover nine
+GSM8K configurations on one A100. \placeholder{B2 limitations after the
+results: finite bursts, $\mu$ from the closed loop, single dataset.}
+
+\input{tables/energy_midterm}

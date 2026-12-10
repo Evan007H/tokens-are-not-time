@@ -1,0 +1,78 @@
+# Module B1, request P0: open-loop (Poisson) load, FlashInfer BF16, full KV cache.
+#
+# B1 is split into three files that share the suite name `final_openloop`, so
+# that each run request is one unambiguous command and run_suite.py needs no
+# change (its workloads apply to every engine in a file):
+#   final_openloop.yaml           P0   5 workloads, FlashInfer BF16, full KV   (this file)
+#   final_openloop_kv11g.yaml     P1-a 2 workloads, FlashInfer BF16, 11 GiB KV
+#   final_openloop_baseline.yaml  P1-b 2 baselines (sequential, FlashAttention 2), full KV
+#   final_openloop_smoke.yaml     smoke test (30 questions, 2 rungs), run first
+#
+# Rates: arrival_rate is in questions (jobs) per second. mas/driver.py starts
+# job k, then sleeps an Exponential(arrival_rate) gap drawn from
+# random.Random(seed), so arrivals are Poisson, each seed has its own (but
+# reproducible) arrival sequence, and all rungs of one seed reuse the same
+# uniform draws scaled by 1/rate. The workload name carries the rate
+# (`...-rate0.161-q100-s0`).
+# Ladder: 0.4, 0.55, 0.7, 0.85, 1.0 x mu, where mu = 1 / (closed-loop
+# GPU-seconds per question at 32 jobs in flight, 3-seed mean of the midpoint
+# runs of the same engine and workload). Rates are rounded to 3 significant
+# digits. 0.4 mu uses 100 questions, the others 200; smaller subsets are
+# prefixes of the 300-question subset. (Cut on 12/10 from six rates and up to
+# 300 questions to fit the 12/11 results deadline: the 0.25 mu rate is gone.)
+# Run with --repeat 3 (seeds 0, 1, 2). Several GPUs may run the same command:
+# run_suite.py claims each workload with a lock file.
+#
+# mu source: results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/*-C32-q300-s{0,1,2}.
+# Estimated A100 time per seed (sum of n/rate plus one closed-loop JCT of drain
+# per rung): SC 0.10 h, dense T1 1.13 h, dense T1+T2 0.64 h, sparse T1 0.60 h,
+# MoA T1 0.39 h; 2.9 h per seed, about 8.6 h for 3 seeds, plus 3-5 min startup.
+suite: final_openloop
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+# No `concurrency`: with `arrival_rate` set, mas/driver.py ignores it for the
+# measured jobs (the warm-up runs at the default concurrency of 1).
+defaults: {dataset: gsm8k, n_agents: 6, rounds: 3, warmup_requests: 20}
+engines:
+  - {tag: apc_on_flashinfer_bf16, kv_cache_dtype: auto, attention_backend: FLASHINFER}
+workloads:
+  # SC, T1: mu = 1 / 0.240 GPU-s/q = 4.167 q/s
+  - {topology: sc, dispatch: dag, arrival_rate: 1.67, n_questions: 100}  # 0.40 mu
+  - {topology: sc, dispatch: dag, arrival_rate: 2.29, n_questions: 200}  # 0.55 mu
+  - {topology: sc, dispatch: dag, arrival_rate: 2.92, n_questions: 200}  # 0.70 mu
+  - {topology: sc, dispatch: dag, arrival_rate: 3.54, n_questions: 200}  # 0.85 mu
+  - {topology: sc, dispatch: dag, arrival_rate: 4.17, n_questions: 200}  # 1.00 mu
+  # Dense MAD, T1: mu = 1 / 2.742 GPU-s/q = 0.3647 q/s
+  - {topology: dense_mad, dispatch: dag, arrival_rate: 0.146, n_questions: 100}  # 0.40 mu
+  - {topology: dense_mad, dispatch: dag, arrival_rate: 0.201, n_questions: 200}  # 0.55 mu
+  - {topology: dense_mad, dispatch: dag, arrival_rate: 0.255, n_questions: 200}  # 0.70 mu
+  - {topology: dense_mad, dispatch: dag, arrival_rate: 0.31, n_questions: 200}  # 0.85 mu
+  - {topology: dense_mad, dispatch: dag, arrival_rate: 0.365, n_questions: 200}  # 1.00 mu
+  # Dense MAD, T1+T2: mu = 1 / 1.553 GPU-s/q = 0.6439 q/s
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.258, n_questions: 100}  # 0.40 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.354, n_questions: 200}  # 0.55 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.451, n_questions: 200}  # 0.70 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.547, n_questions: 200}  # 0.85 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.644, n_questions: 200}  # 1.00 mu
+  # Sparse MAD, T1: mu = 1 / 1.466 GPU-s/q = 0.6821 q/s
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.273, n_questions: 100}  # 0.40 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.375, n_questions: 200}  # 0.55 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.477, n_questions: 200}  # 0.70 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.58, n_questions: 200}  # 0.85 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.682, n_questions: 200}  # 1.00 mu
+  # MoA, T1: mu = 1 / 0.936 GPU-s/q = 1.068 q/s
+  - {topology: moa, dispatch: dag, arrival_rate: 0.427, n_questions: 100}  # 0.40 mu
+  - {topology: moa, dispatch: dag, arrival_rate: 0.588, n_questions: 200}  # 0.55 mu
+  - {topology: moa, dispatch: dag, arrival_rate: 0.748, n_questions: 200}  # 0.70 mu
+  - {topology: moa, dispatch: dag, arrival_rate: 0.908, n_questions: 200}  # 0.85 mu
+  - {topology: moa, dispatch: dag, arrival_rate: 1.07, n_questions: 200}  # 1.00 mu
