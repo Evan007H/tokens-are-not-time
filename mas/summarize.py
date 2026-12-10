@@ -2,8 +2,8 @@
 
 GPU-seconds per question is makespan x (number of GPUs) / questions, i.e. the GPU
 time a run occupies divided by the work it completes. In the latency setting
-(one job at a time) it equals mean job completion time plus small gaps between
-jobs; in the throughput setting it is the inverse of throughput.
+(one job at a time) it includes mean job completion time, gaps between jobs
+and, for quorum dispatch, any proposer work that outlives the answer.
 """
 from __future__ import annotations
 
@@ -30,12 +30,15 @@ def phase_breakdown(calls, t0: float, t1: float) -> dict:
     acc = {"prefill": 0.0, "decode": 0.0, "idle": 0.0}
     prev, n_p, n_d = t0, 0, 0
     for t, _, dp, dd in ev:
+        if t > t1:
+            break  # An unused quorum proposal may finish after the job has returned its answer.
         state = "prefill" if n_p > 0 else ("decode" if n_d > 0 else "idle")
         acc[state] += max(0.0, t - prev)
         n_p += dp
         n_d += dd
         prev = max(prev, t)
-    acc["idle"] += max(0.0, t1 - prev)
+    state = "prefill" if n_p > 0 else ("decode" if n_d > 0 else "idle")
+    acc[state] += max(0.0, t1 - prev)
     return acc
 
 
@@ -47,6 +50,8 @@ def summarize(cfg: dict, jobs, calls, nvml_samples, gauge_samples, m_before: dic
     n = len(jobs)
     t0 = min(j.t_start for j in jobs)
     t1 = max(j.t_end for j in jobs)
+    if cfg.get("dispatch") == "quorum":
+        t1 = max(t1, max(c.t_end for c in calls))  # Count even unused proposers in GPU time.
     makespan = t1 - t0
     jct = np.array([j.jct for j in jobs])
     s: dict = {"n_jobs": n, "n_calls": len(calls)}

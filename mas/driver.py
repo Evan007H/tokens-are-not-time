@@ -1,5 +1,4 @@
-"""Job execution: dispatch policies (baseline sequential, round-synchronous, and
-dependency-aware T1) and the load generator (closed loop or Poisson arrivals)."""
+"""Execute jobs with sequential, round, DAG, or MoA quorum dispatch under closed or open load."""
 from __future__ import annotations
 
 import asyncio
@@ -9,9 +8,10 @@ from dataclasses import asdict, dataclass
 
 from .client import CallRecord, ChatClient
 from .data import Question, is_correct, parse_answer
+from .quorum import run_moa_quorum, validate_quorum
 from .topologies import Key, Topology, call_seed
 
-DISPATCH = ("sequential", "round", "dag")
+DISPATCH = ("sequential", "round", "dag", "quorum")
 
 
 @dataclass
@@ -42,7 +42,8 @@ class JobResult:
 
 
 async def run_job(client: ChatClient, topo: Topology, q: Question, job_id: str, dispatch: str,
-                  base_seed: int, sink: list[CallRecord]) -> JobResult:
+                  base_seed: int, sink: list[CallRecord], quorum_k: int | None = None) -> JobResult:
+    validate_quorum(topo.name, topo.n, topo.rounds, dispatch, quorum_k)
     nodes = topo.nodes(q)
     out: dict[Key, str] = {}
     recs: list[CallRecord] = []
@@ -54,8 +55,10 @@ async def run_job(client: ChatClient, topo: Topology, q: Question, job_id: str, 
         rec = await client.chat(msgs, seed, meta)
         out[node.key] = rec.text
         recs.append(rec)
+        return rec
 
     t0 = time.time()
+    answer_end = None
     if dispatch == "sequential":
         # Baseline: one call at a time in canonical order, as in the original MAD driver.
         for node in nodes:
@@ -75,9 +78,11 @@ async def run_job(client: ChatClient, topo: Topology, q: Question, job_id: str, 
             done[n.key].set()
 
         await asyncio.gather(*(run_node(n) for n in nodes))
+    elif dispatch == "quorum":
+        answer_end = await run_moa_quorum(nodes, quorum_k, call)
     else:
         raise ValueError(f"unknown dispatch {dispatch}")
-    t1 = time.time()
+    t1 = time.time() if answer_end is None else answer_end
 
     sink.extend(recs)
     pred = topo.predict(q, out)
@@ -97,32 +102,40 @@ async def run_job(client: ChatClient, topo: Topology, q: Question, job_id: str, 
 
 async def run_workload(client: ChatClient, topo: Topology, questions: list[Question], dispatch: str,
                        base_seed: int, concurrency: int | None = 1, arrival_rate: float | None = None,
-                       tag: str = "job", progress=None) -> tuple[list[JobResult], list[CallRecord]]:
+                       tag: str = "job", progress=None,
+                       quorum_k: int | None = None) -> tuple[list[JobResult], list[CallRecord]]:
     """Closed loop with `concurrency` jobs in flight, or open loop with Poisson arrivals."""
     calls: list[CallRecord] = []
     jobs: list[JobResult] = []
 
     async def one(k, q):
-        res = await run_job(client, topo, q, f"{tag}-{k:04d}", dispatch, base_seed, calls)
+        res = await run_job(client, topo, q, f"{tag}-{k:04d}", dispatch, base_seed, calls, quorum_k)
         jobs.append(res)
         if progress:
             progress(res)
         return res
 
-    if arrival_rate:
-        rng = random.Random(base_seed)
-        tasks = []
-        for k, q in enumerate(questions):
-            tasks.append(asyncio.create_task(one(k, q)))
-            await asyncio.sleep(rng.expovariate(arrival_rate))
+    tasks = []
+    try:
+        if arrival_rate:
+            rng = random.Random(base_seed)
+            for k, q in enumerate(questions):
+                tasks.append(asyncio.create_task(one(k, q)))
+                await asyncio.sleep(rng.expovariate(arrival_rate))
+        else:
+            sem = asyncio.Semaphore(max(1, concurrency or 1))
+
+            async def guarded(k, q):
+                async with sem:
+                    return await one(k, q)
+
+            tasks = [asyncio.create_task(guarded(k, q)) for k, q in enumerate(questions)]
         await asyncio.gather(*tasks)
-    else:
-        sem = asyncio.Semaphore(max(1, concurrency or 1))
-
-        async def guarded(k, q):
-            async with sem:
-                return await one(k, q)
-
-        await asyncio.gather(*(guarded(k, q) for k, q in enumerate(questions)))
+    except BaseException:
+        # A failed quorum must not leave other jobs issuing calls into the next run.
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
     jobs.sort(key=lambda j: j.job_id)
     return jobs, calls

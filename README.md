@@ -99,6 +99,10 @@ suite, `--n-questions` overrides the subset size, `--repeat K` runs K seeds,
 the server under Nsight Systems with a CUDA-profiler capture range around the
 measured jobs.
 
+The [E2 MoA quorum experiment](docs/e2_quorum.md) compares aggregation after
+four, five, or all six proposals. It includes the A100 smoke request, formal
+suite, and commands to reproduce the report figure and paired accuracy tests.
+
 ## Paired statistics
 
 Install `requirements-analysis.txt`, then list the comparisons in a CSV with
@@ -136,7 +140,7 @@ python scripts/stats.py comparisons.csv --margin-pp 3 --out-dir results/tables/s
   its intervals are fractions, while `--margin-pp` is in percentage points.
 - Include every comparison in the relevant family in the same invocation.
   Holm adjustment is separate for McNemar and TOST within each of T1, T2,
-  FlashInfer, and FP8.
+  FlashInfer, FP8, and Quorum.
 
 ## GPU time cost model
 

@@ -147,7 +147,8 @@ class MixtureOfAgents(Topology):
         user = {"role": "user", "content": prompts.question_prompt(q)}
         if node.round == 0:
             return [user]
-        refs = [out[(node.round - 1, j)] for j in range(self.n)]
+        # The scheduler can narrow a quorum aggregator to the first k completed parents.
+        refs = [out[key] for key in node.deps]
         return [{"role": "system", "content": prompts.moa_system(refs)}, user]
 
     def final_outputs(self, q, out):
