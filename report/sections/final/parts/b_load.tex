@@ -1,66 +1,100 @@
 % Owner: B (Forrest Zhu). Load generation, open-loop design, SLO and goodput.
-An \texttt{asyncio} driver sends streaming chat requests to vLLM's
-OpenAI-compatible server and records, for every call, the submit, first-token
-and last-token times and the server-reported prompt, cached and output tokens.
-Each measured run starts with at least 20 warm-up requests on questions outside
-the measured subset, which are discarded, and then resets the prefix cache.
-Jobs are generated in one of three ways.
+% Story step 1: closed-loop GPU time gives a capacity, not a service level.
+A load generator sends streaming chat requests to the vLLM server and records,
+for every call, when it was submitted and when its first and last tokens
+arrived, together with the prompt, cached and output token counts reported by
+the server. Each measured run starts with warm-up requests on questions outside
+the measured subset, which are discarded, and then clears the prefix cache.
 
-\textbf{One job at a time} (50 questions) measures a job in isolation.
-\textbf{Closed loop} (300 questions) keeps 32 jobs in flight and starts a new
-job whenever one finishes; GPU-seconds per question is then the inverse of
-throughput. A closed loop never offers more work than the server completes, so
-it does not show how latency grows with demand.
+\textbf{Closed loop: a capacity.} Most of our cost results keep 32 jobs in
+flight and start a new job whenever one finishes. GPU time per question is then
+the inverse of the throughput $\mu$, the number of questions per second the GPU
+completes. A closed loop never offers more work than the server finishes, so
+$\mu$ says how much work a GPU can do, but not how many arrivals per second it
+can accept while still answering each question within a deadline. A deployment
+needs the second number.
 
-\textbf{Open loop.} Jobs arrive as a Poisson process of rate $\lambda$
-questions per second, independent of how fast the server answers: the driver
-starts job $k$, sleeps for an exponential gap drawn from a generator seeded
-with the run seed, and starts job $k{+}1$ without waiting. A job's completion
-time (JCT) runs from its arrival to the last token of its last call, so it
-includes all queueing in the engine. All rates of one seed reuse the same
-uniform draws scaled by $1/\lambda$, so two load levels of a seed differ only
-in their rate. Rates are set relative to each configuration's closed-loop
-throughput $\mu = 1/(\text{GPU-s per question at 32 jobs})$, the 3-seed mean of
-the midpoint runs: $\lambda \in \{0.4, 0.55, 0.7, 0.85, 1.0\}\,\mu$, with 100
-questions at $0.4\mu$ and 200 at the other rates (prefixes of one subset). The
-realized rate of a run differs from the nominal one by sampling: over the first
-100 arrivals seeds 0 and 2 run at 0.82--0.85$\lambda$, over 200 arrivals all
-three seeds are within 8\%. We report the realized rate next to the nominal
-one.
+\textbf{Open loop: a service level.} To measure it, questions arrive as a
+Poisson process of rate $\lambda$, independent of how fast the server answers
+(Fig.~\ref{fig:b-mechanism}). A job's completion time runs from its arrival to
+the last token of its last call, so it includes all queueing in the engine.
+Arrival gaps are drawn from a generator seeded with the run seed, and all rates
+of one seed reuse the same draws rescaled, so two load levels of a seed differ
+only in their rate. Each configuration is offered five rates between 0.4 and
+1.0 times its own $\mu$, measured in the closed loop
+(Table~\ref{tab:b-design}). Tying the rates to $\mu$ puts every configuration
+at the same relative load, so differences in how they degrade are not
+differences in raw speed.
 
-The open-loop matrix is GSM8K with $N{=}6$, $R{=}3$, APC on and a BF16 KV
-cache: SC, dense MAD with T1 and with T1+T2, sparse MAD with T1, and MoA with T1
-on FlashInfer with the full KV cache; dense MAD T1+T2 and sparse MAD T1 with the
-KV cache capped at 11~GiB; and the unoptimized dense and sparse MAD baselines
-(sequential dispatch, original layout, FlashAttention~2). The FlashInfer
-configurations use three seeds; \placeholder{baseline seed count; total runs and
-A100 hours}.
+% ---------------------------------------------------------------- Fig. B1
+% Fig. B1 (mechanism, optional). Data source: none, drawn by hand (TikZ or a
+% simple vector drawing). Status: placeholder; draw only if time allows, else
+% delete this figure and its reference above.
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/b1_mechanism.pdf}{%
+  \includegraphics[width=\linewidth]{figures/b1_mechanism.pdf}}{%
+  \framebox[\linewidth]{\parbox[c][3.2cm][c]{0.9\linewidth}{\centering\small
+  \placeholder{Fig.~B1 (optional schematic): closed loop vs.\ Poisson arrivals on
+  one timeline; a debate job's completion time = queueing + three dependent
+  rounds; the 60~s SLO line; a good question is correct and within the SLO.}}}}
+\caption{Closed-loop and open-loop load. The closed loop admits a new job only
+when one finishes; the open loop admits jobs at Poisson arrival times whether or
+not the server has caught up, so queueing delay becomes part of each job's
+completion time. A question counts toward goodput only if it is answered
+correctly within the SLO.}
+\label{fig:b-mechanism}
+\end{figure}
 
-\textbf{SLO, goodput and sustainable rate.} These definitions were fixed before
-any open-loop run. A job meets the service-level objective (SLO) if its JCT is
-at most 60~s, the same deadline for every topology. That is about seven times
-the unloaded JCT of dense MAD with T1 (8.4~s, one job at a time) and 1.7 times
-that of the sequential dense-MAD baseline (35~s): every configuration meets it
-at light load, and debate can miss it under load. We repeat the analysis for
-30~s, 120~s, and three times each topology's unloaded T1 JCT. A question is
-\emph{good} if it is answered correctly and within the SLO. Counting only
-correct answers is how goodput holds accuracy fixed; we draw no accuracy
-conclusion from the open-loop runs. The \emph{goodput} at rate $\lambda$ is the
-realized arrival rate times the fraction of good questions. The \emph{maximum
-sustainable rate} $\lambda^*$ of a configuration and seed is the highest tested
-rate at which this and every lower rate reach an SLO attainment (fraction of all
-jobs within the SLO) of at least 90\%; we also interpolate attainment linearly
-between the last passing and the first failing rate. $\lambda^*$ is reported in
-questions per second and as a fraction of $\mu$, as mean $\pm$ standard
-deviation over seeds, and the ranking of configurations by $\lambda^*$ is
-compared with their ranking by tokens per question and by closed-loop GPU time
-(Kendall's $\tau_b$).
+% ---------------------------------------------------------------- Table B1
+% Table B1 (open-loop design). Data source: the open-loop suite definitions and
+% the midpoint closed-loop runs (32 jobs, 3 seeds) that give mu. Generated by the
+% module-B figure script. Status: available now; regenerate if the ladder is
+% extended after the first seed (pre-specified rule in the run request).
+\IfFileExists{tables/b1_openloop_design.tex}{\input{tables/b1_openloop_design}}{%
+\begin{table}[t]
+\centering
+\caption{Open-loop design (placeholder).}
+\label{tab:b-design}
+\framebox[\linewidth]{\parbox[c][2.5cm][c]{0.9\linewidth}{\centering\small
+\placeholder{Table~B1: nine configurations $\times$ ($\mu$, the five offered
+rates, questions per rate, seeds).}}}
+\end{table}}
 
-\textbf{Limits of the load model.} Each rate is a finite burst of 100--200
-arrivals that starts from an empty server, not a steady state: near
-$\lambda \approx \mu$ the queue is still growing when arrivals stop, so JCT at
-the top rates depends on the run length. The rates are tied to a closed-loop
-estimate of $\mu$. The warm-up runs one job at a time before the cache reset,
-so the prefix cache is empty at the first arrival. Because
-\texttt{asyncio.sleep} can only overshoot, we regenerate the intended arrival
-times from the seed and report each arrival's lag.
+The matrix covers GSM8K with six agents and three rounds: SC, dense debate with
+call-graph dispatch (T1) alone and with the shared layout (T1+T2), sparse debate
+with T1, and MoA with T1, all with the full KV cache; the two debate
+configurations whose ranking flips at small memory, repeated with the KV cache
+capped at the 11~GiB an L4 leaves; and, if GPU time allows, the unoptimized
+dense and sparse baselines.
+
+\textbf{Service level, goodput and sustainable rate.} These definitions and the
+hypotheses below were fixed before any open-loop run. A job meets the
+service-level objective (SLO) if it completes within 60~s, the same deadline
+for every topology: about seven times the unloaded completion time of dense
+debate, so every configuration meets it at light load and debate can miss it
+under load. We repeat the analysis with 30~s, 120~s, and three times each
+topology's unloaded completion time. A question is \emph{good} if it is answered
+correctly and within the SLO; counting only correct answers holds accuracy fixed
+without making any accuracy claim. \emph{Goodput} is the realized arrival rate
+times the fraction of good questions. The \emph{maximum sustainable rate}
+$\lambda^*$ is the highest offered rate at which this and every lower rate keep
+at least 90\% of jobs within the SLO, interpolated between the last passing and
+the first failing rate. We report $\lambda^*$ in questions per second and as a
+fraction of $\mu$, as mean $\pm$ standard deviation over seeds.
+
+We test three hypotheses. \textbf{H1}: ranking configurations by $\lambda^*$
+disagrees with ranking them by tokens per question (Kendall $\tau_b < 1$); in
+particular, at 11~GiB dense debate with the shared layout sustains more load
+than sparse debate. \textbf{H2}: $\lambda^*/\mu$ is lower for the three-round
+topologies than for single-round SC, because their unloaded completion time
+already uses much of the deadline. \textbf{H3}: energy per question falls as the
+offered load rises, until the queue saturates. One adaptation was also fixed in
+advance: if a configuration still passes at $1.0\mu$ after the first seed, rates
+of $1.2\mu$ (and $1.4\mu$ if needed) are added, and if it fails at $0.4\mu$, a
+rate of $0.25\mu$ is added, for all of its seeds; no other change to rates,
+deadline or definitions is allowed after the first results.
+
+\textbf{Limitation.} Each rate is a finite burst of 100--200 arrivals that starts
+from an empty server rather than a steady state, so near $\lambda \approx \mu$
+the measured completion times depend on the run length.

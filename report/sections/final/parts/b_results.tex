@@ -1,52 +1,116 @@
 % Owner: B (Forrest Zhu). Goodput (B2) and energy (B3) results.
-% Tables: scripts/energy.py --latex report/tables/energy_midterm.tex
-%         scripts/goodput.py --latex report/tables/goodput.tex (after the open-loop runs)
+% Story: (1) mu is a capacity, not a service level; (2) under demand the deadline
+% binds before the GPU saturates, differently per topology; (3) the KV budget
+% changes the answer; (4) energy follows time, not tokens.
+% Fallback if the open-loop runs miss the 12/11 results deadline: replace Fig. B2
+% and Table B2 by the closed-loop SLO attainment at 32 jobs (computable from the
+% midpoint records), labelled as closed loop, and move H1-H3 to future work.
 
-\textbf{Goodput under load.} \placeholder{B2: $\lambda^*$ and peak goodput per
-configuration at the 60~s SLO (Table~goodput), SLO attainment versus offered
-load, the ranking by $\lambda^*$ against the ranking by tokens and by
-closed-loop GPU time (Kendall $\tau_b$), and the sensitivity to the 30~s,
-120~s and $3\times$ unloaded-JCT SLOs. Conditions: A100-SXM4-80GB, vLLM 0.32.0,
-GSM8K, Poisson arrivals at 0.4--1.0$\mu$, 100--200 questions per rate, BF16 KV,
-seeds as in Section~\ref{sec:final-profiling}.}
+\textbf{From capacity to service level.} Fig.~\ref{fig:b-goodput} shows the
+fraction of jobs that finish within the 60~s SLO as the offered load approaches
+each configuration's closed-loop throughput $\mu$.
+\placeholder{Result for H2: at which fraction of $\mu$ each topology drops below
+90\%; expected: single-round SC holds the SLO close to $\mu$, while the
+three-round topologies, whose unloaded completion time is already a large part
+of the deadline, fail earlier. One or two numbers ($\lambda^*/\mu$ for SC and for
+dense debate), the rest in Table~\ref{tab:b-ranking}.}
 
-\textbf{Energy follows GPU time, not tokens.} Table~\ref{tab:final-energy}
-gives the energy of the closed-loop counterparts of the open-loop
-configurations (GSM8K, 300 questions, 32 jobs in flight, A100-SXM4-80GB, BF16
-weights and KV cache, APC on, three seeds). Under load the GPU draws 330--390~W
-whatever the configuration, so energy per question is close to mean power times
-GPU-seconds per question, and the energy ranking repeats the GPU-time ranking.
-In the FlashInfer group with the full KV cache the two rankings agree exactly
-(Kendall $\tau_b{=}1.0$ over five configurations), while energy and tokens
-agree less ($\tau_b{=}0.8$): T2 adds 6\% tokens to dense MAD with T1 but cuts its
-energy by 42\% ($608 \pm 14$ vs.\ $1057 \pm 21$~J/question). With the 11~GiB KV
-cache, dense MAD with T1+T2 uses 76\% more tokens than sparse MAD with T1 but
-10\% less energy ($739 \pm 21$ vs.\ $819 \pm 12$~J/question), the same reversal
-as in GPU time. Energy per token is therefore not a constant: across the nine
-configurations it ranges from 13.1~mJ (dense MAD T1+T2, FlashInfer) to 40.1~mJ
-(sparse MAD baseline), a factor of three.
+% ---------------------------------------------------------------- Fig. B2
+% Fig. B2 (main). Data source: open-loop runs (suite final_openloop, all
+% configurations x rates x seeds) through the goodput analysis (per configuration
+% x rate table). Status: placeholder; draft after the seed-0 stage (S1),
+% final after seeds 1-2 (S2), both on 12/11.
+\begin{figure*}[t]
+\centering
+\IfFileExists{figures/b2_slo_attainment.pdf}{%
+  \includegraphics[width=\textwidth]{figures/b2_slo_attainment.pdf}}{%
+  \framebox[\textwidth]{\parbox[c][4.5cm][c]{0.9\textwidth}{\centering\small
+  \placeholder{Fig.~B2: SLO attainment vs.\ offered load $\lambda/\mu$, one line
+  per configuration with a band of $\pm$1 SD over seeds; dashed 90\% line;
+  $\lambda^*$ marked. Left: full KV cache. Right: 11~GiB KV cache.}}}}
+\caption{Share of jobs completed within the 60~s SLO as the Poisson arrival rate
+rises toward each configuration's closed-loop throughput $\mu$ (A100-80GB, vLLM,
+BF16 weights and KV cache, prefix caching on; GSM8K, six agents, three rounds;
+100--200 questions per rate; mean $\pm$ SD over three seeds). The dashed line is
+the 90\% target; markers give the maximum sustainable rate $\lambda^*$. Left:
+full KV cache; right: KV cache capped at 11~GiB.}
+\label{fig:b-goodput}
+\end{figure*}
 
-\textbf{The fastest configuration is also the most efficient.} The optimized
-configurations draw more power than the sequential baselines (363--392~W
-vs.\ 327--336~W) because they keep larger batches on the GPU, but they finish so
-much sooner that their energy is lower: dense MAD with T1, T2 and FlashInfer
-uses 65\% less energy per question than the sequential dense baseline on
-FlashAttention~2 ($608 \pm 14$ vs.\ $1734 \pm 69$~J), a combined effect of the
-three changes. Over all twelve comparison groups in the midpoint records (same
-suite, engine, dataset and load; most with one seed), the fastest configuration
-had the lowest energy per question in every group; Kendall $\tau_b$ between the
-energy and GPU-time rankings was 0.80--1.00, between energy and tokens
-0.24--1.00.
+\textbf{Which topology serves the most load.} Table~\ref{tab:b-ranking} puts the
+three rankings side by side: by tokens per question, by closed-loop GPU time,
+and by maximum sustainable rate.
+\placeholder{Result for H1: Kendall $\tau_b$ between the $\lambda^*$ and token
+rankings, and between $\lambda^*$ and GPU time; name the one pair that flips
+most clearly. With the 11~GiB cache, whether dense debate with the shared layout
+(more tokens, shared prefix) sustains more load than sparse debate (fewer
+tokens, private contexts), extending the GPU-time reversal to goodput. One
+sentence on whether the conclusions hold at the 30~s, 120~s and
+3$\times$-unloaded deadlines.}
 
-\textbf{Static power.} The allocated but idle A100 draws about 95~W. At 32 jobs
-in flight that floor is 24--30\% of the energy of a run; one job at a time it is
-31--34\%. \placeholder{B3 open loop: J/question and above-floor J/question
-against offered load; at low rates the static floor dominates.}
+% ---------------------------------------------------------------- Table B2
+% Table B2 (main ranking table). Data source: goodput analysis of the open-loop
+% runs (lambda*, peak goodput) + midpoint closed-loop runs (tokens, GPU-s and
+% energy per question, 32 jobs, 3 seeds). Status: placeholder; final after S2
+% (12/11 night); a one-seed draft after S1.
+\IfFileExists{tables/b2_ranking.tex}{\input{tables/b2_ranking}}{%
+\begin{table*}[t]
+\centering
+\caption{Rankings by tokens, by GPU time and by sustainable load (placeholder).}
+\label{tab:b-ranking}
+\framebox[\textwidth]{\parbox[c][3cm][c]{0.9\textwidth}{\centering\small
+\placeholder{Table~B2: per configuration: tokens/question, closed-loop
+GPU-s/question, $\lambda^*$ (q/s and $\lambda^*/\mu$), peak goodput,
+energy/question; ranks by tokens, by GPU time and by $\lambda^*$; Kendall
+$\tau_b$ in the caption.}}}
+\end{table*}}
 
-\textbf{Limitations.} Energy is the GPU board's NVML counter only, uncalibrated,
-and excludes host, memory and cooling. The closed-loop results are for one
-model, one GPU type and GSM8K at 32 jobs; the open-loop runs cover nine
-GSM8K configurations on one A100. \placeholder{B2 limitations after the
-results: finite bursts, $\mu$ from the closed loop, single dataset.}
+\textbf{Energy follows time, not tokens.} Under load the GPU draws a nearly
+constant power whatever the configuration, so energy per question is close to
+power times GPU time, and the energy ranking repeats the GPU-time ranking rather
+than the token ranking (Fig.~\ref{fig:b-energy}a). Among the five
+full-cache configurations the energy and GPU-time rankings agree exactly
+(Kendall $\tau_b{=}1.0$), while energy and tokens agree less ($\tau_b{=}0.8$).
+The clearest case is the KV-limited one: with an 11~GiB cache, dense debate with
+the shared layout uses 76\% more tokens than sparse debate but 10\% less energy
+per question, the same reversal as in GPU time. Energy per token is therefore
+not a constant; it varies about threefold across the nine configurations. In
+every comparison group of the midpoint records, the fastest configuration also
+used the least energy per question.
 
-\input{tables/energy_midterm}
+% ---------------------------------------------------------------- Fig. B3
+% Fig. B3. (a) Data source: midpoint closed-loop runs, 32 jobs, 3 seeds, through
+% the energy analysis; status: available now. (b) Data source: open-loop runs
+% through the energy analysis (energy per question and static-floor share per
+% configuration x rate); status: placeholder, draft after S1, final after S2.
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/b3a_energy_vs_tokens.pdf}{%
+  \includegraphics[width=\linewidth]{figures/b3a_energy_vs_tokens.pdf}}{%
+  \framebox[\linewidth]{\parbox[c][3.5cm][c]{0.9\linewidth}{\centering\small
+  \placeholder{Fig.~B3(a): energy/question vs.\ tokens/question, nine
+  closed-loop configurations, mean $\pm$ SD.}}}}\\[2pt]
+\IfFileExists{figures/b3b_energy_vs_load.pdf}{%
+  \includegraphics[width=\linewidth]{figures/b3b_energy_vs_load.pdf}}{%
+  \framebox[\linewidth]{\parbox[c][3.5cm][c]{0.9\linewidth}{\centering\small
+  \placeholder{Fig.~B3(b): energy/question vs.\ offered load $\lambda/\mu$ in
+  the open loop, static-floor share shaded.}}}}
+\caption{Energy per question (GPU board, NVML). (a) Against tokens per question
+for the nine closed-loop configurations (32 jobs in flight, 300 GSM8K questions,
+mean $\pm$ SD over three seeds): no single energy-per-token line fits. (b)
+Against offered load in the open loop; the shaded part is the GPU's static
+power (about 95~W) times the run time.}
+\label{fig:b-energy}
+\end{figure}
+
+\textbf{Idle power at low load.} The allocated but idle A100 draws about 95~W.
+At 32 jobs in flight that floor is a quarter to a third of a run's energy.
+\placeholder{Result for H3 (Fig.~\ref{fig:b-energy}b): whether energy per
+question falls as the offered load rises because the static floor is spread over
+more questions, and where it stops falling.}
+
+\textbf{Limitations.} Goodput is measured for one model, one GPU type and one
+dataset, with finite bursts of arrivals and rates tied to a closed-loop estimate
+of $\mu$. Energy is the GPU board's uncalibrated counter only.
+\placeholder{Adjust after the open-loop results; 2--3 bullets to the conclusion
+owner.}
