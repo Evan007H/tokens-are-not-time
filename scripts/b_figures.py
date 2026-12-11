@@ -402,13 +402,17 @@ def _write(path, text):
         f.write(text)
 
 
+from wandb_from_records import private_settings  # noqa: E402
+
+
 def log_wandb(outputs: dict, stage: str, project: str, entity, mode=None, wdir=None) -> str:
     """One W&B run of job type 'analysis' with every table (as wandb.Table) and figure (as image)."""
     import wandb
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
     run = wandb.init(project=project, entity=entity, group="final_openloop_analysis", job_type="analysis",
                      name=f"B-analysis-{stage}-{stamp}", config={"stage": stage, "slo_s": float(SLO), "module": "B"},
-                     tags=["module-B", "analysis"], mode=mode, dir=wdir, reinit=True)
+                     tags=["module-B", "analysis"], mode=mode, dir=wdir, reinit=True,
+                     **private_settings(wandb))
     for name, (kind, obj) in outputs.items():
         if kind == "table" and obj:
             cols = sorted({c for r in obj for c in r if c != "key"}, key=lambda c: list(obj[0]).index(c)

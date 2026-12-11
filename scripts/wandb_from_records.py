@@ -153,6 +153,14 @@ def build_payload(run_dir: str, root: str, series_hz: float, namespace: str = ""
 
 
 # ------------------------------------------------------------------ upload
+def private_settings(wandb) -> dict:
+    """Do not record the uploading machine (host, user email, local paths) or its system metrics:
+    the project is readable by course staff, and the run's own config already holds the GPU node."""
+    if not hasattr(wandb, "Settings"):
+        return {}
+    return {"settings": wandb.Settings(x_disable_meta=True, x_disable_stats=True, save_code=False)}
+
+
 def lookup(api, path: str):
     """The W&B run at entity/project/id, or None if it does not exist (or cannot be read)."""
     try:
@@ -182,7 +190,8 @@ def upload(p: dict, wandb, api, entity: str | None, project: str, wandb_dir: str
         if other:
             return f"skip (already logged by run_suite.py as {other})"
     run = wandb.init(entity=entity, project=project, id=p["id"], resume="allow", name=p["name"], group=p["group"],
-                     job_type="benchmark", tags=p["tags"], config=p["config"], dir=wandb_dir)
+                     job_type="benchmark", tags=p["tags"], config=p["config"], dir=wandb_dir,
+                     **private_settings(wandb))
     try:
         resumed = bool(getattr(run, "resumed", False)) or existing is not None
         if resumed:
