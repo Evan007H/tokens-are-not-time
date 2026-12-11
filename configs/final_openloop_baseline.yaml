@@ -1,0 +1,55 @@
+# Module B1, request P1-b: open-loop load, unoptimized baselines (sequential
+# dispatch, original layout) on the default attention backend (FlashAttention 2
+# on the A100, as in midterm_throughput), full KV cache. Companion of
+# final_openloop.yaml (P0); same suite name, different engine tag.
+# If time runs short, cut this file first: run it with --repeat 1 (seed 0 only).
+#
+# Rates: arrival_rate is in questions (jobs) per second. mas/driver.py starts
+# job k, then sleeps an Exponential(arrival_rate) gap drawn from
+# random.Random(seed), so arrivals are Poisson, each seed has its own (but
+# reproducible) arrival sequence, and all rungs of one seed reuse the same
+# uniform draws scaled by 1/rate. The workload name carries the rate
+# (`...-rate0.161-q100-s0`).
+# Ladder: 0.4, 0.55, 0.7, 0.85, 1.0 x mu, where mu = 1 / (closed-loop
+# GPU-seconds per question at 32 jobs in flight, 3-seed mean of the midpoint
+# runs of the same engine and workload). Rates are rounded to 3 significant
+# digits. 0.4 mu uses 100 questions, the others 200; smaller subsets are
+# prefixes of the 300-question subset. (Cut on 12/10 from six rates and up to
+# 300 questions to fit the 12/11 results deadline: the 0.25 mu rate is gone.)
+# Run with --repeat 3 (seeds 0, 1, 2). Several GPUs may run the same command:
+# run_suite.py claims each workload with a lock file.
+#
+# mu source: results/runs/midterm_throughput/apc_on/*-sequential-baseline-C32-q300-s{0,1,2}.
+# Estimated A100 time per seed: dense 2.12 h, sparse 1.32 h; about 3.4 h for
+# one seed, 10.3 h for 3 seeds, plus startup.
+suite: final_openloop
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+# No `concurrency`: with `arrival_rate` set, mas/driver.py ignores it for the
+# measured jobs (the warm-up runs at the default concurrency of 1).
+defaults: {dataset: gsm8k, n_agents: 6, rounds: 3, warmup_requests: 20}
+engines:
+  - {tag: apc_on}
+workloads:
+  # Dense MAD, baseline (sequential): mu = 1 / 5.153 GPU-s/q = 0.1941 q/s
+  - {topology: dense_mad, dispatch: sequential, arrival_rate: 0.0776, n_questions: 100}  # 0.40 mu
+  - {topology: dense_mad, dispatch: sequential, arrival_rate: 0.107, n_questions: 200}  # 0.55 mu
+  - {topology: dense_mad, dispatch: sequential, arrival_rate: 0.136, n_questions: 200}  # 0.70 mu
+  - {topology: dense_mad, dispatch: sequential, arrival_rate: 0.165, n_questions: 200}  # 0.85 mu
+  - {topology: dense_mad, dispatch: sequential, arrival_rate: 0.194, n_questions: 200}  # 1.00 mu
+  # Sparse MAD, baseline (sequential): mu = 1 / 3.216 GPU-s/q = 0.3109 q/s
+  - {topology: sparse_mad, dispatch: sequential, arrival_rate: 0.124, n_questions: 100}  # 0.40 mu
+  - {topology: sparse_mad, dispatch: sequential, arrival_rate: 0.171, n_questions: 200}  # 0.55 mu
+  - {topology: sparse_mad, dispatch: sequential, arrival_rate: 0.218, n_questions: 200}  # 0.70 mu
+  - {topology: sparse_mad, dispatch: sequential, arrival_rate: 0.264, n_questions: 200}  # 0.85 mu
+  - {topology: sparse_mad, dispatch: sequential, arrival_rate: 0.311, n_questions: 200}  # 1.00 mu

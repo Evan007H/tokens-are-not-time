@@ -1,0 +1,13 @@
+suite,engine,dataset,concurrency,arrival_rate,n_questions,n_configs,min_seeds,tau_energy_vs_gpu_s,tau_energy_vs_tokens,tau_gpu_s_vs_tokens,fastest,most_efficient,fastest_is_most_efficient,power_range_w
+midterm_fp8kv,apc_on_flashinfer_bf16,gsm8k,32,,300,5,3,1,0.8,0.8,SC T1,SC T1,True,366-392
+midterm_fp8kv,apc_on_flashinfer_bf16_kv11g,gsm8k,32,,300,5,1,1,0.6,0.6,SC T1,SC T1,True,345-386
+midterm_fp8kv,apc_on_fp8kv,gsm8k,32,,300,5,1,1,0.8,0.8,SC T1,SC T1,True,347-395
+midterm_fp8kv,apc_on_fp8kv_kv11g,gsm8k,32,,300,5,1,0.8,0.6,0.8,SC T1,SC T1,True,369-388
+midterm_latency,apc_off,gsm8k,1,,50,4,1,1,1,1,SC baseline,SC baseline,True,267-277
+midterm_latency,apc_on,gsm8k,1,,50,10,1,0.9556,0.2444,0.2,SC T1,SC T1,True,287-316
+midterm_mmlupro,apc_off,mmlu_pro,32,,300,7,1,0.9048,0.8095,0.7143,SC T1,SC T1,True,354-396
+midterm_mmlupro,apc_on,mmlu_pro,32,,300,7,1,1,0.4286,0.4286,SC T1,SC T1,True,343-394
+midterm_scaling,apc_on,gsm8k,32,,300,13,1,1,0.9487,0.9487,SC T1 N4R3,SC T1 N4R3,True,384-397
+midterm_throughput,apc_off,gsm8k,32,,300,9,1,0.8889,0.9444,0.8333,SC T1,SC T1,True,302-396
+midterm_throughput,apc_on,gsm8k,32,,300,9,3,0.9444,0.6667,0.6111,SC T1,SC T1,True,314-396
+midterm_throughput,apc_on_kv11g,gsm8k,32,,300,9,1,1,0.7222,0.7222,SC T1,SC T1,True,310-388

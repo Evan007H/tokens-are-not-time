@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\caption{Energy of the closed-loop counterparts of the open-loop configurations (GSM8K, 300 questions, 32 jobs in flight, A100-SXM4-80GB, BF16 weights and KV cache). Whole-GPU NVML energy over the measured window; mean $\pm$ SD over seeds.}
+\label{tab:final-energy}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Engine & Config & Tokens/q & GPU-s/q & J/q & mJ/token & Power (W) \\
+\midrule
+FlashInfer & SC T1 & 2.6k & 0.240 $\pm$ 0.014 & 87.6 $\pm$ 4.0 & 33.2 $\pm$ 1.4 & 366 $\pm$ 36 \\
+FlashInfer & Dense MAD T1 & 43.6k & 2.74 $\pm$ 0.09 & 1057 $\pm$ 21 & 24.3 $\pm$ 0.3 & 386 $\pm$ 6 \\
+FlashInfer & Dense MAD T1+T2 & 46.3k & 1.55 $\pm$ 0.03 & 608 $\pm$ 14 & 13.1 $\pm$ 0.2 & 392 $\pm$ 3 \\
+FlashInfer & Sparse MAD T1 & 26.2k & 1.47 $\pm$ 0.01 & 555 $\pm$ 19 & 21.2 $\pm$ 0.7 & 379 $\pm$ 11 \\
+FlashInfer & MoA T1 & 20.4k & 0.936 $\pm$ 0.006 & 360 $\pm$ 7 & 17.7 $\pm$ 0.4 & 385 $\pm$ 9 \\
+FlashInfer, 11 GiB & Dense MAD T1+T2 & 46.2k & 1.92 $\pm$ 0.02 & 739 $\pm$ 21 & 16.0 $\pm$ 0.4 & 386 $\pm$ 9 \\
+FlashInfer, 11 GiB & Sparse MAD T1 & 26.3k & 2.26 $\pm$ 0.02 & 819 $\pm$ 12 & 31.1 $\pm$ 0.5 & 363 $\pm$ 8 \\
+FA2 & Dense MAD baseline & 43.7k & 5.15 $\pm$ 0.07 & 1734 $\pm$ 69 & 39.7 $\pm$ 1.4 & 336 $\pm$ 9 \\
+FA2 & Sparse MAD baseline & 26.2k & 3.22 $\pm$ 0.08 & 1051 $\pm$ 43 & 40.1 $\pm$ 1.7 & 327 $\pm$ 13 \\
+\bottomrule
+\end{tabular}
+\end{table*}
