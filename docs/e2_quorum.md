@@ -10,7 +10,7 @@ Open a P1 run request titled `[Run] E2 MoA quorum, k=4 and k=5 vs. all six (smok
 |---|---|
 | Hardware and serving | One lab A100-SXM4-80GB, vLLM 0.32.0, FlashInfer, BF16 model and KV (`kv_cache_dtype: auto`), full KV budget, prefix cache on |
 | Workload | Qwen3-4B-Instruct-2507, GSM8K, six proposers plus one aggregator, baseline prompt layout |
-| Primary measures | Mean JCT at concurrency 1 (30 questions), full-run GPU-seconds per question at concurrency 32 (150 questions), and paired accuracy at both loads |
+| Primary measures | Mean JCT at concurrency 1 (30 questions), full-run GPU-seconds per question at concurrency 32 (300 questions, as in the other closed-loop throughput runs, so that ramp-up and drain are a small share of the run), and paired accuracy at both loads |
 | Pairing | Same GSM8K subset within each load, subset seed 0, sampling seeds 0, 1, 2 |
 
 Use the lab environment and pinned model/dataset downloads from the [setup instructions](../README.md#setup). Run the following in the repository root. Set `GPU` to the assigned card number and log in to the team's W&B account before starting.
@@ -31,9 +31,9 @@ python scripts/run_suite.py configs/final_e2_quorum.yaml \
   --gpu "${GPU:?Set GPU to the assigned device number}" --repeat 3 --skip-existing
 ```
 
-**Formal acceptance.** Expect 18 formal runs (three thresholds × two loads × three seeds). A C1 run records 30 jobs and 210 calls. A C32 run records 150 jobs and 1,050 calls. Check zero errors and matching question IDs within each load. If a run produced a summary with errors, resolve the cause and rerun that workload without `--skip-existing`. The skip flag treats a saved summary as finished. Return the commit containing the E2 records, the W&B links for the `final_e2_quorum` group in the `tokens-are-not-time` project, and any failed workload names. For startup failures include the end of the engine's `server.log`. If offline logging was used, sync each E2 offline directory with `wandb sync <offline-run-directory>`.
+**Formal acceptance.** Expect 18 formal runs (three thresholds × two loads × three seeds). A C1 run records 30 jobs and 210 calls. A C32 run records 300 jobs and 2,100 calls. Check zero errors and matching question IDs within each load. If a run produced a summary with errors, resolve the cause and rerun that workload without `--skip-existing`. The skip flag treats a saved summary as finished. Return the commit containing the E2 records, the W&B links for the `final_e2_quorum` group in the `tokens-are-not-time` project, and any failed workload names. For startup failures include the end of the engine's `server.log`. If offline logging was used, sync each E2 offline directory with `wandb sync <offline-run-directory>`.
 
-**Booking estimate.** Allow 5–15 minutes for smoke and approximately 1–1.5 A100 hours for the formal suite. The estimate scales existing three-layer MoA DAG timings on the lab A100 to 270 C1 and 1,350 C32 measured jobs. The three-seed C1 source used 50 GSM8K questions per run and the default attention backend (`midterm_latency/apc_on`). The C32 source used 300 questions per run and FlashInfer (`midterm_fp8kv/apc_on_flashinfer_bf16`). Both used BF16 KV. Those timings give roughly 56 minutes before startup and warm-up for the assumed job counts. E2 has two layers and different prompts and completion lengths. Update the estimate from the first formal seed.
+**Booking estimate.** Allow 5–15 minutes for smoke and approximately 1.5–2 A100 hours for the formal suite. The estimate scales existing three-layer MoA DAG timings on the lab A100 to 270 C1 and 2,700 C32 measured jobs. The three-seed C1 source used 50 GSM8K questions per run and the default attention backend (`midterm_latency/apc_on`). The C32 source used 300 questions per run and FlashInfer (`midterm_fp8kv/apc_on_flashinfer_bf16`). Both used BF16 KV. Those timings give roughly 77 minutes before startup and warm-up for the assumed job counts. E2 has two layers and different prompts and completion lengths. Update the estimate from the first formal seed.
 
 ## Analysis and report
 

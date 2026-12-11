@@ -29,6 +29,6 @@ workloads:
   - {dispatch: dag, concurrency: 1, n_questions: 30}
   - {dispatch: quorum, quorum_k: 4, concurrency: 1, n_questions: 30}
   - {dispatch: quorum, quorum_k: 5, concurrency: 1, n_questions: 30}
-  - {dispatch: dag, concurrency: 32, n_questions: 150}
-  - {dispatch: quorum, quorum_k: 4, concurrency: 32, n_questions: 150}
-  - {dispatch: quorum, quorum_k: 5, concurrency: 32, n_questions: 150}
+  - {dispatch: dag, concurrency: 32, n_questions: 300}
+  - {dispatch: quorum, quorum_k: 4, concurrency: 32, n_questions: 300}
+  - {dispatch: quorum, quorum_k: 5, concurrency: 32, n_questions: 300}

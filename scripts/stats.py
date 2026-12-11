@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,30 @@ from analyze import load_jobs, mcnemar
 
 FAMILIES = {"T1", "T2", "FlashInfer", "FP8", "Quorum"}
 N_SEEDS = 3
+BACKEND_LOG = re.compile(r"Using (\w+) attention backend")
+# When a config leaves attention_backend unset, vLLM picks one at startup. These are
+# the choices that the server logs of every such run on the lab A100 record. Server
+# logs are not committed, so the table stands in for them on other machines.
+AUTO_BACKEND = {("0.32.0", "auto"): "FLASH_ATTN", ("0.32.0", "fp8"): "FLASHINFER"}
+
+
+def effective_engine(engine, env, engine_dir):
+    """Return the engine settings with the attention backend and KV dtype vLLM used."""
+    engine = {key: value for key, value in engine.items() if key != "seed"}
+    engine["kv_cache_dtype"] = engine.get("kv_cache_dtype") or "auto"
+    if engine.get("attention_backend"):
+        return engine
+    log = engine_dir / "server.log"
+    found = set(BACKEND_LOG.findall(log.read_text(errors="replace"))) if log.exists() else set()
+    if len(found) > 1:
+        raise ValueError(f"{log}: several attention backends {sorted(found)}")
+    if found:
+        engine["attention_backend"] = found.pop()
+    elif "A100" in env["gpu_name"]:
+        engine["attention_backend"] = AUTO_BACKEND.get((env["vllm"], engine["kv_cache_dtype"]), "auto")
+    else:
+        engine["attention_backend"] = "auto"
+    return engine
 
 
 def load_arm(pattern, root):
@@ -29,7 +54,7 @@ def load_arm(pattern, root):
         seed = config["seed"]
         if seed in runs:
             raise ValueError(f"{pattern}: multiple runs for seed {seed}")
-        engine = {key: value for key, value in config["engine"].items() if key != "seed"}
+        engine = effective_engine(config["engine"], config["env"], directory.parent)
         setting = {key: value for key, value in config.items()
                    if key not in {"seed", "env", "engine"}}
         setting.update(engine=engine, gpu=config["env"]["gpu_name"],
@@ -84,7 +109,8 @@ def compare(spec, root, margin, draws, rng):
     baseline, base_config = load_arm(spec["baseline"], root)
     variant, var_config = load_arm(spec["variant"], root)
     family = spec["family"]
-    run_keys = (set(base_config) | set(var_config)) - {"engine"}
+    # The suite only names the folder that holds the records; every setting is compared.
+    run_keys = (set(base_config) | set(var_config)) - {"engine", "suite"}
     run_changes = {k for k in run_keys if base_config.get(k) != var_config.get(k)}
     engine_keys = (set(base_config["engine"]) | set(var_config["engine"])) - {"tag"}
     engine_changes = {k for k in engine_keys

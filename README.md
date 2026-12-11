@@ -108,7 +108,12 @@ suite, and commands to reproduce the report figure and paired accuracy tests.
 Install `requirements-analysis.txt`, then list the comparisons in a CSV with
 one row per hypothesis. Each path pattern is relative to the repository root
 and must match exactly three run directories with distinct seeds. Give the
-baseline first so differences are variant minus baseline.
+baseline first so differences are variant minus baseline. The two arms may come
+from different suites, but every other setting must match except the one the
+family changes. When a config leaves the attention backend unset, the tool uses
+the backend that the engine's `server.log` reports, or, without the log, the
+backend vLLM 0.32.0 picks on the lab A100 (FlashAttention 2 for BF16 KV,
+FlashInfer for FP8 KV).
 
 ```csv
 label,family,baseline,variant

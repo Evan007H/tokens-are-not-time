@@ -19,7 +19,7 @@ from analyze import load_calls, load_jobs
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "final_e2_quorum"
-LOADS = {1: 30, 32: 150}
+LOADS = {1: 30, 32: 300}
 SEEDS = (0, 1, 2)
 
 
