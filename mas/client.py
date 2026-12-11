@@ -30,6 +30,7 @@ class CallRecord:
     n_chunks: int
     text: str
     error: str | None = None
+    quorum_sources: list[int] | None = None
 
     @property
     def ttft(self) -> float:
@@ -41,6 +42,8 @@ class CallRecord:
 
     def row(self, with_text: bool = False) -> dict:
         d = asdict(self)
+        if self.quorum_sources is None:
+            d.pop("quorum_sources")
         if not with_text:
             d.pop("text")
         return d

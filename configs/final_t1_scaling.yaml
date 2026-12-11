@@ -1,0 +1,46 @@
+# E1: paired single-job latency measurements on the lab A100.
+# N sweep at R=3, R sweep at N=6. Run the formal suite with --repeat 3.
+suite: final_t1_scaling
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  attention_backend: FLASHINFER
+  kv_cache_dtype: auto
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+engines:
+  - {tag: apc_on_flashinfer_bf16}
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+defaults:
+  dataset: gsm8k
+  n_questions: 30
+  subset_seed: 0
+  seed: 0
+  concurrency: 1
+  layout: baseline
+  routing: ring
+  degree: 2
+  warmup_requests: 20
+workloads:
+  - {topology: dense_mad, n_agents: 4, rounds: 3, dispatch: sequential}
+  - {topology: dense_mad, n_agents: 4, rounds: 3, dispatch: dag}
+  - {topology: sparse_mad, n_agents: 4, rounds: 3, dispatch: sequential}
+  - {topology: sparse_mad, n_agents: 4, rounds: 3, dispatch: dag}
+  - {topology: dense_mad, n_agents: 8, rounds: 3, dispatch: sequential}
+  - {topology: dense_mad, n_agents: 8, rounds: 3, dispatch: dag}
+  - {topology: sparse_mad, n_agents: 8, rounds: 3, dispatch: sequential}
+  - {topology: sparse_mad, n_agents: 8, rounds: 3, dispatch: dag}
+  - {topology: dense_mad, n_agents: 6, rounds: 2, dispatch: sequential}
+  - {topology: dense_mad, n_agents: 6, rounds: 2, dispatch: dag}
+  - {topology: sparse_mad, n_agents: 6, rounds: 2, dispatch: sequential}
+  - {topology: sparse_mad, n_agents: 6, rounds: 2, dispatch: dag}
+  - {topology: dense_mad, n_agents: 6, rounds: 4, dispatch: sequential}
+  - {topology: dense_mad, n_agents: 6, rounds: 4, dispatch: dag}
+  - {topology: sparse_mad, n_agents: 6, rounds: 4, dispatch: sequential}
+  - {topology: sparse_mad, n_agents: 6, rounds: 4, dispatch: dag}

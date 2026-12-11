@@ -14,7 +14,7 @@ from scipy.stats import t
 from analyze import load_jobs, mcnemar
 
 
-FAMILIES = {"T1", "T2", "FlashInfer", "FP8"}
+FAMILIES = {"T1", "T2", "FlashInfer", "FP8", "Quorum"}
 N_SEEDS = 3
 
 
@@ -84,16 +84,24 @@ def compare(spec, root, margin, draws, rng):
     baseline, base_config = load_arm(spec["baseline"], root)
     variant, var_config = load_arm(spec["variant"], root)
     family = spec["family"]
-    expected_field = {"T1": "dispatch", "T2": "layout",
-                      "FlashInfer": "attention_backend", "FP8": "kv_cache_dtype"}[family]
     run_keys = (set(base_config) | set(var_config)) - {"engine"}
     run_changes = {k for k in run_keys if base_config.get(k) != var_config.get(k)}
     engine_keys = (set(base_config["engine"]) | set(var_config["engine"])) - {"tag"}
     engine_changes = {k for k in engine_keys
                       if base_config["engine"].get(k) != var_config["engine"].get(k)}
-    if run_changes | engine_changes != {expected_field}:
-        raise ValueError(f"{family}: expected only {expected_field} to differ, "
+    expected_changes = {"T1": {"dispatch"}, "T2": {"layout"},
+                        "FlashInfer": {"attention_backend"}, "FP8": {"kv_cache_dtype"},
+                        "Quorum": {"dispatch", "quorum_k"}}[family]
+    if run_changes | engine_changes != expected_changes:
+        raise ValueError(f"{family}: expected changes {sorted(expected_changes)}, "
                          f"found {sorted(run_changes | engine_changes)}")
+    if family == "Quorum":
+        k = var_config["quorum_k"]
+        if (engine_changes or base_config["topology"] != "moa" or base_config["rounds"] != 2
+                or base_config["dispatch"] != "dag" or base_config.get("quorum_k") is not None
+                or var_config["dispatch"] != "quorum" or type(k) is not int
+                or not 1 <= k < base_config["n_agents"]):
+            raise ValueError("Quorum requires a matched all-parent MoA DAG and a k-of-N variant")
     if baseline.keys() != variant.keys():
         raise ValueError("baseline and variant have different seeds")
 

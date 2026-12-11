@@ -1,0 +1,53 @@
+# Module B1, request P1-a: open-loop load, FlashInfer BF16, KV cache capped at
+# 11 GiB (the KV budget of a 24 GB L4). Companion of final_openloop.yaml (P0);
+# same suite name, different engine tag.
+#
+# Rates: arrival_rate is in questions (jobs) per second. mas/driver.py starts
+# job k, then sleeps an Exponential(arrival_rate) gap drawn from
+# random.Random(seed), so arrivals are Poisson, each seed has its own (but
+# reproducible) arrival sequence, and all rungs of one seed reuse the same
+# uniform draws scaled by 1/rate. The workload name carries the rate
+# (`...-rate0.161-q100-s0`).
+# Ladder: 0.4, 0.55, 0.7, 0.85, 1.0 x mu, where mu = 1 / (closed-loop
+# GPU-seconds per question at 32 jobs in flight, 3-seed mean of the midpoint
+# runs of the same engine and workload). Rates are rounded to 3 significant
+# digits. 0.4 mu uses 100 questions, the others 200; smaller subsets are
+# prefixes of the 300-question subset. (Cut on 12/10 from six rates and up to
+# 300 questions to fit the 12/11 results deadline: the 0.25 mu rate is gone.)
+# Run with --repeat 3 (seeds 0, 1, 2). Several GPUs may run the same command:
+# run_suite.py claims each workload with a lock file.
+#
+# mu source: results/runs/midterm_fp8kv/apc_on_flashinfer_bf16_kv11g/*-C32-q300-s{0,1,2}.
+# Estimated A100 time per seed: dense T1+T2 0.79 h, sparse T1 0.93 h; about
+# 5.2 h for 3 seeds, plus startup.
+suite: final_openloop
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+# No `concurrency`: with `arrival_rate` set, mas/driver.py ignores it for the
+# measured jobs (the warm-up runs at the default concurrency of 1).
+defaults: {dataset: gsm8k, n_agents: 6, rounds: 3, warmup_requests: 20}
+engines:
+  - {tag: apc_on_flashinfer_bf16_kv11g, kv_cache_dtype: auto, attention_backend: FLASHINFER, kv_cache_memory_bytes: 11811160064}
+workloads:
+  # Dense MAD, T1+T2, 11 GiB: mu = 1 / 1.915 GPU-s/q = 0.5222 q/s
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.209, n_questions: 100}  # 0.40 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.287, n_questions: 200}  # 0.55 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.366, n_questions: 200}  # 0.70 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.444, n_questions: 200}  # 0.85 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.522, n_questions: 200}  # 1.00 mu
+  # Sparse MAD, T1, 11 GiB: mu = 1 / 2.257 GPU-s/q = 0.4431 q/s
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.177, n_questions: 100}  # 0.40 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.244, n_questions: 200}  # 0.55 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.31, n_questions: 200}  # 0.70 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.377, n_questions: 200}  # 0.85 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.443, n_questions: 200}  # 1.00 mu
