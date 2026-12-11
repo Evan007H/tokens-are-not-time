@@ -407,8 +407,8 @@ def log_wandb(outputs: dict, stage: str, project: str, entity, mode=None, wdir=N
     import wandb
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
     run = wandb.init(project=project, entity=entity, group="final_openloop_analysis", job_type="analysis",
-                     name=f"B-analysis-{stage}-{stamp}", config={"stage": stage, "slo_s": float(SLO)},
-                     mode=mode, dir=wdir, reinit=True)
+                     name=f"B-analysis-{stage}-{stamp}", config={"stage": stage, "slo_s": float(SLO), "module": "B"},
+                     tags=["module-B", "analysis"], mode=mode, dir=wdir, reinit=True)
     for name, (kind, obj) in outputs.items():
         if kind == "table" and obj:
             cols = sorted({c for r in obj for c in r if c != "key"}, key=lambda c: list(obj[0]).index(c)

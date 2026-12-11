@@ -25,6 +25,15 @@ time series of vLLM gauges (gauges/*) and NVML samples (nvml/*), downsampled to
     wandb login                                                       # once, own API key
     python scripts/wandb_from_records.py --entity <entity> --project <project> [--suites ...]
     python scripts/wandb_from_records.py --self-test                  # fake W&B module, asserts
+
+Team project: every run is tagged with the module that owns its suite
+(module-A ... module-E, or module-midterm), and config.module holds the same
+value. Suites are mapped in MODULE_OF_SUITE; an upload stops if a suite is not
+mapped, because tags are written only when a run is created. Records on a branch
+that is not checked out can be uploaded from an export of that branch:
+
+    git archive origin/<branch> results/runs | tar -x -C <dir>
+    python scripts/wandb_from_records.py --root <dir>/results/runs --entity <entity>
 """
 from __future__ import annotations
 
@@ -40,10 +49,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_records import REPO, RUNS, find_runs, load_jobs, load_json, load_nvml  # noqa: E402
 
 GAUGE_FILE = "gauges.csv.gz"
+# Team module that owns each final suite. Add a suite here before its first upload.
+MODULE_OF_SUITE = {
+    "final_openloop": "B", "final_openloop_smoke": "B",
+    "final_t1_scaling": "E", "final_e2_quorum": "E",
+}
 NVML_COLS = ("t", "power_w", "util_gpu", "util_mem", "mem_used_gb", "energy_j", "sm_clock_mhz")
 
 
 # ------------------------------------------------------------------ payload
+def module_of(suite: str) -> str | None:
+    if suite in MODULE_OF_SUITE:
+        return MODULE_OF_SUITE[suite]
+    if suite.startswith("midterm_") or suite == "smoke":
+        return "midterm"
+    return None
+
+
 def run_identity(run_dir: str, root: str, namespace: str = "") -> dict:
     rel = os.path.relpath(run_dir, root).replace(os.sep, "/")
     suite, engine, workload = rel.split("/")
@@ -108,7 +130,10 @@ def build_payload(run_dir: str, root: str, series_hz: float, namespace: str = ""
     env = cfg.get("env", {})
     config = {k: v for k, v in cfg.items() if k != "env"} | {"env": env, "record_dir": f"results/runs/{ident['rel']}",
                                                              "record_digest": digest}
-    tags = [cfg["topology"], cfg["dispatch"], cfg["layout"], cfg["engine"]["tag"], cfg["dataset"], "from-records"]
+    module = module_of(ident["suite"]) or "unassigned"
+    config["module"] = module
+    tags = [f"module-{module}", cfg["topology"], cfg["dispatch"], cfg["layout"], cfg["engine"]["tag"],
+            cfg["dataset"], "from-records"]
     if cfg.get("arrival_rate"):
         tags.append("open-loop")
     gcols, grows = read_csv_gz(os.path.join(run_dir, GAUGE_FILE))
@@ -186,6 +211,12 @@ def main_upload(args) -> int:
     if not dirs:
         print("no run records found")
         return 1
+    unmapped = sorted({run_identity(d, args.root)["suite"] for d in dirs} - {
+        run_identity(d, args.root)["suite"] for d in dirs if module_of(run_identity(d, args.root)["suite"])})
+    if unmapped:
+        print(f"suites without a module (add them to MODULE_OF_SUITE): {', '.join(unmapped)}")
+        if not args.dry_run:
+            return 2
     if args.dry_run:
         n_series = 0
         ids = set()
@@ -198,6 +229,11 @@ def main_upload(args) -> int:
                 print(f"{p['id']}  group={p['group']}  name={p['name']}  series={len(p['series'])}  "
                       f"jobs={len(p['jobs'])}  digest={p['digest']}")
         again = {run_identity(d, args.root, args.id_namespace)["id"] for d in dirs}
+        per_module: dict[str, int] = {}
+        for d in dirs:
+            m = module_of(run_identity(d, args.root)["suite"]) or "unassigned"
+            per_module[m] = per_module.get(m, 0) + 1
+        print("runs per module:", ", ".join(f"{k} {v}" for k, v in sorted(per_module.items())))
         print(f"dry run: {len(dirs)} runs, {len(ids)} distinct ids (stable on rerun: {again == ids}), "
               f"{n_series} series rows at {args.series_hz} Hz, target "
               f"{args.entity or '<default entity>'}/{args.project}")
@@ -276,6 +312,9 @@ def self_test(root: str) -> None:
     tmp = tempfile.mkdtemp(prefix="wandb_selftest_")
     first = [upload(build_payload(d, root, 1.0), wb, api, "ent", "proj", tmp, True) for d in dirs]
     assert all(s.startswith("created") for s in first), first
+    assert all(r["config"]["module"] == "midterm" for r in store.values())
+    assert module_of("final_openloop") == "B" and module_of("final_e2_quorum") == "E"
+    assert module_of("midterm_fp8kv") == "midterm" and module_of("final_unknown") is None
     logs_after_first = calls["log"]
     second = [upload(build_payload(d, root, 1.0), wb, api, "ent", "proj", tmp, True) for d in dirs]
     assert all(s == "skip (up to date)" for s in second), second
