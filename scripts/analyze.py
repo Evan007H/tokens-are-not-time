@@ -39,6 +39,8 @@ def load_runs(root: str) -> pd.DataFrame:
             "run_dir": os.path.relpath(d, REPO),
         }
         row.update({k: v for k, v in s.items() if not isinstance(v, (dict, list))})
+        if cfg["dispatch"] == "quorum":
+            row["quorum_k"] = cfg["quorum_k"]
         rows.append(row)
     df = pd.DataFrame(rows)
     if len(df):
@@ -48,6 +50,8 @@ def load_runs(root: str) -> pd.DataFrame:
 
 
 def opt_label(r) -> str:
+    if r["dispatch"] == "quorum":
+        return f"quorum k={int(r['quorum_k'])}"
     if r["dispatch"] == "sequential" and r["layout"] == "baseline":
         return "baseline"
     if r["dispatch"] == "dag" and r["layout"] == "baseline":

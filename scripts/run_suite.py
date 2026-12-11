@@ -28,6 +28,7 @@ from mas.client import ChatClient  # noqa: E402
 from mas.data import load_questions  # noqa: E402
 from mas.driver import run_workload  # noqa: E402
 from mas.monitor import GaugeSampler, NvmlSampler, parse_prometheus  # noqa: E402
+from mas.quorum import validate_quorum  # noqa: E402
 from mas.server import VLLMServer, find_free_port  # noqa: E402
 from mas.summarize import summarize  # noqa: E402
 from mas.topologies import build_topology  # noqa: E402
@@ -47,6 +48,8 @@ def workload_name(w: dict) -> str:
             f"{w['layout']}-{load}-q{w['n_questions']}-s{w['seed']}")
     if w["topology"] == "sparse_mad" and w.get("routing") != "ring":
         name += f"-{w['routing']}"
+    if w["dispatch"] == "quorum":
+        name += f"-k{w['quorum_k']}"
     return name
 
 
@@ -101,7 +104,8 @@ async def run_one(server: VLLMServer, engine: dict, w: dict, sampling: dict, run
 
     async with ChatClient(server.base_url, model_name, sampling) as client:
         await run_workload(client, topo, warm_q, w["dispatch"], w["seed"] + 999,
-                           concurrency=min(w["concurrency"] or 1, n_warm), tag="warmup")
+                           concurrency=min(w["concurrency"] or 1, n_warm), tag="warmup",
+                           quorum_k=w.get("quorum_k"))
         if apc:
             server.reset_prefix_cache()
         time.sleep(1.0)
@@ -119,14 +123,16 @@ async def run_one(server: VLLMServer, engine: dict, w: dict, sampling: dict, run
             if done[0] % max(1, len(questions) // 10) == 0 or done[0] == len(questions):
                 print(f"    {done[0]}/{len(questions)} jobs", flush=True)
 
-        jobs, calls = await run_workload(client, topo, questions, w["dispatch"], w["seed"],
-                                         concurrency=w["concurrency"], arrival_rate=w.get("arrival_rate"),
-                                         tag="job", progress=progress)
-        if w.get("profile"):
-            server.post("/stop_profile")
-        time.sleep(1.0)
-        nv.stop()
-        gs.stop()
+        try:
+            jobs, calls = await run_workload(client, topo, questions, w["dispatch"], w["seed"],
+                                             concurrency=w["concurrency"], arrival_rate=w.get("arrival_rate"),
+                                             tag="job", progress=progress, quorum_k=w.get("quorum_k"))
+            if w.get("profile"):
+                server.post("/stop_profile")
+            time.sleep(1.0)
+        finally:
+            nv.stop()
+            gs.stop()
         m_after = parse_prometheus(server.metrics())
 
     cfg = {**w, "engine": engine, "sampling": sampling, "suite": suite, "env": meta,
@@ -182,6 +188,7 @@ def main():
         workloads = []
         for wl in spec["workloads"]:
             w = {**DEFAULTS, **spec.get("defaults", {}), **wl}
+            validate_quorum(w["topology"], w["n_agents"], w["rounds"], w["dispatch"], w.get("quorum_k"))
             if args.n_questions:
                 w["n_questions"] = args.n_questions
             if args.only and not any(s in workload_name(w) for s in args.only):
