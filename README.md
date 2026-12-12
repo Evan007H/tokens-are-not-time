@@ -103,6 +103,23 @@ The [E2 MoA quorum experiment](docs/e2_quorum.md) compares aggregation after
 four, five, or all six proposals. It includes the A100 smoke request, formal
 suite, and commands to reproduce the report figure and paired accuracy tests.
 
+## E3 dispatch timeline
+
+After installing `requirements-analysis.txt`, run `python scripts/timeline.py`
+from the repository root. The script uses the saved
+[latency suite](configs/midterm_latency.yaml) records and runs on CPU.
+It produces the [report figure](report/figures/e3_timeline.pdf) and a
+[looping replay](report/figures/e3_timeline.gif) for slides.
+Pass `--out-dir <directory>` to generate a separate copy.
+
+Both panels follow the first Dense MAD question in sampling seed 1 with
+prefix caching enabled. The [original W&B sync log](results/logs/wandb_sync.log)
+identifies the [sequential run](https://forge.coreweave.com/wandb/xinyanhu2773-columbia-university/tokens-are-not-time/runs/yfzx2bi7)
+and [T1 run](https://forge.coreweave.com/wandb/xinyanhu2773-columbia-university/tokens-are-not-time/runs/drhe5nej).
+The red replay cursor uses a shared clock. Orange covers submission to first
+token, including queueing and prefill. Blue covers the rest of the stream.
+The separate queue and prefill counters summarize all 50 questions in each run.
+
 ## Paired statistics
 
 Install `requirements-analysis.txt`, then list the comparisons in a CSV with

@@ -53,8 +53,10 @@ def load_pair():
         keys = [(r, a) for r in range(3) for a in range(6)]
         if (list(zip(rows["round"], rows.agent)) != keys or job.n_calls != len(keys)
                 or not rows.qid.eq(job.qid).all() or rows.error.notna().any()
+                or rows.completion_tokens.isna().any()
+                or rows.completion_tokens.sum() != job.completion_tokens
                 or not math.isclose(job.jct, job.t_end - job.t_start, abs_tol=1e-6)):
-            raise ValueError(f"Invalid job or missing agent in {run}")
+            raise ValueError(f"Invalid job, token count or agent trace in {run}")
         spans = rows[["t_submit", "t_first", "t_end"]].to_numpy() - job.t_start
         if (not np.isfinite(spans).all() or np.any(np.diff(spans) < 0)
                 or spans.min() < 0 or spans.max() > job.jct + 1e-6):
@@ -62,7 +64,7 @@ def load_pair():
         settings.append(({k: v for k, v in config.items() if k not in ("dispatch", "env")},
                          env["hostname"], env["gpu_index"], env["gpu_name"], env["vllm"],
                          engine, list(jobs.qid), job.gold, list(rows.seed)))
-        traces.append((job.jct, spans, summary))
+        traces.append((job.jct, spans, summary, int(job.completion_tokens)))
     if settings[0] != settings[1]:
         raise ValueError("Expected matching questions, seeds, engine, host and GPU index")
     kv = engine["kv_cache_dtype"]
@@ -77,7 +79,7 @@ def render(qid, conditions, traces, output):
     plt.rcParams.update({"font.size": 8, "text.color": INK, "axes.labelcolor": MUTED,
                          "xtick.color": MUTED, "ytick.color": MUTED, "pdf.fonttype": 42})
     fig, axes = plt.subplots(1, 2, figsize=(7.15, 3.85), dpi=180)
-    fig.subplots_adjust(left=.065, right=.985, bottom=.315, top=.756, wspace=.18)
+    fig.subplots_adjust(left=.065, right=.985, bottom=.315, top=.727, wspace=.18)
     fig.text(.019, .945, f"Dense debate   /   {qid}", weight="bold", fontsize=11)
     fig.text(.019, .891, conditions, color=MUTED, fontsize=7.6)
     fig.legend(handles=[Patch(color=WAIT, label="To first token (queue + prefill + overhead)"),
@@ -85,12 +87,15 @@ def render(qid, conditions, traces, output):
                loc="center", bbox_to_anchor=(.5, .193), frameon=False, ncol=2, fontsize=7.5)
     fig.text(.019, .115, "Server time per question, summed across calls and averaged over 50 jobs",
              fontsize=7.7, weight="bold")
-    duration = max(t for t, _, _ in traces)
+    duration = max(trace[0] for trace in traces)
     xmax = math.ceil(duration * 1.04)
     bars, cursors = [], []
-    for ax, name, (end, spans, summary) in zip(axes, ("Sequential baseline", "T1 dependency-aware"), traces):
-        ax.set_title(name, loc="left", fontsize=9.2, pad=8, weight="bold")
-        ax.set_title(f"{end:.2f} s", loc="right", fontsize=9.2, pad=8, color=DECODE, weight="bold")
+    for ax, name, trace in zip(axes, ("Sequential baseline", "T1 dependency-aware"), traces):
+        end, spans, summary, tokens = trace
+        ax.set_title(name, loc="left", fontsize=9.2, pad=19, weight="bold")
+        ax.set_title(f"{end:.2f} s", loc="right", fontsize=9.2, pad=19, color=DECODE, weight="bold")
+        ax.text(0, 1.035, f"{tokens:,} output tokens across {len(spans)} calls",
+                transform=ax.transAxes, fontsize=7.6, color=MUTED)
         ax.set(xlim=(0, xmax), ylim=(5.6, -1.22), xticks=range(0, xmax + 1, 5))
         ax.set_yticks(range(6), [f"A{i+1}" for i in range(6)])
         ax.tick_params(length=0, labelsize=7.5)

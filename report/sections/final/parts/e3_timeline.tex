@@ -2,11 +2,12 @@
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/e3_timeline.pdf}
-  \caption{One paired Dense MAD job from the 50-question GSM8K latency
-    runs with prefix caching enabled. Both panels use the same elapsed-time
-    scale. Each row follows one agent through three rounds. The dashed line
-    marks job completion. The server counters below the panels cover the
-    full runs and sum overlapping request times.}
+  \caption{Sequential and T1 dispatch for the same Dense MAD question
+    with Qwen3-4B-Instruct-2507 and prefix caching enabled. Both panels
+    use the same time scale. Each row follows one agent through three
+    rounds. The dashed line marks job completion. The server counters
+    below each panel sum request times per question and average over
+    all 50 GSM8K questions in that run.}
   \label{fig:e3-timeline}
 \end{figure*}
 
@@ -14,9 +15,14 @@
 Figure~\ref{fig:e3-timeline} shows the first question from sampling seed 1,
 the first seed with both runs on the same host and GPU index. The sequential
 driver waits for each answer before submitting the next call. T1 submits all
-six calls in a round together. In dense debate the next round still waits
-for its slowest dependency. This example illustrates scheduling overlap.
-Generation lengths vary across the two traces, and a single job cannot
-establish the average latency effect. The client measures the interval from
-submission to first token, which includes queueing, prefill, and transport
-overhead. Only the server counters separate queueing and prefill.
+six calls in each round together. Their decoding intervals overlap, so T1
+finishes this question sooner even though it generates more tokens.
+Each new round still waits for the slowest agent in the previous round.
+One long response can therefore limit the benefit, and this single example
+cannot establish an average speedup.
+
+The client records submission, first token, and stream end. The interval
+before the first token includes queueing, prefill, and transport overhead.
+Only the server counters separate queueing and prefill. Because concurrent
+requests can wait at the same time, their summed queue times can exceed
+the time the job spends waiting.
