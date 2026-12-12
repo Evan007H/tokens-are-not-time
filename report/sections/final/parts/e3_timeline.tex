@@ -1,0 +1,22 @@
+% Reproduce the figure and slide replay with python scripts/timeline.py.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/e3_timeline.pdf}
+  \caption{One paired Dense MAD job from the 50-question GSM8K latency
+    runs with prefix caching enabled. Both panels use the same elapsed-time
+    scale. Each row follows one agent through three rounds. The dashed line
+    marks job completion. The server counters below the panels cover the
+    full runs and sum overlapping request times.}
+  \label{fig:e3-timeline}
+\end{figure*}
+
+\paragraph{Dispatch timeline (E3)}
+Figure~\ref{fig:e3-timeline} shows the first question from sampling seed 1,
+the first seed with both runs on the same host and GPU index. The sequential
+driver waits for each answer before submitting the next call. T1 submits all
+six calls in a round together. In dense debate the next round still waits
+for its slowest dependency. This example illustrates scheduling overlap.
+Generation lengths vary across the two traces, and a single job cannot
+establish the average latency effect. The client measures the interval from
+submission to first token, which includes queueing, prefill, and transport
+overhead. Only the server counters separate queueing and prefill.
