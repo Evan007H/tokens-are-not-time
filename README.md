@@ -52,6 +52,47 @@ Full tables: `results/tables/all_runs.csv` and the report.
 * No optimization changed accuracy measurably (63 paired McNemar tests, none
   significant after correction).
 
+## Reproduction status
+
+The CPU analysis works from the recorded runs without a GPU. From the
+repository root (Python 3.12):
+
+```bash
+python -m pip install -r requirements-analysis.txt
+python scripts/tokens_vs_gpu_time.py --complete-only
+python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB"
+```
+
+The first analysis regenerates the available Tokens vs. GPU Time figure
+(PDF, PNG, SVG) and its source CSVs. Currently 17 of 20 series have three
+matched seeds. Use `--preview` to include incomplete series, or run the
+figure script without either flag once the full seed matrix is available.
+The combined one-command reproduction of the final report figures is
+pending the remaining modules' data and figure generators.
+
+See the [reproduction guide](docs/reproduction.md) for full installation,
+commands for every current suite, profiling commands, GPU-time references
+and troubleshooting. The final-suite YAML files define planned workloads;
+the presence of a configuration does not mean its results are available.
+
+For a fresh GCP L4, the dedicated [smoke configuration](configs/l4_smoke.yaml)
+uses three questions per workload, FlashInfer BF16 and the L4's actual KV
+budget. After following the GPU setup below and downloading the pinned model
+and datasets, start with one short workload:
+
+```bash
+python scripts/run_suite.py configs/l4_smoke.yaml --gpu 0 --only gsm8k-sc --no-wandb --skip-existing --out results/smoke_checks
+```
+
+The full smoke command omits `--only gsm8k-sc`. The output is kept separate
+from formal A100 runs. The config was checked offline; fresh GCP L4
+installation and smoke execution still need to be verified.
+
+Typical midpoint A100 times per run, excluding server startup and warmup,
+range from about 1–14 minutes for 32-job GSM8K T1 with FlashInfer and
+from 2–7 minutes for single-job GSM8K T1. The guide includes the per-topology
+timing table. L4 timing estimates are provisional until measured.
+
 ## Setup
 
 ```bash
