@@ -1,0 +1,31 @@
+condition_id,dataset,n_topologies,method,kendall_tau,measured_order,estimated_order
+36dbff947810351f468f634cf64f49595bda475400cef2a5b94699f7d83d67bc,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+36dbff947810351f468f634cf64f49595bda475400cef2a5b94699f7d83d67bc,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+36dbff947810351f468f634cf64f49595bda475400cef2a5b94699f7d83d67bc,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7056864a9c5874af156c0209d96440ab20afcd01644530ea780a8ea050f68416,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7056864a9c5874af156c0209d96440ab20afcd01644530ea780a8ea050f68416,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7056864a9c5874af156c0209d96440ab20afcd01644530ea780a8ea050f68416,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+759cba5d528aeb2a9416a5b5cc9704367ffdeea490528e409309dbd32d9bdbcd,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+759cba5d528aeb2a9416a5b5cc9704367ffdeea490528e409309dbd32d9bdbcd,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+759cba5d528aeb2a9416a5b5cc9704367ffdeea490528e409309dbd32d9bdbcd,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7cf9be8be0a1f3f91f34e6c16938399a5defe3e6da071a8ed26810586ff91ed9,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7cf9be8be0a1f3f91f34e6c16938399a5defe3e6da071a8ed26810586ff91ed9,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7cf9be8be0a1f3f91f34e6c16938399a5defe3e6da071a8ed26810586ff91ed9,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+98f5c130796db6487e2964bb2ab8f53eeb820d7e365125d6cfd1d984935b3f97,mmlu_pro,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+98f5c130796db6487e2964bb2ab8f53eeb820d7e365125d6cfd1d984935b3f97,mmlu_pro,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+98f5c130796db6487e2964bb2ab8f53eeb820d7e365125d6cfd1d984935b3f97,mmlu_pro,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+ac2a887330ec04109b19862257e3b1c8c16cfc4faebeef77c72f8c490fad2859,mmlu_pro,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+ac2a887330ec04109b19862257e3b1c8c16cfc4faebeef77c72f8c490fad2859,mmlu_pro,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+ac2a887330ec04109b19862257e3b1c8c16cfc4faebeef77c72f8c490fad2859,mmlu_pro,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+b906a8bbc9b008786491af0bc936dd33028912e83866405862b87d82597a5890,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+b906a8bbc9b008786491af0bc936dd33028912e83866405862b87d82597a5890,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+b906a8bbc9b008786491af0bc936dd33028912e83866405862b87d82597a5890,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+e82b6f3afbb96c77824a4caa650f7d326b398c9a570d4411508549b31fea4520,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+e82b6f3afbb96c77824a4caa650f7d326b398c9a570d4411508549b31fea4520,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+e82b6f3afbb96c77824a4caa650f7d326b398c9a570d4411508549b31fea4520,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+eb3bec2c93ffc06f169b4a9f5deec39b7024c991ef1cb9664beca80ccacd2595,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+eb3bec2c93ffc06f169b4a9f5deec39b7024c991ef1cb9664beca80ccacd2595,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+eb3bec2c93ffc06f169b4a9f5deec39b7024c991ef1cb9664beca80ccacd2595,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+f038fe7d4b2465f08682947791014e8bb2d7cb9171938114273951200dcd3370,gsm8k,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+f038fe7d4b2465f08682947791014e8bb2d7cb9171938114273951200dcd3370,gsm8k,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+f038fe7d4b2465f08682947791014e8bb2d7cb9171938114273951200dcd3370,gsm8k,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
