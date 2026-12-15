@@ -46,3 +46,16 @@ tracking and W&B.**
   Goodput and energy results (`parts/b_results.tex`, energy part written,
   goodput pending) and the energy table (`report/tables/energy_midterm.tex`).
 - **Presentation:** part 4, goodput and energy under load. (pending)
+
+## Chenrui Yan (cy2829)
+
+- **E3, T1 dispatch timeline.** Wrote `scripts/timeline.py` to pair the
+  sequential and dependency-aware Dense MAD traces for one GSM8K question.
+  Checked the question IDs, sampling seeds, engine settings, timestamps,
+  and output token counts against the saved measurements.
+- **Report.** Wrote `report/sections/final/parts/e3_timeline.tex` and generated
+  `report/figures/e3_timeline.pdf`. The figure distinguishes per-call
+  client timings from workload averages measured by the server.
+- **Presentation.** Created `report/figures/e3_timeline.gif` for the T1 demo.
+  Both traces advance on the same clock so the audience can see which
+  calls overlap and when each round finishes.

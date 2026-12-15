@@ -1,0 +1,39 @@
+# Module B1, ladder extension: rates above 1.0 x mu, by the pre-specified ladder
+# rule of issue #8. At the interim checkpoint (12/14, 71 of 105 runs) these
+# configurations still kept >= 90% of jobs within the 60 s SLO at 1.0 x mu, so
+# their maximum sustainable rate is censored. The rule adds 1.2 x mu and 1.4 x mu
+# for all three seeds; nothing else changes (same suite, engine, SLO, definitions).
+# Dense MAD T1 and T1+T2 (full KV) already fall below 90% at 1.0 x mu on the
+# seed mean and get no extension.
+#
+# Same suite name and engine as final_openloop_kv11g.yaml, so the analysis treats these as
+# two more rungs of the same ladder. mu as in that file (3-seed closed-loop
+# mean at 32 jobs in flight). 200 questions per rate. Above mu the queue grows
+# during the burst and drains afterwards, so a run takes about n / mu in total.
+# Run with --repeat 3 --skip-existing. Several GPUs may run the same command.
+# Estimated A100 time per seed: 0.46 h; plus 3-5 min startup.
+suite: final_openloop
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+# No `concurrency`: with `arrival_rate` set, mas/driver.py ignores it for the
+# measured jobs (the warm-up runs at the default concurrency of 1).
+defaults: {dataset: gsm8k, n_agents: 6, rounds: 3, warmup_requests: 20}
+engines:
+  - {tag: apc_on_flashinfer_bf16_kv11g, kv_cache_dtype: auto, attention_backend: FLASHINFER, kv_cache_memory_bytes: 11811160064}
+workloads:
+  # Dense MAD, T1+T2, 11 GiB: mu = 0.5222 q/s
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.627, n_questions: 200}  # 1.20 mu
+  - {topology: dense_mad, dispatch: dag, layout: shared, arrival_rate: 0.731, n_questions: 200}  # 1.40 mu
+  # Sparse MAD, T1, 11 GiB: mu = 0.4431 q/s
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.532, n_questions: 200}  # 1.20 mu
+  - {topology: sparse_mad, dispatch: dag, arrival_rate: 0.62, n_questions: 200}  # 1.40 mu
