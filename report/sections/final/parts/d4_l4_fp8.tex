@@ -1,0 +1,46 @@
+% D4: final_t3_l4_fp8 against final_t3_l4_throughput/flashinfer_bf16.
+\paragraph{What changed with FP8 on the L4?}
+We repeated the five L4 throughput workloads with FlashInfer,
+keeping model weights in BF16 and changing the KV cache to FP8.
+We matched each run to its BF16 control by question ID and seed.
+The cache held 158,848 tokens, exactly twice the BF16 capacity.
+All 15 pairs showed a drop in steady-state GPU time, with the
+largest reductions in sparse debate (35.0\%) and dense debate
+without T2 (33.6\%).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{L4 steady-state GPU-seconds per question at 32 concurrent
+jobs (150 GSM8K questions per run, mean $\pm$ sample standard deviation
+over three seeds). The last column gives the change in mean accuracy
+in percentage points from BF16 to FP8 under FlashInfer.}
+\label{tab:final-l4-cost}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& FA2 & \multicolumn{2}{c}{FlashInfer} & \\
+\cmidrule(lr){3-4}
+Workload & BF16 & BF16 & FP8 & $\Delta$Acc\\
+\midrule
+SC & $0.88\pm0.04$ & $0.82\pm0.01$ & $0.77\pm0.01$ & 0.00\\
+Dense & $21.32\pm0.43$ & $18.91\pm0.10$ & $12.55\pm0.33$ & $+1.56$\\
+Dense + T2 & $9.90\pm0.29$ & $6.94\pm0.10$ & $5.31\pm0.27$ & $-0.22$\\
+Sparse & $11.27\pm0.17$ & $10.18\pm0.43$ & $6.61\pm0.15$ & $+0.22$\\
+MoA & $4.90\pm0.08$ & $3.68\pm0.02$ & $3.38\pm0.08$ & $+0.22$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+MoA illustrates why we tested FP8 on both GPUs. On the L4, FP8
+eliminated an average of 437 preemptions per run and cut GPU time
+by 8.2\%. On the capped A100, it also eliminated preemptions, yet
+GPU time rose by 10.2\% (Table~\ref{tab:d2-kv}). Even SC, which had
+no preemptions at either precision, ran 6.1\% faster on the L4 with
+FP8. Cache capacity explains only part of the pattern. We would need
+L4 kernel traces to identify where the remaining time went.
+
+Dense debate with T2 remained faster than sparse debate at FP8.
+Its mean accuracy fell by 0.22 percentage points, equivalent to one
+fewer correct answer across 450 question--seed observations.
+The three seeds reuse the same 150 questions, so this small observed
+difference alone does not establish equivalent accuracy.

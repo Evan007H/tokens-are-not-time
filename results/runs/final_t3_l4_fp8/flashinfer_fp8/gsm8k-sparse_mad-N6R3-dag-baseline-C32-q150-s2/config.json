@@ -1,0 +1,61 @@
+{
+  "dataset": "gsm8k",
+  "n_questions": 150,
+  "subset_seed": 0,
+  "seed": 2,
+  "topology": "sparse_mad",
+  "n_agents": 6,
+  "rounds": 3,
+  "layout": "baseline",
+  "routing": "ring",
+  "degree": 2,
+  "dispatch": "dag",
+  "concurrency": 32,
+  "arrival_rate": null,
+  "warmup_requests": 20,
+  "profile": false,
+  "engine": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "served_model_name": "qwen3-4b",
+    "dtype": "bfloat16",
+    "kv_cache_dtype": "fp8",
+    "max_model_len": 32768,
+    "gpu_memory_utilization": 0.9,
+    "seed": 0,
+    "enable_prefix_caching": true,
+    "enable_prompt_tokens_details": true,
+    "enable_mfu_metrics": true,
+    "tag": "flashinfer_fp8",
+    "attention_backend": "FLASHINFER"
+  },
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "max_tokens": 1024
+  },
+  "suite": "final_t3_l4_fp8",
+  "env": {
+    "hostname": "hpml-d3-l4.northamerica-northeast2-a.c.hpml-516919.internal",
+    "gpu_index": 0,
+    "gpu_name": "NVIDIA L4",
+    "gpu_memory_gb": 22.494140625,
+    "gpu_power_limit_w": 72.0,
+    "driver_version": "580.196.07",
+    "cuda_driver_version": 13000,
+    "python": "3.12.3",
+    "vllm": "0.32.0",
+    "torch": "2.13.0",
+    "transformers": "5.19.0",
+    "flashinfer": "0.7.0.post1",
+    "cpu": "x86_64",
+    "git": {
+      "commit": "b008877a0aa7d034fa57555630d92e0b49be8e10",
+      "dirty": true
+    },
+    "cuda_runtime": "13.0"
+  },
+  "warmup_jobs": 2,
+  "n_gpus": 1
+}

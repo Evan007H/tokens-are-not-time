@@ -1,5 +1,5 @@
 # D4: compare with D3 flashinfer_bf16 using the L4's native KV budget.
-# python scripts/run_suite.py configs/final_t3_l4_fp8.yaml --gpu 0 --repeat 3 --skip-existing
+# python scripts/run_suite.py configs/final_d4_l4_fp8.yaml --gpu 0 --repeat 3 --skip-existing
 suite: final_t3_l4_fp8
 engine:
   model: Qwen/Qwen3-4B-Instruct-2507
