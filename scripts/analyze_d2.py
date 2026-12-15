@@ -188,7 +188,7 @@ def main():
     missing_columns = [*meta, "missing_kind", "missing_engine"]
     missing_table = pd.DataFrame(missing, columns=missing_columns)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    for name, data in (("t3_pairs.csv", table), ("t3_missing_runs.csv", missing_table)):
+    for name, data in (("d2_pairs.csv", table), ("d2_missing_runs.csv", missing_table)):
         path = args.output_dir / name
         data.to_csv(path, index=False, float_format="%.6g")
         print(f"Wrote {path}")

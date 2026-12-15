@@ -1,0 +1,49 @@
+% D2: midterm_fp8kv summaries and server logs.
+\paragraph{When extra capacity helped}
+At 11\,GiB, FP8 doubled the KV capacity reported by vLLM from
+80,096 to 160,192 tokens. With the default budget, capacity rose from
+450,000--454,224 to 900,016 tokens.
+For dense MAD at 11\,GiB, mean preemptions fell from 741 to 510 per
+run and steady-state cost fell from 4.179 to 3.408 GPU-seconds per
+question. MoA illustrates why preemptions alone are a poor predictor:
+FP8 eliminated all 1,297 mean preemptions per run, yet cost rose
+from 0.952 to 1.049 GPU-seconds per question. Both comparisons matched
+drivers across all three seeds.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{FlashInfer on A100. Savings (\%) equal $100(1-t_{\rm FP8}/
+t_{\rm BF16})$ using mean steady-state GPU-seconds per question.
+Positive values favor FP8. Matched uses $n$ same-driver pairs.
+All uses three seeds, including driver changes where $n=1$.
+$\Delta$Acc is FP8 minus BF16 in percentage points across all seeds.}
+\label{tab:d2-kv}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Budget & Workload & $n$ & Matched & All & $\Delta$Acc\\
+\midrule
+Default & SC & 1 & $-5.3$ & $-4.8$ & $-0.22$\\
+ & Dense & 1 & 24.5 & 20.8 & 0.11\\
+ & Dense + T2 & 1 & $-21.5$ & $-18.3$ & $-0.22$\\
+ & Sparse & 1 & 5.9 & 7.2 & 0.33\\
+ & MoA & 1 & $-15.2$ & $-16.2$ & 1.11\\
+\midrule
+11\,GiB & SC & 3 & $-7.4$ & $-7.4$ & $-0.44$\\
+ & Dense & 3 & 18.5 & 18.5 & 0.00\\
+ & Dense + T2 & 1 & 7.5 & 7.7 & 0.00\\
+ & Sparse & 1 & 18.4 & 19.8 & 0.33\\
+ & MoA & 3 & $-10.2$ & $-10.2$ & 0.78\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interaction with T2}
+For dense MAD with T2, FP8 increased cost by 18.3\% at the default
+budget but reduced it by 7.7\% at 11\,GiB across three seeds
+(Table~\ref{tab:d2-kv}). With the default budget neither precision
+incurred preemptions. At 11\,GiB, mean preemptions fell from 2,787
+to 266 per run. Each workload and budget showed the same direction
+of time change in all three seeds, though driver differences limit
+attribution. Mean accuracy changes ranged from $-0.44$ to $+1.11$
+percentage points. These descriptive differences do not establish
+accuracy equivalence.
