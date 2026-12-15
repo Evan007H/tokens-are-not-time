@@ -5,7 +5,7 @@
 #
 #    mkdir -p results/profiles/final_t3
 #    for engine_tag in fa2_bf16 flashinfer_bf16 flashinfer_fp8; do
-#      python scripts/run_suite.py configs/final_t3_profile.yaml --gpu 0 \
+#      python scripts/run_suite.py configs/final_d1_t3_profile.yaml --gpu 0 \
 #        --engines "$engine_tag" --repeat 1 \
 #        --nsys-output "results/profiles/final_t3/${engine_tag}_dense_c32_s0"
 #    done
