@@ -53,6 +53,7 @@ GAUGE_FILE = "gauges.csv.gz"
 MODULE_OF_SUITE = {
     "final_openloop": "B", "final_openloop_smoke": "B",
     "final_t1_scaling": "E", "final_e2_quorum": "E",
+    "final_t3_profile": "D",
 }
 NVML_COLS = ("t", "power_w", "util_gpu", "util_mem", "mem_used_gb", "energy_j", "sm_clock_mhz")
 

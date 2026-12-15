@@ -2,18 +2,31 @@
 % Story: (1) mu is a capacity, not a service level; (2) under demand the deadline
 % binds before the GPU saturates, differently per topology; (3) the KV budget
 % changes the answer; (4) energy follows time, not tokens.
-% Fallback if the open-loop runs miss the 12/11 results deadline: replace Fig. B2
-% and Table B2 by the closed-loop SLO attainment at 32 jobs (computable from the
-% midpoint records), labelled as closed loop, and move H1-H3 to future work.
+% Status 12/14 night: interim, from 71 of the 105 open-loop runs (all of seed 0;
+% seeds 1-2 complete for SC, dense MAD T1 and T1+T2; partial for sparse MAD and MoA;
+% none yet for the 11 GiB configurations). Regenerate the figures and tables when
+% the remaining 34 records are pushed, then update the numbers below.
 
 \textbf{From capacity to service level.} Fig.~\ref{fig:b-goodput} shows the
-fraction of jobs that finish within the 60~s SLO as the offered load approaches
-each configuration's closed-loop throughput $\mu$.
-\placeholder{Result for H2: at which fraction of $\mu$ each topology drops below
-90\%; expected: single-round SC holds the SLO close to $\mu$, while the
-three-round topologies, whose unloaded completion time is already a large part
-of the deadline, fail earlier. One or two numbers ($\lambda^*/\mu$ for SC and for
-dense debate), the rest in Table~\ref{tab:b-ranking}.}
+share of jobs that finish within the deadline as the offered load rises toward
+each configuration's closed-loop throughput $\mu$. Under the pre-set 60~s SLO
+the deadline hardly binds below $\mu$: every configuration keeps at least 90\%
+of its jobs within 60~s up to $0.85\mu$, and only dense debate falls just below
+90\% at $\mu$ (dense MAD with T1 alone at about $0.93\mu$). With 60~s, the
+sustainable rate is therefore set by capacity, and the ranking by $\lambda^*$
+equals the ranking by closed-loop GPU time (Kendall $\tau_b{=}1.0$). Most
+$\lambda^*$ values at 60~s are lower bounds, because the configurations still met
+the target at the highest rate we offered.
+
+A tighter deadline changes this, as H2 predicted. With a 30~s SLO, single-round
+SC still serves its full capacity, whereas the three-round topologies drop below
+90\% at about half of theirs (dense MAD $0.49$--$0.53\mu$, sparse MAD
+$0.63\mu$, MoA $0.79\mu$). Their unloaded completion time is already about a
+quarter of a 30~s budget (SC: under a tenth), so moderate queueing is enough to
+push the slower jobs past it. The same
+pattern holds for a deadline of three times each topology's unloaded completion
+time. \placeholder{Interim: seeds still missing for some configurations; update
+after the remaining runs.}
 
 % ---------------------------------------------------------------- Fig. B2
 % Fig. B2 (main). Data source: open-loop runs (suite final_openloop, all
@@ -28,25 +41,30 @@ dense debate), the rest in Table~\ref{tab:b-ranking}.}
   \placeholder{Fig.~B2: SLO attainment vs.\ offered load $\lambda/\mu$, one line
   per configuration with a band of $\pm$1 SD over seeds; dashed 90\% line;
   $\lambda^*$ marked. Left: full KV cache. Right: 11~GiB KV cache.}}}}
-\caption{Share of jobs completed within the 60~s SLO as the Poisson arrival rate
-rises toward each configuration's closed-loop throughput $\mu$ (A100-80GB, vLLM,
-BF16 weights and KV cache, prefix caching on; GSM8K, six agents, three rounds;
-100--200 questions per rate; mean $\pm$ SD over three seeds). The dashed line is
-the 90\% target; markers give the maximum sustainable rate $\lambda^*$. Left:
-full KV cache; right: KV cache capped at 11~GiB.}
+\caption{Share of jobs completed within the deadline as the Poisson arrival
+rate rises toward each configuration's closed-loop throughput $\mu$. Top: the
+pre-set 60~s SLO; bottom: a 30~s SLO. Left: full KV cache; right: KV cache capped
+at 11~GiB. A100-80GB, vLLM, BF16 weights and KV cache, prefix caching on; GSM8K,
+six agents, three rounds; 100--200 questions per rate; mean $\pm$ SD over seeds
+(one to three seeds per point so far). The dashed line is the 90\% target;
+triangles mark the maximum sustainable rate $\lambda^*$, absent where the target
+was still met at the highest rate.}
 \label{fig:b-goodput}
 \end{figure*}
 
 \textbf{Which topology serves the most load.} Table~\ref{tab:b-ranking} puts the
-three rankings side by side: by tokens per question, by closed-loop GPU time,
-and by maximum sustainable rate.
-\placeholder{Result for H1: Kendall $\tau_b$ between the $\lambda^*$ and token
-rankings, and between $\lambda^*$ and GPU time; name the one pair that flips
-most clearly. With the 11~GiB cache, whether dense debate with the shared layout
-(more tokens, shared prefix) sustains more load than sparse debate (fewer
-tokens, private contexts), extending the GPU-time reversal to goodput. One
-sentence on whether the conclusions hold at the 30~s, 120~s and
-3$\times$-unloaded deadlines.}
+rankings side by side. Under either deadline, the ranking by sustainable load
+differs from the token ranking (H1; Kendall $\tau_b$ 0.52 at 60~s and 0.81 at
+30~s). With the full cache, T2 adds tokens to dense debate but lets it sustain
+about 1.8 times the load at 60~s. What decides the order depends on the deadline. With a generous
+one, it is capacity, i.e.\ GPU time per question, and the GPU-time ranking
+predicts it exactly. With a tight one, it is the completion time of a single job,
+which grows with the number of dependent rounds and the tokens each round
+generates. At 30~s the KV-limited reversal in GPU time no longer carries over:
+with an 11~GiB cache, sparse debate keeps the 30~s target up to $0.87\mu$ and
+dense debate with T2 only to $0.63\mu$, so sparse debate sustains the higher rate.
+\placeholder{Interim: the 11~GiB results are from one seed so far; confirm with
+seeds 1--2 before keeping this claim.}
 
 % ---------------------------------------------------------------- Table B2
 % Table B2 (main ranking table). Data source: goodput analysis of the open-loop
@@ -83,16 +101,16 @@ used the least energy per question.
 % the energy analysis; status: available now. (b) Data source: open-loop runs
 % through the energy analysis (energy per question and static-floor share per
 % configuration x rate); status: placeholder, draft after S1, final after S2.
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \IfFileExists{figures/b3a_energy_vs_tokens.pdf}{%
-  \includegraphics[width=\linewidth]{figures/b3a_energy_vs_tokens.pdf}}{%
-  \framebox[\linewidth]{\parbox[c][3.5cm][c]{0.9\linewidth}{\centering\small
+  \includegraphics[width=0.33\textwidth]{figures/b3a_energy_vs_tokens.pdf}}{%
+  \framebox[0.48\textwidth]{\parbox[c][3.5cm][c]{0.45\textwidth}{\centering\small
   \placeholder{Fig.~B3(a): energy/question vs.\ tokens/question, nine
-  closed-loop configurations, mean $\pm$ SD.}}}}\\[2pt]
+  closed-loop configurations, mean $\pm$ SD.}}}}\hfill
 \IfFileExists{figures/b3b_energy_vs_load.pdf}{%
-  \includegraphics[width=\linewidth]{figures/b3b_energy_vs_load.pdf}}{%
-  \framebox[\linewidth]{\parbox[c][3.5cm][c]{0.9\linewidth}{\centering\small
+  \includegraphics[width=0.66\textwidth]{figures/b3b_energy_vs_load.pdf}}{%
+  \framebox[0.48\textwidth]{\parbox[c][3.5cm][c]{0.45\textwidth}{\centering\small
   \placeholder{Fig.~B3(b): energy/question vs.\ offered load $\lambda/\mu$ in
   the open loop, static-floor share shaded.}}}}
 \caption{Energy per question (GPU board, NVML). (a) Against tokens per question
@@ -101,16 +119,21 @@ mean $\pm$ SD over three seeds): no single energy-per-token line fits. (b)
 Against offered load in the open loop; the shaded part is the GPU's static
 power (about 95~W) times the run time.}
 \label{fig:b-energy}
-\end{figure}
+\end{figure*}
 
-\textbf{Idle power at low load.} The allocated but idle A100 draws about 95~W.
-At 32 jobs in flight that floor is a quarter to a third of a run's energy.
-\placeholder{Result for H3 (Fig.~\ref{fig:b-energy}b): whether energy per
-question falls as the offered load rises because the static floor is spread over
-more questions, and where it stops falling.}
+\textbf{Energy under partial load.} Energy per question falls steadily as the
+offered load rises (Fig.~\ref{fig:b-energy}b, H3): from $0.4\mu$ to $\mu$ it
+roughly halves for every configuration (for SC from about 200 to 100~J). Two
+effects add up. The GPU's static power, about 95~W, is spread over more
+questions, so its share of the energy falls from about a third to about a
+quarter. The energy above that floor also falls, because larger batches use the
+GPU more efficiently. At $\mu$, energy per question approaches the closed-loop
+value at 32 jobs in flight. A lightly loaded GPU therefore costs up to twice the
+energy per answer, regardless of the topology.
 
 \textbf{Limitations.} Goodput is measured for one model, one GPU type and one
-dataset, with finite bursts of arrivals and rates tied to a closed-loop estimate
-of $\mu$. Energy is the GPU board's uncalibrated counter only.
-\placeholder{Adjust after the open-loop results; 2--3 bullets to the conclusion
-owner.}
+dataset, with bursts of 100--200 arrivals rather than a steady state, and with
+offered rates tied to a closed-loop estimate of $\mu$. The highest offered rate
+was $\mu$, so most $\lambda^*$ values under the 60~s SLO are lower bounds. The
+lab node was shared with other jobs during part of the second and third seeds.
+Energy is the GPU board's uncalibrated counter only.

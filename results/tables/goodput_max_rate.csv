@@ -1,0 +1,29 @@
+suite,engine,dataset,topology,n_agents,rounds,dispatch,layout,routing,config,opt,slo_spec,slo_s,rungs,n_seeds,lambda_star,lambda_star_sd,lambda_star_interp,lambda_star_interp_sd,goodput_max,goodput_max_sd,censored,mu_closed,mu_closed_seeds,lambda_star_over_mu,total_tok_per_q,rank_lambda_star,rank_tokens,rank_mu_closed
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,baseline,,Dense MAD T1,T1,120,120,0.146 0.201 0.255 0.31 0.365,3,0.365,0,0.365,0,0.3341,0.01655,above_highest,0.3648,3,1.001,4.239e+04,7,5,7
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,baseline,,Dense MAD T1,T1,30,30,0.146 0.201 0.255 0.31 0.365,3,0.1643,0.03175,0.1917,0.01608,0.2243,0.007596,,0.3648,3,0.5256,4.239e+04,7,5,7
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,baseline,,Dense MAD T1,T1,3x,25.33,0.146 0.201 0.255 0.31 0.365,3,0.146,0,0.1674,0.009397,0.2024,0.003174,,0.3648,3,0.4591,4.239e+04,7,5,7
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,baseline,,Dense MAD T1,T1,60,60,0.146 0.201 0.255 0.31 0.365,3,0.3283,0.03175,0.3397,0.02218,0.3008,0.01487,above_highest,0.3648,3,0.9312,4.239e+04,7,5,7
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,120,120,0.258 0.354 0.451 0.547 0.644,3,0.644,0,0.644,0,0.5854,0.03585,above_highest,0.6441,3,0.9998,4.486e+04,4,6,4
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,30,30,0.258 0.354 0.451 0.547 0.644,3,0.258,0,0.3182,0.02143,0.4128,0.004572,,0.6441,3,0.494,4.486e+04,6,6,4
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,3x,25.33,0.258 0.354 0.451 0.547 0.644,3,0.258,0,0.2846,0.007242,0.3641,0.002952,,0.6441,3,0.4418,4.486e+04,5,6,4
+final_openloop,apc_on_flashinfer_bf16,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,60,60,0.258 0.354 0.451 0.547 0.644,3,0.5793,0.056,0.6246,0.0194,0.5453,0.03055,above_highest,0.6441,3,0.9697,4.486e+04,4,6,4
+final_openloop,apc_on_flashinfer_bf16,gsm8k,moa,6,3,dag,baseline,,MoA T1,T1,120,120,0.427 0.588 0.748 0.908 1.07,1,1.07,,1.07,,0.9238,,above_highest,1.069,3,1.001,1.967e+04,2,2,2
+final_openloop,apc_on_flashinfer_bf16,gsm8k,moa,6,3,dag,baseline,,MoA T1,T1,30,30,0.427 0.588 0.748 0.908 1.07,1,0.748,,0.8394,,0.8006,,,1.069,3,0.7854,1.967e+04,2,2,2
+final_openloop,apc_on_flashinfer_bf16,gsm8k,moa,6,3,dag,baseline,,MoA T1,T1,3x,22.94,0.427 0.588 0.748 0.908 1.07,1,0.427,,0.565,,0.6672,,,1.069,3,0.5287,1.967e+04,2,2,2
+final_openloop,apc_on_flashinfer_bf16,gsm8k,moa,6,3,dag,baseline,,MoA T1,T1,60,60,0.427 0.588 0.748 0.908 1.07,1,1.07,,1.07,,0.9238,,above_highest,1.069,3,1.001,1.967e+04,2,2,2
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sc,6,3,dag,baseline,,SC T1,T1,120,120,1.67 2.29 2.92 3.54 4.17,3,4.17,0,4.17,0,3.798,0.2192,above_highest,4.164,3,1.001,2556,1,1,1
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sc,6,3,dag,baseline,,SC T1,T1,30,30,1.67 2.29 2.92 3.54 4.17,3,4.17,0,4.17,0,3.798,0.2192,above_highest,4.164,3,1.001,2556,1,1,1
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sc,6,3,dag,baseline,,SC T1,T1,3x,7.906,1.67 2.29 2.92 3.54 4.17,3,2.917,0.625,3.056,0.5236,3.426,0.1656,,4.164,3,0.7338,2556,1,1,1
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sc,6,3,dag,baseline,,SC T1,T1,60,60,1.67 2.29 2.92 3.54 4.17,3,4.17,0,4.17,0,3.798,0.2192,above_highest,4.164,3,1.001,2556,1,1,1
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,120,120,0.273 0.375 0.477 0.58 0.682,1,0.682,,0.682,,0.5987,,above_highest,0.6819,3,1,2.552e+04,3,3,3
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,30,30,0.273 0.375 0.477 0.58 0.682,1,0.375,,0.4317,,0.4744,,,0.6819,3,0.633,2.552e+04,3,3,3
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,3x,22.47,0.273 0.375 0.477 0.58 0.682,1,0.273,,0.3101,,0.3893,,,0.6819,3,0.4547,2.552e+04,3,3,3
+final_openloop,apc_on_flashinfer_bf16,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,60,60,0.273 0.375 0.477 0.58 0.682,1,0.682,,0.682,,0.5856,,above_highest,0.6819,3,1,2.552e+04,3,3,3
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,120,120,0.209 0.287 0.366 0.444 0.522,1,0.522,,0.522,,0.4483,,above_highest,0.5222,3,0.9997,4.488e+04,5,7,5
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,30,30,0.209 0.287 0.366 0.444 0.522,1,0.287,,0.3265,,0.3456,,,0.5222,3,0.6253,4.488e+04,5,7,5
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,3x,25.33,0.209 0.287 0.366 0.444 0.522,1,0.287,,0.2945,,0.3089,,,0.5222,3,0.564,4.488e+04,4,7,5
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,dense_mad,6,3,dag,shared,,Dense MAD T1+T2,T1+T2,60,60,0.209 0.287 0.366 0.444 0.522,1,0.522,,0.522,,0.4383,,above_highest,0.5222,3,0.9997,4.488e+04,5,7,5
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,120,120,0.177 0.244 0.31 0.377 0.443,1,0.443,,0.443,,0.3911,,above_highest,0.443,3,0.9999,2.567e+04,6,4,6
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,30,30,0.177 0.244 0.31 0.377 0.443,1,0.377,,0.3848,,0.3316,,,0.443,3,0.8685,2.567e+04,4,4,6
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,3x,22.47,0.177 0.244 0.31 0.377 0.443,1,0.177,,0.2366,,0.2858,,,0.443,3,0.5339,2.567e+04,6,4,6
+final_openloop,apc_on_flashinfer_bf16_kv11g,gsm8k,sparse_mad,6,3,dag,baseline,ring,Sparse MAD T1,T1,60,60,0.177 0.244 0.31 0.377 0.443,1,0.443,,0.443,,0.3911,,above_highest,0.443,3,0.9999,2.567e+04,6,4,6

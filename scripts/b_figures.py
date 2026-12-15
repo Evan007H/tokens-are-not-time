@@ -53,6 +53,7 @@ SUITE_FILES = {  # suite file -> planned seeds
 OPEN_SUITE = "final_openloop"
 MU_SUITES = ["midterm_fp8kv", "midterm_throughput"]
 SLO = "60"
+TIGHT_SLO = "30"
 # Categorical slots 1-4 of the validated default palette (light mode), fixed per topology.
 TOPO_COLOR = {"sc": "#257de0", "dense_mad": "#f47230", "sparse_mad": "#00b894", "moa": "#f2a600"}
 OPT_STYLE = {"T1": ("o", "-"), "T1+T2": ("s", "-"), "baseline": ("^", "--")}
@@ -184,48 +185,55 @@ def table_b1(design: dict, closed: dict, res, path: str, csv_path: str) -> list[
 
 
 # ------------------------------------------------------------------ Fig. B2
-def fig_b2(res, closed: dict, path: str, csv_path: str) -> list[dict]:
+def fig_b2(res, closed: dict, path: str, csv_path: str, slos=(SLO, TIGHT_SLO)) -> list[dict]:
+    """Rows: the pre-set 60 s SLO and the tighter 30 s sensitivity SLO. Columns: full KV | 11 GiB."""
     pts = defaultdict(list)
     for r in res["by_rate"]:
-        if r["slo_spec"] != SLO or not r["arrival_rate"]:
+        if r["slo_spec"] not in slos or not r["arrival_rate"]:
             continue
         k = key_of(r)
         mu = closed.get(k, {}).get("mu")
         if not mu:
             continue
-        pts[k].append({"config": label_of(k), "load": r["arrival_rate"] / mu, "attainment": r["attainment"],
-                       "attainment_sd": r["attainment_sd"], "n_seeds": r["n_seeds"], "arrival_rate": r["arrival_rate"]})
-    stars = {key_of(r): r for r in res["max_rate"] if r["slo_spec"] == SLO}
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True)
+        pts[(r["slo_spec"], k)].append({"slo": r["slo_spec"], "config": label_of(k), "load": r["arrival_rate"] / mu,
+                                        "attainment": r["attainment"], "attainment_sd": r["attainment_sd"],
+                                        "n_seeds": r["n_seeds"], "arrival_rate": r["arrival_rate"]})
+    stars = {(r["slo_spec"], key_of(r)): r for r in res["max_rate"] if r["slo_spec"] in slos}
+    fig, axes = plt.subplots(len(slos), 2, figsize=(7.0, 2.3 * len(slos)), sharey=True, sharex=True, squeeze=False)
     titles = ["Full KV cache", "KV cache capped at 11 GiB"]
-    for p, ax in enumerate(axes):
-        _axes(ax)
-        ax.set_title(titles[p], fontsize=8.5, color=INK, loc="left")
-        ax.axhline(0.9, color=INK2, lw=0.8, ls=(0, (4, 3)))
-        for k, ps in sorted(pts.items(), key=lambda kv: label_of(kv[0])):
-            if kv_panel(k) != p:
-                continue
-            ps.sort(key=lambda q: q["load"])
-            col, mk, ls = style(k)
-            x = [q["load"] for q in ps]
-            y = [q["attainment"] for q in ps]
-            sd = [0 if q["attainment_sd"] != q["attainment_sd"] else q["attainment_sd"] for q in ps]
-            ax.fill_between(x, [a - s for a, s in zip(y, sd)], [min(1.0, a + s) for a, s in zip(y, sd)],
-                            color=col, alpha=0.15, lw=0)
-            ax.plot(x, y, color=col, lw=1.6, ls=ls, marker=mk, ms=4, mec="white", mew=0.6,
-                    label=label_of(k).split(",")[0])
-            s = stars.get(k)
-            mu = closed.get(k, {}).get("mu")
-            if s and mu and s["lambda_star_interp"] > 0:
-                ax.plot([s["lambda_star_interp"] / mu], [0.9], marker="v", ms=7, color=col, mec=INK, mew=0.6)
-        ax.set_xlabel(r"Offered load $\lambda/\mu$", fontsize=8)
-        ax.legend(fontsize=6.5, frameon=False, loc="lower left")
-    axes[0].set_ylabel("Jobs within 60 s SLO", fontsize=8)
-    axes[0].set_ylim(-0.02, 1.03)
+    for i, slo in enumerate(slos):
+        for p in range(2):
+            ax = axes[i][p]
+            _axes(ax)
+            ax.set_title(f"{titles[p]}, {slo} s SLO" + (" (pre-set)" if slo == SLO else " (sensitivity)"),
+                         fontsize=8.5, color=INK, loc="left")
+            ax.axhline(0.9, color=INK2, lw=0.8, ls=(0, (4, 3)))
+            for (sl, k), ps in sorted(pts.items(), key=lambda kv: label_of(kv[0][1])):
+                if sl != slo or kv_panel(k) != p:
+                    continue
+                ps.sort(key=lambda q: q["load"])
+                col, mk, ls = style(k)
+                x = [q["load"] for q in ps]
+                y = [q["attainment"] for q in ps]
+                sd = [0 if q["attainment_sd"] != q["attainment_sd"] else q["attainment_sd"] for q in ps]
+                ax.fill_between(x, [a - s for a, s in zip(y, sd)], [min(1.0, a + s) for a, s in zip(y, sd)],
+                                color=col, alpha=0.15, lw=0)
+                ax.plot(x, y, color=col, lw=1.6, ls=ls, marker=mk, ms=4, mec="white", mew=0.6,
+                        label=label_of(k).split(",")[0])
+                s = stars.get((slo, k))
+                mu = closed.get(k, {}).get("mu")
+                if s and mu and s["lambda_star_interp"] > 0 and not s["censored"]:
+                    ax.plot([s["lambda_star_interp"] / mu], [0.9], marker="v", ms=7, color=col, mec=INK, mew=0.6)
+            if i == len(slos) - 1:
+                ax.set_xlabel(r"Offered load $\lambda/\mu$", fontsize=8)
+            if i == 0:
+                ax.legend(fontsize=6.5, frameon=False, loc="lower left")
+        axes[i][0].set_ylabel(f"Jobs within {slo} s", fontsize=8)
+    axes[0][0].set_ylim(0.5, 1.02)
     seeds = sorted({q["n_seeds"] for ps in pts.values() for q in ps})
-    fig.text(0.995, 0.01, f"seeds per point: {'/'.join(map(str, seeds))}; band = ±1 SD; ▼ = λ*",
-             ha="right", va="bottom", fontsize=6, color=INK2)
-    fig.tight_layout()
+    fig.text(0.995, 0.005, f"seeds per point: {'/'.join(map(str, seeds))}; band = ±1 SD; ▼ = λ* (no marker: "
+             "still ≥ 90% at the highest rate)", ha="right", va="bottom", fontsize=6, color=INK2)
+    fig.tight_layout(rect=(0, 0.02, 1, 1))
     _save(fig, path)
     rows = [q for ps in pts.values() for q in ps]
     write_csv(csv_path, rows)
@@ -251,17 +259,29 @@ def table_b2(res, closed: dict, path: str, csv_path: str) -> list[dict]:
                      "energy_j_per_q_sd": c.get("energy_j_per_q_sd", math.nan)})
     if not rows:
         return rows
+    tight = {key_of(r): r for r in res["max_rate"] if r["slo_spec"] == TIGHT_SLO}
+    eng_of = {label_of(key_of(r)) + r["engine"]: key_of(r) for r in res["max_rate"] if r["slo_spec"] == SLO}
+    for r in rows:
+        t = tight.get(eng_of.get(r["config"] + r["engine"]), {})
+        r["lambda_star_30"] = t.get("lambda_star_interp", math.nan)
+        r["lambda_star_30_over_mu"] = t.get("lambda_star_over_mu", math.nan)
+        r["censored_30"] = t.get("censored", "")
     from run_records import ranks
     for name, col, desc in (("rank_tokens", "tokens_per_q", False), ("rank_gpu_s", "gpu_s_per_q", False),
-                            ("rank_lambda_star", "lambda_star", True)):
+                            ("rank_lambda_star", "lambda_star", True), ("rank_lambda_star_30", "lambda_star_30", True)):
         for r, v in zip(rows, ranks([r[col] for r in rows], descending=desc)):
             r[name] = v
     rows.sort(key=lambda r: r["rank_lambda_star"])
     lam = [r["lambda_star"] for r in rows]
     tau_tok = kendall_tau_b(lam, [-r["tokens_per_q"] for r in rows])
     tau_gpu = kendall_tau_b(lam, [-r["gpu_s_per_q"] for r in rows])
+    lam30 = [r["lambda_star_30"] for r in rows]
+    tau_tok30 = kendall_tau_b(lam30, [-r["tokens_per_q"] for r in rows])
+    tau_gpu30 = kendall_tau_b(lam30, [-r["gpu_s_per_q"] for r in rows])
     write_csv(csv_path, rows + [{"config": "tau_b(lambda*, fewer tokens)", "lambda_star": tau_tok},
-                                {"config": "tau_b(lambda*, less GPU time)", "lambda_star": tau_gpu}])
+                                {"config": "tau_b(lambda*, less GPU time)", "lambda_star": tau_gpu},
+                                {"config": "tau_b(lambda*30, fewer tokens)", "lambda_star": tau_tok30},
+                                {"config": "tau_b(lambda*30, less GPU time)", "lambda_star": tau_gpu30}])
     ns = sorted({r["n_seeds"] for r in rows})
     cens = any(r["censored"] for r in rows)
     lines = [r"\begin{table*}[t]", r"\centering",
@@ -271,14 +291,16 @@ def table_b2(res, closed: dict, path: str, csv_path: str) -> list[dict]:
              r"answers within the SLO per second; open loop, "
              + f"{'/'.join(map(str, ns))} seed{'s' if ns != [1] else ''}"
              + r". Mean $\pm$ SD over seeds; ranks: 1 = best. Kendall $\tau_b$ between the $\lambda^*$ ranking and "
-             + f"the token ranking: {tau_tok:.2f}; and the GPU-time ranking: {tau_gpu:.2f}"
+             + f"the token ranking: {tau_tok:.2f} (60~s) and {tau_tok30:.2f} (30~s); and the GPU-time ranking: "
+             + f"{tau_gpu:.2f} (60~s) and {tau_gpu30:.2f} (30~s)"
              + (r". $^\ddagger$ Still meets the SLO at the highest tested rate (a lower bound)." if cens else ".")
              + r" A100-80GB, vLLM, BF16 weights and KV cache, GSM8K, six agents, three rounds.}",
-             r"\label{tab:b-ranking}", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
-             r"\begin{tabular}{llrrrrrrccc}", r"\toprule",
-             r" & & Tokens & GPU-s & $\lambda^*$ & & Peak goodput & Energy & \multicolumn{3}{c}{Rank by} \\",
-             r"Configuration & KV & /q & /q & (q/s) & $\lambda^*/\mu$ & (q/s) & (J/q) & tokens & GPU time "
-             r"& $\lambda^*$ \\", r"\midrule"]
+             r"\label{tab:b-ranking}", r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}",
+             r"\begin{tabular}{llrrrrrrrcccc}", r"\toprule",
+             r" & & Tokens & GPU-s & $\lambda^*$, 60~s & & Peak goodput & Energy & $\lambda^*$, 30~s & "
+             r"\multicolumn{4}{c}{Rank by} \\",
+             r"Configuration & KV & /q & /q & (q/s) & $\lambda^*/\mu$ & (q/s) & (J/q) & $/\mu$ & tokens & GPU "
+             r"& $\lambda^*_{60}$ & $\lambda^*_{30}$ \\", r"\midrule"]
     for r in rows:
         star = pm(r["lambda_star"], r["lambda_star_sd"], r["n_seeds"]) + (r"$^\ddagger$" if r["censored"] else "")
         lines.append(" & ".join([
@@ -286,7 +308,9 @@ def table_b2(res, closed: dict, path: str, csv_path: str) -> list[dict]:
             f"{r['tokens_per_q'] / 1000:.1f}k", pm(r["gpu_s_per_q"], r["gpu_s_per_q_sd"], r["closed_seeds"]),
             star, f"{r['lambda_star_over_mu']:.2f}", pm(r["goodput_max"], r["goodput_max_sd"], r["n_seeds"]),
             pm(r["energy_j_per_q"], r["energy_j_per_q_sd"], r["closed_seeds"]),
-            f"{r['rank_tokens']:g}", f"{r['rank_gpu_s']:g}", f"{r['rank_lambda_star']:g}"]) + r" \\")
+            f"{r['lambda_star_30_over_mu']:.2f}" + (r"$^\ddagger$" if r["censored_30"] else ""),
+            f"{r['rank_tokens']:g}", f"{r['rank_gpu_s']:g}", f"{r['rank_lambda_star']:g}",
+            f"{r['rank_lambda_star_30']:g}"]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     _write(path, "\n".join(lines).replace("±", r"$\pm$") + "\n")
     return rows
@@ -527,7 +551,7 @@ def self_test(with_wandb: bool = True) -> None:
         assert b2["SC T1"]["rank_lambda_star"] == 1 and b2["SC T1"]["censored"] == "above_highest", b2["SC T1"]
         assert b2["Dense MAD T1"]["lambda_star_over_mu"] < b2["Sparse MAD T1, 11 GiB"]["lambda_star_over_mu"]
         t2 = open(os.path.join(tab, "b2_ranking.tex")).read()
-        assert r"\label{tab:b-ranking}" in t2 and r"$\pm$" in t2 and "_" not in t2.replace(r"\tau_b", ""), t2
+        assert r"\label{tab:b-ranking}" in t2 and r"$\pm$" in t2 and "_" not in t2.replace(r"\tau_b", "").replace(r"^*_{", ""), t2
         b3b = out["fig_b3b_data"][1]
         sc = sorted((r for r in b3b if r["config"] == "SC T1"), key=lambda r: r["load"])
         assert sc[0]["static_share"] > sc[-1]["static_share"] > 0, [r["static_share"] for r in sc]  # H3 shape
