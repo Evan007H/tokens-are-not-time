@@ -1,7 +1,40 @@
 % Owner: report editor; each module supplies findings and limitations.
 \section{Conclusion}
 \label{sec:final-conclusion}
-\placeholder{Final conclusions supported by the completed experiments.}
+For a single question, the order in which agents submitted their
+calls had a large effect on latency. Allowing independent calls to
+run together reduced mean dense debate latency from 160.1 to 38.2
+seconds on the L4 and from 34.4 to 8.4 seconds on the A100.
+
+With 32 questions in flight, the choice between dense and sparse
+debate depended on how much of the prompt the server could reuse.
+On the L4 with FlashInfer and a BF16 cache, dense debate with T2
+used 44,371 tokens per question, compared with 25,416 for sparse
+debate. Yet the server had to compute KV entries for only 7,786
+prompt tokens per question with T2, compared with 18,207 for sparse
+debate. Dense debate with T2 took 6.94 GPU-seconds per question
+and sparse debate took 10.18. With the default A100 cache, sparse
+debate had a small lead.
+
+The 11\,GiB cap on the A100 reproduced the L4 ranking for these
+two workloads. It did not predict how MoA would respond to FP8.
+FP8 eliminated preemptions on both GPUs, yet GPU time per question
+fell by 8.2\% on the L4 and rose by 10.2\% on the capped A100.
+For deployment, we would use token counts to describe the workload
+and measure latency and throughput on the target GPU before choosing
+a topology or cache precision.
 
 \subsection{Limitations and future work}
-\placeholder{Scope, limitations, and future work.}
+We evaluated one model, and the L4 experiments covered only GSM8K.
+The throughput runs used 150 questions on the L4 and 300 on the A100,
+so we compared workload rankings within each platform. Repeating
+the same questions across seeds gives us a measure of run-to-run
+variation, but small accuracy differences alone do not establish
+equivalent answer quality.
+
+On the A100, 14 of the 30 BF16 and FP8 pairs used different driver
+versions. Repeating those pairs on a single driver would help isolate
+the effect of cache precision. Our Nsight traces cover only dense
+debate on the A100. Profiling MoA on both GPUs with the same
+questions and recording the number of generated tokens would help
+explain why eliminating preemptions led to different outcomes.

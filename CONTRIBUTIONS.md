@@ -59,3 +59,55 @@ tracking and W&B.**
 - **Presentation.** Created `report/figures/e3_timeline.gif` for the T1 demo.
   Both traces advance on the same clock so the audience can see which
   calls overlap and when each round finishes.
+
+## Tuo Zhang (tz2735)
+
+**Module D — GPU profiling and cross-platform validation**
+
+Designed and analyzed experiments on the A100 and L4 to evaluate
+FlashInfer and FP8 KV cache performance. The A100 experiments were
+executed by the team lead on the lab server. All L4 experiments
+were conducted on Google Cloud.
+
+- **D1, GPU profiling.** Designed the profiling experiments in
+  `configs/final_d1_t3_profile.yaml` and analyzed three NVIDIA
+  Nsight Systems traces of dense MAD. Compared attention and GEMM
+  kernel durations across FA2 BF16, FlashInfer BF16, and
+  FlashInfer FP8.
+
+- **D2, KV cache precision.** Analyzed 60 A100 runs using
+  `scripts/analyze_d2.py` to evaluate the impact of FP8 on GPU
+  time, cache capacity, preemptions, and accuracy. Examined the
+  interaction between T2 and FP8 under different memory budgets
+  and accounted for differences in NVIDIA driver versions.
+
+- **D3, Cross-platform validation.** Set up the L4 environment
+  on Google Cloud and conducted 30 throughput and 12 latency
+  experiments. Compared workload rankings under different KV
+  cache budgets and evaluated T1 speedups across both platforms.
+  Experiment configurations: `configs/final_d3_l4_smoke.yaml`,
+  `configs/final_d3_l4_throughput.yaml`, and
+  `configs/final_d3_l4_latency.yaml`.
+
+- **D4, FP8 on the L4.** Conducted 15 additional experiments using
+  `configs/final_d4_l4_fp8.yaml`. Compared FP8 against the
+  FlashInfer BF16 runs from D3 to evaluate GPU time savings
+  and accuracy changes across five workloads.
+
+- **Reproducibility.** Documented the experimental setup, CUDA
+  dependency issues, execution commands, and GPU runtime estimates
+  for D1–D4 in `README.md`.
+
+- **Report.** Wrote the hardware and serving configuration in
+  `report/sections/final/profiling.tex`, along with the profiling
+  methodology, T3 methodology, and experimental results in
+  `report/sections/final/parts/`: `d1_profile.tex`,
+  `d1_profile_results.tex`, `d2_kv_method.tex`, `d2_kv_results.tex`,
+  `d3_cross_platform.tex`, and `d4_l4_fp8.tex`.
+
+- **Report editing (in progress).** Integrating the team's report
+  sections, standardizing terminology and figure formatting,
+  updating the introduction, and writing the abstract and conclusion.
+
+- **Presentation (planned).** GPU profiling results and
+  cross-platform performance comparisons between the A100 and L4.

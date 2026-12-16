@@ -103,6 +103,103 @@ The [E2 MoA quorum experiment](docs/e2_quorum.md) compares aggregation after
 four, five, or all six proposals. It includes the A100 smoke request, formal
 suite, and commands to reproduce the report figure and paired accuracy tests.
 
+## GPU profiling and cross-platform experiments (D1–D4)
+
+These experiments evaluate FlashInfer and FP8 KV cache performance
+on an NVIDIA A100 (80 GB) and an NVIDIA L4 (24 GB). Model weights
+remain in BF16 across all configurations.
+
+| Experiment | GPU | Runs | Measured time | Directory under `results/runs/` |
+|---|---|---:|---:|---|
+| D1 — GPU profiling | A100 | 3 | 4.5 min | `final_t3_profile/` |
+| D2 — BF16 vs. FP8 KV | A100 | 60 | 7.9 h | `midterm_fp8kv/` |
+| D3 — Throughput | L4 | 30 | 11.2 h | `final_t3_l4_throughput/` |
+| D3 — Latency | L4 | 12 | 4.5 h | `final_t3_l4_latency/` |
+| D4 — FP8 KV | L4 | 15 | 3.8 h | `final_t3_l4_fp8/` |
+
+Measured time excludes model loading, compilation, and warm-up.
+Run all commands from the repository root. Use `--out results/reruns`
+to preserve the original records and `--skip-existing` to resume
+interrupted experiments.
+
+### D1 — GPU profiling with Nsight Systems
+
+Install NVIDIA Nsight Systems and run each configuration separately.
+
+```bash
+mkdir -p results/reruns/profiles
+for engine in fa2_bf16 flashinfer_bf16 flashinfer_fp8; do
+  python scripts/run_suite.py configs/final_d1_t3_profile.yaml --gpu 0 \
+    --out results/reruns --engines "$engine" \
+    --nsys-output "results/reruns/profiles/$engine"
+done
+```
+
+Each trace covers 32 GSM8K questions. The kernel breakdown is
+available in the [D1 summary](results/tables/final_t3_profile/nsys_summary.json).
+Raw traces can be analyzed using `scripts/nsys_summary.py`.
+Its default output corresponds to the midpoint summary.
+
+### D2 — BF16 vs. FP8 KV cache
+
+Compare BF16 and FP8 using FlashInfer under the default KV cache
+allocation and an 11 GiB cap.
+
+```bash
+python scripts/run_suite.py configs/midterm_fp8kv.yaml \
+  --gpu 0 --repeat 3 --out results/reruns
+```
+
+To regenerate the paired results from the original A100 records:
+
+```bash
+python scripts/analyze_d2.py
+```
+
+The script reads `results/runs/` and generates `d2_pairs.csv`
+and `d2_missing_runs.csv` under `results/tables/`.
+Pairs with different NVIDIA driver versions are flagged separately.
+
+### D3 and D4 — L4 experiments
+
+The L4 experiments ran on a Google Cloud VM with Ubuntu 24.04.
+Additional compilation dependencies included `build-essential`
+and `python3.12-dev`.
+
+To match the CUDA 13.0 runtime used by PyTorch, we installed
+`nvidia-cuda-nvcc==13.0.88` and `nvidia-cuda-crt==13.0.88`
+in the virtual environment.
+
+Run the smoke test first to verify both attention backends.
+
+```bash
+python scripts/run_suite.py configs/final_d3_l4_smoke.yaml \
+  --gpu 0 --out results/reruns
+```
+
+**D3 — Throughput and latency**
+
+```bash
+python scripts/run_suite.py configs/final_d3_l4_throughput.yaml \
+  --gpu 0 --repeat 3 --out results/reruns
+
+python scripts/run_suite.py configs/final_d3_l4_latency.yaml \
+  --gpu 0 --repeat 3 --out results/reruns
+```
+
+**D4 — FP8 KV cache**
+
+```bash
+python scripts/run_suite.py configs/final_d4_l4_fp8.yaml \
+  --gpu 0 --repeat 3 --out results/reruns
+```
+
+Run the suites sequentially on the same GPU. Verify that each
+`summary.json` reports `n_errors = 0` and the expected number
+of jobs (150 for throughput and FP8, 20 for latency).
+
+For D4, use the matching FlashInfer BF16 runs from D3 as controls.
+
 ## E3 dispatch timeline
 
 After installing `requirements-analysis.txt`, run `python scripts/timeline.py`

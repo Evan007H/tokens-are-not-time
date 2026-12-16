@@ -1,40 +1,59 @@
 % D3: final_t3_l4_throughput, final_t3_l4_latency, midterm_latency
 % and the BF16 FlashInfer runs in midterm_fp8kv.
-\paragraph{Does the 11\,GiB cap predict the L4 ranking?}
-On the L4, dense debate with T2 used 44,371 tokens per question,
-compared with 25,416 for sparse debate. Yet under FlashInfer with a
-BF16 cache, dense debate with T2 took 6.94 GPU-seconds per question
-and sparse debate took 10.18. What mattered here was how much of the
-prompt the server had to process again. The server computed KV entries
-for 7,786 prefill tokens per question with T2, compared with 18,207
-for sparse debate. The same ranking held with FA2
+\paragraph{Experimental setup}
+To evaluate whether our findings on the A100 also hold on a GPU
+with less memory, we repeated the throughput experiments on an
+NVIDIA L4. We kept T1 enabled and used six agents and three debate
+rounds. The GPU memory utilization was set to 90\%, allowing vLLM
+to determine the available KV cache capacity.
+
+Each run used 32 concurrent jobs and 150 GSM8K questions.
+We calculated steady-state GPU-seconds per question using the
+interval between the 15th and 135th completions and averaged
+the results across three seeds (0--2).
+
+\paragraph{Effect of KV cache capacity}
+With FlashInfer and BF16 KV cache, the A100 capped at 11\,GiB
+could store 80,096 tokens, compared with 79,424 tokens on the L4.
+The difference was less than 1\%. Both dense MAD with T2 and
+sparse MAD reached 100\% peak cache occupancy on both GPUs.
+However, dense MAD with T2 averaged 9.29 preemptions per question
+on the capped A100 and 7.46 on the L4.
+
+Under the default A100 memory budget, sparse MAD was slightly
+faster than dense MAD with T2, requiring 1.42 and 1.51 GPU-seconds
+per question, respectively. Reducing the KV cache budget to
+11\,GiB reversed this ranking. Dense MAD with T2 required
+1.94 GPU-seconds per question, compared with 2.28 for sparse MAD.
+
+The same ranking appeared on the L4. Although dense MAD with T2
+used 44,371 tokens per question, compared with 25,416 for sparse
+MAD, it required only 6.94 GPU-seconds per question, compared
+with 10.18 for sparse MAD. The shared prompt layout allowed
+more prefix reuse, reducing the number of prefill tokens that
+the server had to compute to 7,786 per question, compared with
+18,207 for sparse MAD. We observed the same ranking with FA2
 (Table~\ref{tab:final-l4-cost}).
 
-We ran Qwen3-4B-Instruct-2507 on one NVIDIA L4 with six agents,
-three debate rounds and T1 enabled. We left vLLM's memory utilization
-at 90\% and let it allocate the cache. Each throughput run used 32
-concurrent jobs and 150 GSM8K questions. We averaged steady-state
-GPU-seconds per question over seeds 0--2, using the interval from
-the 15th to the 135th completion.
+These results suggest that limiting the A100 KV cache to
+11\,GiB captured the change in workload ranking observed on
+the L4. Since the A100 experiments used 300 questions per run
+and the L4 experiments used 150, we focused on the relative
+performance of the two workloads within each platform.
 
-The 11\,GiB cap on the A100 came within 1\% of the L4's FlashInfer
-BF16 capacity (80,096 versus 79,424 tokens). Both dense debate with T2
-and sparse debate reached 100\% peak cache occupancy on both GPUs.
-On the capped A100, T2 also beat sparse debate (1.94 versus 2.28
-GPU-seconds per question). With the full A100 cache, sparse debate
-had a small lead (1.42 versus 1.51). The cap thus predicted which
-workload would win on the L4. The degree of contention differed:
-dense debate with T2 averaged 9.29 preemptions per question on the
-capped A100 and 7.46 on the L4. The A100 runs used 300 questions,
-so we compare rankings within each platform.
+\paragraph{Single-job latency}
+To compare latency across platforms, we selected the same
+20 GSM8K questions from the A100 and L4 runs for each seed.
+Both platforms used FA2, BF16 KV cache, and prefix caching.
 
-\paragraph{One job at a time}
-For latency, we restricted the A100 records to the same 20 GSM8K
-question IDs used on the L4 for each seed. With FA2, BF16 and prefix
-caching enabled, T1 cut mean dense debate latency from 160.1 to
+For dense MAD, T1 reduced the average latency from 160.1 to
 38.2 seconds on the L4 and from 34.4 to 8.4 seconds on the A100.
-SC fell from 60.8 to 12.7 seconds on the L4 and from 13.4 to
-2.8 seconds on the A100. Neither GPU recorded preemptions in these
-runs. The latency gap persists even when the cache has room to spare,
-consistent with lower memory bandwidth during decoding on the L4.
-These measurements alone cannot separate bandwidth from compute effects.
+Similarly, SC latency decreased from 60.8 to 12.7 seconds on
+the L4 and from 13.4 to 2.8 seconds on the A100.
+
+Neither GPU experienced preemptions during these experiments.
+Despite having sufficient KV cache capacity, the L4 remained
+roughly 4.5 times slower than the A100. The lower memory
+bandwidth of the L4 may partly explain this difference during
+decoding. However, additional profiling would be needed to
+distinguish the effects of memory bandwidth and compute capacity.

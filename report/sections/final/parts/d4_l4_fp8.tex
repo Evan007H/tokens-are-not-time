@@ -1,19 +1,28 @@
 % D4: final_t3_l4_fp8 against final_t3_l4_throughput/flashinfer_bf16.
-\paragraph{What changed with FP8 on the L4?}
-We repeated the five L4 throughput workloads with FlashInfer,
-keeping model weights in BF16 and changing the KV cache to FP8.
-We matched each run to its BF16 control by question ID and seed.
-The cache held 158,848 tokens, exactly twice the BF16 capacity.
-All 15 pairs showed a drop in steady-state GPU time, with the
-largest reductions in sparse debate (35.0\%) and dense debate
-without T2 (33.6\%).
+\paragraph{FP8 KV cache on the L4}
+After comparing the two platforms under BF16, we investigated
+whether the performance benefits of FP8 observed on the A100
+would also hold on the L4.
+
+We repeated the five throughput workloads using FlashInfer,
+keeping the model weights in BF16 and reducing the KV cache
+precision to FP8. Each run was paired with its BF16 counterpart
+using the same question IDs and seed. The KV cache capacity
+doubled from 79,424 to 158,848 tokens.
+
+FP8 reduced steady-state GPU time per question in all 15 pairs
+(Table~\ref{tab:final-l4-cost}). Sparse MAD showed the largest
+reduction at 35.0\%, followed by dense MAD at 33.6\%.
+With T2 enabled, dense MAD also benefited from FP8, reducing
+GPU time per question by 23.5\%.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{L4 steady-state GPU-seconds per question at 32 concurrent
-jobs (150 GSM8K questions per run, mean $\pm$ sample standard deviation
-over three seeds). The last column gives the change in mean accuracy
-in percentage points from BF16 to FP8 under FlashInfer.}
+\caption{L4 steady-state GPU-seconds per question with 32 concurrent
+jobs and 150 GSM8K questions per run. Results are reported as
+mean $\pm$ sample standard deviation across three seeds.
+$\Delta$Acc denotes the change in mean accuracy from BF16 to FP8
+under FlashInfer, measured in percentage points.}
 \label{tab:final-l4-cost}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrr@{}}
@@ -31,16 +40,28 @@ MoA & $4.90\pm0.08$ & $3.68\pm0.02$ & $3.38\pm0.08$ & $+0.22$\\
 \end{tabular}
 \end{table}
 
-MoA illustrates why we tested FP8 on both GPUs. On the L4, FP8
-eliminated an average of 437 preemptions per run and cut GPU time
-by 8.2\%. On the capped A100, it also eliminated preemptions, yet
-GPU time rose by 10.2\% (Table~\ref{tab:d2-kv}). Even SC, which had
-no preemptions at either precision, ran 6.1\% faster on the L4 with
-FP8. Cache capacity explains only part of the pattern. We would need
-L4 kernel traces to identify where the remaining time went.
+\paragraph{Differences between the A100 and L4}
+MoA showed opposite results on the two platforms. On the L4,
+FP8 eliminated an average of 437 preemptions per run and reduced
+GPU time per question by 8.2\%. On the A100 with an 11\,GiB
+cache budget, FP8 also eliminated preemptions but increased GPU
+time by 10.2\% (Table~\ref{tab:d2-kv}).
 
-Dense debate with T2 remained faster than sparse debate at FP8.
-Its mean accuracy fell by 0.22 percentage points, equivalent to one
-fewer correct answer across 450 question--seed observations.
-The three seeds reuse the same 150 questions, so this small observed
-difference alone does not establish equivalent accuracy.
+We observed a similar difference for SC. Neither precision
+experienced preemptions, but FP8 reduced GPU time by 6.1\%
+on the L4 and increased it by 7.4\% on the capped A100.
+
+These results suggest that matching KV cache capacity alone
+is insufficient to predict the benefits of FP8 across platforms.
+Further kernel-level profiling on the L4 would help identify
+the source of these performance differences.
+
+\paragraph{Impact on accuracy}
+Across the five workloads, mean accuracy changes ranged from
+$-0.22$ to $+1.56$ percentage points. Dense MAD with T2 remained
+faster than sparse MAD under FP8, with an accuracy decrease of
+0.22 percentage points relative to its BF16 counterpart.
+This corresponds to one fewer correct answer across 450
+question--seed observations. Since all three seeds used the same
+150 questions, these results alone do not establish accuracy
+equivalence.

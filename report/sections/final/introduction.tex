@@ -1,10 +1,71 @@
 % Owner: report editor; each module supplies background and citations.
 \section{Introduction}
 \label{sec:final-intro}
-\placeholder{Background, motivation, and research question.}
+In multi-agent debate (MAD), several agents answer the same question.
+In later rounds, each agent reads its peers' replies and revises its
+own answer~\cite{du2024debate}. A natural way to cut costs is to let
+each agent read just a few of those replies~\cite{li2024sparse}.
+The prompts get shorter, but every agent still generates an answer
+in every round. How much GPU time do we actually save?
+
+Consider two agents that read all the replies from the previous
+round. If their prompts start with the same replies in the same
+order, the server can reuse the key--value (KV) cache for that
+prefix. Now suppose each agent reads a different subset of replies.
+The shorter prompts may have so little in common at the beginning
+that the server ends up processing more tokens from scratch.
+
+Timing matters too. Once a round ends, several agents may be ready
+to respond at once. Sending their requests together lets the server
+batch them. Sending them one at a time can make the debate last
+longer even if the agents generate exactly the same answers.
+
+These examples motivate our main question. When we rank multi-agent
+systems by the number of tokens they use per question, how often
+does that ranking agree with the GPU time they consume? We examine
+how the answer changes with request load and available KV cache
+space, and track answer accuracy alongside serving cost.
 
 \subsection{Related work}
-\placeholder{Related work and citations.}
+Sparse debate and communication pruning limit how much information
+agents exchange~\cite{li2024sparse,zhang2025agentprune}.
+Mixture-of-Agents (MoA) takes a different approach. Agents in each
+layer synthesize responses from the preceding
+layer~\cite{wang2025moa}. Since majority voting alone can account
+for much of the improvement attributed to debate~\cite{choi2025debate},
+we include self-consistency (SC) as a baseline. SC samples answers
+independently and selects the most frequent answer~\cite{wang2023sc}.
+
+The way agents share information also affects what the server can
+reuse. KVFlow uses dependencies between agent steps to decide which
+cache entries to evict or prefetch~\cite{pan2025kvflow}. KVCOMM
+enables reuse when shared text appears at different positions in
+agents' prompts~\cite{ye2025kvcomm}. We ask how much work we can
+save by placing shared text first, using the prefix cache already
+available in vLLM~\cite{kwon2023vllm}.
+
+Satish et al.~\cite{satish2026beyond} found that coding agents
+sometimes took longer to finish after compression reduced their
+token counts. In multi-agent debate, even the choice of which
+replies to share can change both the length of a prompt and the
+amount of work the server can reuse.
 
 \subsection{Contributions}
-\placeholder{Validated project contributions.}
+We compare SC, dense MAD, sparse MAD, and MoA on GSM8K and MMLU-Pro.
+For a single question, we measure how long it takes to produce the
+final answer. With multiple questions in flight, we measure GPU time
+and energy per question. We also let requests arrive independently
+of completions to study how often the system meets a response
+deadline as demand rises.
+
+Call timelines and GPU profiles help us explain where the time goes.
+We test whether agents can start sooner by dispatching each call as
+soon as its inputs are ready (T1), and whether a shared prompt prefix
+reduces repeated computation in dense debate (T2). For T3, we first
+compare FlashAttention 2 and FlashInfer with a BF16 cache, then
+switch the cache to FP8 with FlashInfer fixed.
+
+Finally, we test how well a restricted KV cache on an A100 predicts
+performance on an L4. On GSM8K, an 11\,GiB cap reproduced the L4's
+ranking of dense MAD with T2 and sparse MAD. The two GPUs differed,
+however, in which workloads benefited from FP8.

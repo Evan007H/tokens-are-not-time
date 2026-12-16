@@ -1,22 +1,36 @@
 % D2: midterm_fp8kv summaries and server logs.
 \paragraph{When extra capacity helped}
-At 11\,GiB, FP8 doubled the KV capacity reported by vLLM from
-80,096 to 160,192 tokens. With the default budget, capacity rose from
-450,000--454,224 to 900,016 tokens.
-For dense MAD at 11\,GiB, mean preemptions fell from 741 to 510 per
-run and steady-state cost fell from 4.179 to 3.408 GPU-seconds per
-question. MoA illustrates why preemptions alone are a poor predictor:
-FP8 eliminated all 1,297 mean preemptions per run, yet cost rose
-from 0.952 to 1.049 GPU-seconds per question. Both comparisons matched
-drivers across all three seeds.
+Reducing the KV cache precision from BF16 to FP8 approximately
+doubled the number of tokens that vLLM could store. With an
+11\,GiB budget, capacity increased from 80,096 to 160,192 tokens.
+Under the default allocation, it increased from 450,000--454,224
+to 900,016 tokens.
+
+For dense MAD at 11\,GiB, the average number of preemptions
+dropped from 741 to 510 per run. At the same time, steady-state GPU time
+per question decreased from 4.179 to 3.408 seconds, an 18.5\%
+reduction.
+
+MoA showed a different pattern. Although FP8 eliminated all
+preemptions, which averaged 1,297 per run with BF16, GPU time
+per question increased from 0.952 to 1.049 seconds. This suggests
+that reducing preemptions alone does not guarantee faster inference.
+One possible explanation is that the additional cost of FP8
+conversion outweighed the savings from fewer preemptions. However,
+we would need kernel-level profiling of MoA to verify this.
+Both comparisons used matching driver versions across all three seeds.
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{FlashInfer on A100. Savings (\%) equal $100(1-t_{\rm FP8}/
-t_{\rm BF16})$ using mean steady-state GPU-seconds per question.
-Positive values favor FP8. Matched uses $n$ same-driver pairs.
-All uses three seeds, including driver changes where $n=1$.
-$\Delta$Acc is FP8 minus BF16 in percentage points across all seeds.}
+\caption{Performance of FP8 KV cache relative to BF16 on the A100
+using FlashInfer. Savings (\%) are calculated as
+$100(1-t_{\rm FP8}/t_{\rm BF16})$, where $t$ denotes the mean
+steady-state GPU-seconds per question. Positive values indicate lower GPU time with FP8.
+``Matched'' includes only pairs with the same driver version.
+``All'' includes all three seeds, regardless of driver version.
+$n$ denotes the number of matched pairs. $\Delta$Acc reports
+the change in accuracy (FP8 minus BF16) in percentage points
+across all three seeds.}
 \label{tab:d2-kv}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
@@ -38,12 +52,25 @@ Default & SC & 1 & $-5.3$ & $-4.8$ & $-0.22$\\
 \end{table}
 
 \paragraph{Interaction with T2}
-For dense MAD with T2, FP8 increased cost by 18.3\% at the default
-budget but reduced it by 7.7\% at 11\,GiB across three seeds
-(Table~\ref{tab:d2-kv}). With the default budget neither precision
-incurred preemptions. At 11\,GiB, mean preemptions fell from 2,787
-to 266 per run. Each workload and budget showed the same direction
-of time change in all three seeds, though driver differences limit
-attribution. Mean accuracy changes ranged from $-0.44$ to $+1.11$
-percentage points. These descriptive differences do not establish
-accuracy equivalence.
+The benefit of FP8 also depended on whether T2 was enabled.
+Under the default KV budget, FP8 reduced GPU time per question
+by 20.8\% for dense MAD but increased it by 18.3\% when T2 was
+enabled (Table~\ref{tab:d2-kv}).
+
+With the shared prompt layout, neither BF16 nor FP8 experienced
+preemptions under the default budget, leaving little room for
+FP8 to improve performance through fewer preemptions.
+At 11\,GiB, however, FP8 reduced the average number of
+preemptions from 2,787 to 266 per run and lowered GPU time
+per question by 7.7\%.
+
+For each workload and cache budget, the direction of the performance
+change remained consistent across all three seeds. However,
+differences in driver versions limit how confidently we can
+attribute these changes to FP8 alone.
+
+\paragraph{Impact on accuracy}
+Across all workloads and KV cache budgets, the mean accuracy
+difference between FP8 and BF16 ranged from $-0.44$ to $+1.11$
+percentage points. These differences were small, although further
+statistical testing is needed to establish accuracy equivalence.

@@ -1,4 +1,20 @@
 % Owner: report editor. IEEEtran controls abstract size and weight.
 \begin{abstract}
-\placeholder{Final abstract.}
+Does a multi-agent system that uses fewer tokens also take less
+GPU time to answer a question? We compared self-consistency, dense
+and sparse multi-agent debate, and Mixture-of-Agents using
+Qwen3-4B-Instruct-2507 on vLLM. We measured how scheduling agent
+calls, arranging shared prompts, and changing the attention backend
+and key--value (KV) cache precision affected serving cost.
+On GSM8K, dispatching independent calls together reduced the time
+to complete a single dense debate by about $4\times$ on both an
+NVIDIA A100 and an L4. With 32 concurrent jobs on the L4, dense
+debate with a shared prompt prefix used 75\% more tokens per question
+than sparse debate, yet took 32\% less GPU time with FlashInfer
+and a BF16 KV cache. The server processed fewer than half as many
+uncached prompt tokens for dense debate. Limiting the A100 KV cache
+to 11\,GiB reproduced this ranking. The same cap was less useful
+for predicting the effect of FP8. Switching to FP8 reduced GPU time
+for all five workloads on the L4 but increased it for two on the
+capped A100.
 \end{abstract}

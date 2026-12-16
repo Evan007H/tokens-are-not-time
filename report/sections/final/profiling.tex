@@ -4,7 +4,24 @@
 \label{sec:final-profiling}
 
 \subsection{Hardware and serving configuration}
-\placeholder{Measured hardware, software, backends, and KV budgets.}
+We conducted our experiments on two platforms, an NVIDIA A100
+(80\,GB) on our lab server and an NVIDIA L4 (24\,GB) on Google
+Cloud. Each experiment used a single GPU. Both platforms ran
+vLLM 0.32.0 with PyTorch 2.13.0 and the CUDA 13.0 runtime.
+
+The model, Qwen3-4B-Instruct-2507, used BF16 weights with a
+maximum context length of 32,768 tokens. We evaluated two
+attention backends, FlashAttention 2 (FA2) and FlashInfer,
+both with BF16 KV caches. For FlashInfer, we also tested
+FP8 KV cache to investigate the effect of reduced precision.
+
+By default, GPU memory utilization was set to 90\%, allowing
+vLLM to allocate the remaining available memory to the KV cache
+after accounting for model weights and runtime overhead.
+To approximate the KV cache capacity of the L4, we additionally
+limited the A100's KV cache to 11\,GiB. This allowed us to
+examine the effect of cache capacity without changing the
+underlying hardware.
 
 \subsection{Load generation and metrics}
 \label{sec:final-load}
