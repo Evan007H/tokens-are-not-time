@@ -52,7 +52,9 @@ tracking and W&B.**
 - **E3, T1 dispatch timeline.** Wrote `scripts/timeline.py` to pair the
   sequential and dependency-aware Dense MAD traces for one GSM8K question.
   Checked the question IDs, sampling seeds, engine settings, timestamps,
-  and output token counts against the saved measurements.
+  and output token counts against the saved measurements. Updated the
+  replay to use the final E1 records and computed paired speedups from
+  all three seeds at six agents and three rounds.
 - **Report.** Wrote `report/sections/final/parts/e3_timeline.tex` and generated
   `report/figures/e3_timeline.pdf`. The figure distinguishes per-call
   client timings from workload averages measured by the server.

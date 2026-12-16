@@ -105,20 +105,27 @@ suite, and commands to reproduce the report figure and paired accuracy tests.
 
 ## E3 dispatch timeline
 
-After installing `requirements-analysis.txt`, run `python scripts/timeline.py`
-from the repository root. The script uses the saved
-[latency suite](configs/midterm_latency.yaml) records and runs on CPU.
-It produces the [report figure](report/figures/e3_timeline.pdf) and a
-[looping replay](report/figures/e3_timeline.gif) for slides.
+Install `requirements-analysis.txt` and run `python scripts/timeline.py` on CPU.
+This generates the [figure](report/figures/e3_timeline.pdf) and the
+[slide replay](report/figures/e3_timeline.gif) from the [E1 suite](configs/final_t1_scaling.yaml).
 Pass `--out-dir <directory>` to generate a separate copy.
 
-Both panels follow the first Dense MAD question in sampling seed 1 with
-prefix caching enabled. The [original W&B sync log](results/logs/wandb_sync.log)
-identifies the [sequential run](https://forge.coreweave.com/wandb/xinyanhu2773-columbia-university/tokens-are-not-time/runs/yfzx2bi7)
-and [T1 run](https://forge.coreweave.com/wandb/xinyanhu2773-columbia-university/tokens-are-not-time/runs/drhe5nej).
-The red replay cursor uses a shared clock. Orange covers submission to first
-token, including queueing and prefill. Blue covers the rest of the stream.
-The separate queue and prefill counters summarize all 50 questions in each run.
+The panels replay `gsm8k-1101`, the first question at sampling seed 1, in
+the six-agent, three-round Dense MAD runs at concurrency 1. Orange spans
+submission to first token and blue spans first token to stream end.
+The table below the panels uses all 30 questions per run. For each seed,
+divide the sequential mean job time by the T1 mean job time. Report the
+mean and sample SD of these three ratios. Queue and prefill come from
+server counters summed across calls and normalized by job count.
+
+The six [saved runs](results/runs/final_t1_scaling/apc_on_flashinfer_bf16/)
+use FlashInfer, BF16 KV and prefix caching. Their W&B records are linked below.
+
+| Sampling seed | Sequential | T1 |
+|---|---|---|
+| 0 | [Baseline](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-e3688bc77be6357b) | [DAG](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-355ea9c0cd00fde6) |
+| 1 (replay) | [Baseline](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-b7f836ab76cab03a) | [DAG](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-c6a7a606bedec222) |
+| 2 | [Baseline](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-a2a0f7c0706c2f86) | [DAG](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-6711c85af49306a0) |
 
 ## Paired statistics
 
