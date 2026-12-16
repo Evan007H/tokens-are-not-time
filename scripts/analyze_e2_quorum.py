@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import pandas as pd
 import yaml
 
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITE = "final_e2_quorum"
 LOADS = {1: 30, 32: 300}
 SEEDS = (0, 1, 2)
+PRIMARY = {1: "jct_mean_s", 32: "gpu_s_per_q"}
 
 
 def validate_records(path, summary, n_questions, k):
@@ -35,11 +37,14 @@ def validate_records(path, summary, n_questions, k):
     qids = jobs.set_index("job_id")["qid"]
     if not calls["job_id"].map(qids).eq(calls["qid"]).all():
         raise ValueError(f"{path}: call and job IDs disagree")
+    kept, omitted = [], []
     for job_id, group in calls.groupby("job_id"):
-        proposals = group[group["role"] == "proposer"].set_index("agent")["t_end"]
+        proposers = group[group["role"] == "proposer"].set_index("agent")
+        proposals = proposers["t_end"]
         aggregator = group[group["role"] == "aggregator"]
         if sorted(proposals.index) != list(range(6)) or len(aggregator) != 1:
             raise ValueError(f"{path}: incomplete MoA call trace for {job_id}")
+        selected = proposals.index
         if k != 6:
             selected = aggregator.iloc[0]["quorum_sources"]
             if (not isinstance(selected, list) or len(selected) != k
@@ -48,11 +53,33 @@ def validate_records(path, summary, n_questions, k):
             last_selected = proposals.loc[selected].max()
             if last_selected > min(aggregator.iloc[0]["t_submit"], proposals.drop(selected).min()):
                 raise ValueError(f"{path}: quorum did not use first {k} completed proposals for {job_id}")
+        for agent, tokens in proposers["completion_tokens"].items():
+            (kept if agent in selected else omitted).append(tokens)
+    # The single GPU is occupied through the final outstanding proposer, even
+    # when the aggregator has already answered and the last job's JCT has ended.
+    finish = max(jobs["t_end"].max(), calls["t_end"].max())
+    cost = (finish - jobs["t_start"].min()) / n_questions
+    if not math.isclose(cost, summary["gpu_s_per_q"], abs_tol=1e-8):
+        raise ValueError(f"{path}: GPU cost does not match the full measured window")
     if (not math.isclose(summary["accuracy"], jobs["correct"].mean())
             or not math.isclose(summary["jct_mean_s"], jobs["jct"].mean())
             or not math.isfinite(summary["gpu_s_per_q"]) or summary["gpu_s_per_q"] <= 0
             or not jobs["jct"].gt(0).all() or not math.isfinite(summary["jct_mean_s"])):
         raise ValueError(f"{path}: invalid latency, cost or accuracy in saved records")
+    aggregators = calls[calls["role"] == "aggregator"]
+    return dict(aggregator_prompt_tokens=aggregators["prompt_tokens"].mean(),
+                kept_proposal_tokens=sum(kept) / len(kept),
+                omitted_proposal_tokens=sum(omitted) / len(omitted) if omitted else math.nan,
+                length_limited_calls_pct=100 * calls["finish_reason"].eq("length").mean(),
+                length_limited_aggregators_pct=100 * aggregators["finish_reason"].eq("length").mean())
+
+
+def paired_savings(runs):
+    """Compare each threshold with the same seed and load before averaging."""
+    metric = runs["jct_mean_s"].where(runs["concurrency"] == 1, runs["gpu_s_per_q"])
+    keys = [runs["concurrency"], runs["seed"]]
+    control = metric.where(runs["k"] == 6).groupby(keys).transform("first")
+    return 100 * (1 - metric / control)
 
 
 def read_runs(runs):
@@ -86,17 +113,20 @@ def read_runs(runs):
                 env = config["env"]
                 git_info = env.get("git")
                 commit = git_info.get("commit") if isinstance(git_info, dict) else None
+                if isinstance(git_info, dict) and git_info.get("dirty"):
+                    raise ValueError(f"{path}: dirty source tree in formal measurements")
                 if not isinstance(commit, str) or not commit.strip():
                     raise ValueError(f"{path}: missing env.git.commit")
                 summary = json.loads((path / "summary.json").read_text())
-                validate_records(path, summary, n_questions, k)
+                diagnostics = validate_records(path, summary, n_questions, k)
                 rows.append(dict(k=k, concurrency=concurrency, n_questions=n_questions, seed=seed,
                                  git_commit=commit, gpu=env["gpu_name"], vllm=env["vllm"],
                                  backend=engine["attention_backend"],
                                  kv_dtype=engine["dtype"] if engine["kv_cache_dtype"] == "auto"
                                  else engine["kv_cache_dtype"], dataset=config["dataset"],
                                  jct_mean_s=summary["jct_mean_s"], gpu_s_per_q=summary["gpu_s_per_q"],
-                                 accuracy=summary["accuracy"]))
+                                 accuracy=summary["accuracy"], run_dir=(manifest_root / path.name).as_posix(),
+                                 **diagnostics))
         for k in (4, 5):
             comparisons.append(dict(label=f"MoA k={k} vs k=6, C={concurrency}", family="Quorum",
                                     baseline=patterns[6], variant=patterns[k]))
@@ -105,25 +135,43 @@ def read_runs(runs):
         raise ValueError("E2 formal conditions must share a GPU model and vLLM version")
     if runs_frame["git_commit"].nunique() != 1:
         raise ValueError("E2 formal conditions must use the same env.git.commit in all 18 runs")
+    runs_frame["primary_savings_pct"] = paired_savings(runs_frame)
     return runs_frame, pd.DataFrame(comparisons)
 
 
 def make_figure(runs, path):
-    fig, axes = plt.subplots(1, 2, figsize=(7.3, 3.2))
-    for ax, (concurrency, metric, ylabel) in zip(
-        axes, [(1, "jct_mean_s", "Mean job latency (s)"), (32, "gpu_s_per_q", "GPU-seconds per question")]
-    ):
-        by_k = runs.loc[runs["concurrency"] == concurrency].groupby("k")[metric]
-        means, stds = by_k.mean(), by_k.std()
-        ax.errorbar(means.index, means, yerr=stds, fmt="o", color="#176579", capsize=4)
-        ax.set(xticks=[4, 5, 6], xlabel="Proposers required (k)", ylabel=ylabel,
-               title=f"C = {concurrency} · {LOADS[concurrency]} questions")
-        ax.grid(axis="y", alpha=.25)
-    meta = runs.iloc[0]
-    fig.suptitle(f"{meta.gpu} · GSM8K · {meta.backend} · {meta.kv_dtype} KV\n"
-                 "MoA, N = 6 · mean ± 1 SD across 3 seeds", fontsize=10)
-    fig.tight_layout()
-    fig.savefig(path, bbox_inches="tight")
+    fig, axes = plt.subplots(1, 2, figsize=(7.05, 2.15))
+    fig.subplots_adjust(left=.082, right=.986, top=.743, bottom=.16, wspace=.29)
+    panels = [(1, "Mean job latency (s)", "#25538a"),
+              (32, "GPU-seconds per question", "#b54d19")]
+    for ax, (concurrency, ylabel, color) in zip(axes, panels):
+        metric = PRIMARY[concurrency]
+        data = runs.loc[runs["concurrency"] == concurrency]
+        by_k = data.groupby("k")[metric]
+        means = by_k.mean()
+        for seed, offset in zip(SEEDS, (-.24, -.14, -.04)):
+            observations = data.loc[data["seed"] == seed]
+            ax.scatter(observations["k"] + offset, observations[metric], s=15, facecolor="white",
+                       edgecolor=color, linewidth=.95, zorder=3)
+        ax.errorbar(means.index + .16, means, yerr=by_k.std(), fmt="D", markersize=4.5,
+                    color=color, capsize=4, linewidth=1.4, capthick=1.4, zorder=3)
+        ax.set_xticks([4, 5, 6], ["k = 4", "k = 5", "k = 6 (all)"])
+        ax.set_xlim(3.52, 6.48)
+        ax.margins(y=.12)
+        ax.set_ylabel(ylabel, fontsize=8)
+        ax.set_title(f"C = {concurrency}  ·  {LOADS[concurrency]} GSM8K questions",
+                     fontsize=8.5, fontweight="bold", color=color)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["left", "bottom"]].set_color("#aab4c2")
+        ax.tick_params(labelsize=8, length=0, pad=4)
+        ax.grid(axis="y", color="#dce3eb", linewidth=.6)
+    style = dict(color="#263648", linestyle="none", markersize=4)
+    handles = [Line2D([], [], marker="o", markerfacecolor="white", label="Individual seeds", **style),
+               Line2D([], [], marker="D", label="Mean ± 1 SD across three seeds", **style)]
+    fig.legend(handles=handles, loc="upper center", ncol=2, frameon=False, fontsize=8,
+               handletextpad=.25, borderaxespad=.15)
+    metadata = {"CreationDate": None} if path.suffix.lower() == ".pdf" else None
+    fig.savefig(path, metadata=metadata)
     plt.close(fig)
 
 
@@ -139,24 +187,33 @@ def report_table(conditions, stats_dir):
     setup = ", ".join(str(metadata[key]).translate(escapes)
                       for key in ("gpu", "backend", "kv_dtype")) + " KV"
     margin = accuracy["margin_pp"].iloc[0]
-    lines = [r"\begin{table*}[t]", r"\centering",
-             rf"\caption{{MoA quorum on GSM8K ({setup}). Job latency at $C=1$, GPU time per "
-             r"question at $C=32$, and accuracy are means $\pm$ sample SD across three seeds. "
-             r"Accuracy tests compare each "
-             r"threshold with the six-proposer DAG at the same load. The McNemar column counts "
-             r"seeds with adjusted $p<0.05$. Holm correction covers 12 seed-level McNemar tests "
-             r"and, separately, four equivalence tests. An asterisk denotes equivalence within "
-             rf"$\pm {margin:g}$ percentage points by adjusted TOST ($p<0.05$).}}",
-             r"\label{tab:e2-quorum}", r"\small", r"\begin{tabular}{lcrrrr}", r"\toprule",
-             r"Load (questions) & Required $k$ & Primary metric & Accuracy (\%) & "
-             r"McNemar seeds & TOST adj.\ $p$ \\", r"\midrule"]
+    # Keep the two figures quoted in the text synchronized with the table.
+    k4 = conditions[conditions["k"] == 4].set_index("concurrency")
+    commands = []
+    for load, name in [(1, "Latency"), (32, "Cost")]:
+        row = k4.loc[load]
+        value = (rf"{row.primary_savings_pct_mean:.2f}\,\mathord{{\pm}}\,"
+                 rf"{row.primary_savings_pct_std:.2f}\%")
+        commands.append(rf"\newcommand{{\EQuorum{name}Saving}}{{${value}$}}")
+    for k, name in [(4, "Four"), (6, "All")]:
+        row = conditions[(conditions["concurrency"] == 32) & (conditions["k"] == k)].iloc[0]
+        context = rf"{row.aggregator_prompt_tokens_mean:.1f} \pm {row.aggregator_prompt_tokens_std:.1f}"
+        commands.append(rf"\newcommand{{\EQuorum{name}Context}}{{$ {context}$}}")
+    lines = [*commands, r"\begin{table*}[t]", r"\centering",
+             rf"\caption{{MoA quorum on GSM8K ({setup}). Means $\pm$ sample SD across three seeds. "
+             r"Savings compare each seed with its $k=6$ control at the same load.}",
+             r"\label{tab:e2-quorum}", r"\small", r"\setlength{\tabcolsep}{5pt}",
+             r"\begin{tabular}{lcrrrrr}", r"\toprule",
+             r"Load (questions) & $k$ & Primary metric & Savings (\%) & Accuracy (\%) & "
+             r"McNemar & TOST adj.\ $p$ \\", r"\midrule"]
     for concurrency, n_questions in LOADS.items():
-        metric = "jct_mean_s" if concurrency == 1 else "gpu_s_per_q"
-        unit = "s/job" if concurrency == 1 else "GPU-s/question"
+        metric = PRIMARY[concurrency]
+        digits = 3 if concurrency == 1 else 4
+        unit = "s/job" if concurrency == 1 else "GPU-s/q"
         by_k = conditions[conditions["concurrency"] == concurrency].set_index("k")
         for k in (6, 4, 5):
             row = by_k.loc[k]
-            count, pvalue = "---", "---"
+            count = pvalue = savings = "---"
             if k != 6:
                 label = f"MoA k={k} vs k=6, C={concurrency}"
                 count = f"{(mcnemar.get_group(label)['mcnemar_p_holm'] < 0.05).sum()}/3"
@@ -166,14 +223,20 @@ def report_table(conditions, stats_dir):
                 if test["equivalent"]:
                     pvalue += "^{*}"
                 pvalue = "$" + pvalue + "$"
+                savings = rf"${row.primary_savings_pct_mean:.2f} \pm {row.primary_savings_pct_std:.2f}$"
             load = f"$C={concurrency}$ ({n_questions})" if k == 6 else ""
             lines.append(rf"{load} & {k} & $"
-                         rf"{row[metric + '_mean']:.2f} \pm {row[metric + '_std']:.2f}$ {unit} & $"
-                         rf"{100 * row.accuracy_mean:.1f} \pm {100 * row.accuracy_std:.1f}$ "
+                         rf"{row[metric + '_mean']:.{digits}f} \pm {row[metric + '_std']:.{digits}f}$ "
+                         rf"{unit} & {savings} & ${100 * row.accuracy_mean:.2f} \pm {100 * row.accuracy_std:.2f}$ "
                          rf"& {count} & {pvalue} \\")
         if concurrency == 1:
             lines.append(r"\midrule")
-    return "\n".join([*lines, r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""])
+    return "\n".join([*lines, r"\bottomrule", r"\end{tabular}\par\smallskip",
+                      r"\parbox{0.96\linewidth}{\footnotesize McNemar counts seeds with adjusted "
+                      r"$p<0.05$. Holm correction covers 12 paired McNemar tests and four TOST "
+                      r"comparisons separately. $^{*}$Accuracy is equivalent to the control within "
+                      rf"$\pm {margin:g}$ percentage points (adjusted $p<0.05$).}}",
+                      r"\end{table*}", ""])
 
 
 def main():
@@ -198,7 +261,10 @@ def main():
             runs.to_csv(staged / "per_seed.csv", index=False)
             grouped = runs.groupby(["gpu", "vllm", "backend", "kv_dtype", "dataset", "concurrency",
                                     "n_questions", "k"])
-            table = grouped[["jct_mean_s", "gpu_s_per_q", "accuracy"]].agg(["mean", "std"])
+            metrics = ["jct_mean_s", "gpu_s_per_q", "accuracy", "primary_savings_pct",
+                       "aggregator_prompt_tokens", "kept_proposal_tokens", "omitted_proposal_tokens",
+                       "length_limited_calls_pct", "length_limited_aggregators_pct"]
+            table = grouped[metrics].agg(["mean", "std"])
             table.columns = ["_".join(pair) for pair in table.columns]
             table["n_seeds"] = grouped.size()
             table.to_csv(staged / "conditions.csv")
@@ -210,8 +276,10 @@ def main():
             args.figure.parent.mkdir(parents=True, exist_ok=True)
             args.table.parent.mkdir(parents=True, exist_ok=True)
             destinations = {plot: args.figure, tex: args.table}
-            for output in staged.iterdir():
-                shutil.copyfile(output, destinations.get(output, args.out_dir / output.name))
+            for output in staged.glob("*.csv"):
+                shutil.copyfile(output, args.out_dir / output.name)
+            for output, destination in destinations.items():
+                shutil.copyfile(output, destination)
     except (OSError, EOFError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"E2 analysis: {exc}\n")
     print(f"Wrote E2 and A1 results to {args.out_dir}, {args.figure} and {args.table}")

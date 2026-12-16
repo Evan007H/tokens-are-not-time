@@ -49,6 +49,18 @@ tracking and W&B.**
 
 ## Chenrui Yan (cy2829)
 
+- **E1, single-job debate scaling.** Designed the paired sequential and DAG
+  sweep. Wrote `scripts/analyze_e1_scaling.py` to check the final A100 traces
+  and quantify speedup, phase shares, and overlap between rounds.
+- **E2, MoA quorum.** Implemented first-k dispatch and straggler accounting.
+  Analyzed both loads, including the final 300-question runs at concurrency
+  32. Added regression tests for selection, provenance, and paired savings.
+- **E1 and E2 reporting.** Used the team's saved A100 measurements, checked
+  the W&B run links, ran A1 paired tests, and integrated the generated
+  figures and tables with the English methods and results. The team lead
+  ran the experiments with the shared E1 midpoint and revised E2 load.
+  The presentation covers T1 scaling, quorum, and the E3 timeline.
+
 - **E3, T1 dispatch timeline.** Wrote `scripts/timeline.py` to pair the
   sequential and dependency-aware Dense MAD traces for one GSM8K question.
   Checked the question IDs, sampling seeds, engine settings, timestamps,

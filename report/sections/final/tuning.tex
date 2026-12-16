@@ -3,23 +3,7 @@
 \label{sec:final-tuning}
 
 \subsection{T1: Dependency-aware dispatch}
-\placeholder{T1 design, baseline, and rationale.}
-
-\paragraph{Quorum aggregation (E2)}
-Six MoA proposers answer the same question in parallel. The control sends all
-six answers to one aggregator. The quorum scheduler starts that aggregator as
-soon as four or five proposers have returned successful responses. It selects
-the first answers to arrive, then lists them in agent order in the prompt.
-For a given question and experiment seed, each agent uses the same sampling
-seed across all three conditions.
-The scheduler records which proposers supplied the aggregator's context.
-
-Job latency ends when the aggregator returns the answer. All six proposers
-run to completion, and each job occupies its concurrency slot until its last
-call finishes. GPU-seconds per question therefore include work performed
-after an answer is ready. Concurrent load can change which proposers finish
-first. A change in latency or accuracy can reflect both earlier dispatch and
-the shorter, differently selected context.
+\input{sections/final/parts/e12_method}
 
 \subsection{T2: Cache-aware context layout}
 \placeholder{T2 design, baseline, and rationale.}

@@ -99,9 +99,22 @@ suite, `--n-questions` overrides the subset size, `--repeat K` runs K seeds,
 the server under Nsight Systems with a CUDA-profiler capture range around the
 measured jobs.
 
-The [E2 MoA quorum experiment](docs/e2_quorum.md) compares aggregation after
-four, five, or all six proposals. It includes the A100 smoke request, formal
-suite, and commands to reproduce the report figure and paired accuracy tests.
+## E1 and E2 final results
+
+[Debate scaling (E1)](docs/e1_scaling.md) compares sequential and DAG dispatch.
+[MoA quorum (E2)](docs/e2_quorum.md) compares the first four or five proposals
+with all six. The following CPU commands rebuild the IEEE tables, figures
+and paired A1 statistics from the 60 E1 and 18 E2 formal A100 runs.
+
+```bash
+python -m pip install -r requirements-analysis.txt
+python scripts/analyze_e1_scaling.py --margin-pp 3
+python scripts/analyze_e2_quorum.py --margin-pp 3
+```
+
+The margin is exploratory for E1 and prespecified for E2. The archived
+[E1](docs/e1_wandb_runs.csv) and [E2](docs/e2_wandb_runs.csv) W&B links map
+each record to its run. See the [report instructions](report/README.md#part-e-files).
 
 ## E3 dispatch timeline
 

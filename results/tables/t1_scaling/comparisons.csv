@@ -1,0 +1,11 @@
+label,family,baseline,variant
+dense_mad N4R3,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N4R3-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N4R3-dag-baseline-C1-q30-s[012]
+dense_mad N6R3,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-baseline-C1-q30-s[012]
+dense_mad N8R3,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N8R3-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N8R3-dag-baseline-C1-q30-s[012]
+dense_mad N6R2,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R2-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R2-dag-baseline-C1-q30-s[012]
+dense_mad N6R4,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R4-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R4-dag-baseline-C1-q30-s[012]
+sparse_mad N4R3,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N4R3-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N4R3-dag-baseline-C1-q30-s[012]
+sparse_mad N6R3,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N6R3-dag-baseline-C1-q30-s[012]
+sparse_mad N8R3,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N8R3-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N8R3-dag-baseline-C1-q30-s[012]
+sparse_mad N6R2,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N6R2-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N6R2-dag-baseline-C1-q30-s[012]
+sparse_mad N6R4,T1,results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N6R4-sequential-baseline-C1-q30-s[012],results/runs/final_t1_scaling/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N6R4-dag-baseline-C1-q30-s[012]

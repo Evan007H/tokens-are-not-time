@@ -1,0 +1,13 @@
+label,family,seed,n,only_a,only_b,p_value,mcnemar_p_holm
+"MoA k=4 vs k=6, C=1",Quorum,0,30,0,0,1.0,1.0
+"MoA k=4 vs k=6, C=1",Quorum,1,30,0,1,1.0,1.0
+"MoA k=4 vs k=6, C=1",Quorum,2,30,0,0,1.0,1.0
+"MoA k=5 vs k=6, C=1",Quorum,0,30,0,1,1.0,1.0
+"MoA k=5 vs k=6, C=1",Quorum,1,30,0,0,1.0,1.0
+"MoA k=5 vs k=6, C=1",Quorum,2,30,0,0,1.0,1.0
+"MoA k=4 vs k=6, C=32",Quorum,0,300,1,4,0.375,1.0
+"MoA k=4 vs k=6, C=32",Quorum,1,300,4,4,1.0,1.0
+"MoA k=4 vs k=6, C=32",Quorum,2,300,3,2,1.0,1.0
+"MoA k=5 vs k=6, C=32",Quorum,0,300,2,4,0.6875,1.0
+"MoA k=5 vs k=6, C=32",Quorum,1,300,4,5,1.0,1.0
+"MoA k=5 vs k=6, C=32",Quorum,2,300,2,2,1.0,1.0
