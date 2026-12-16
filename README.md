@@ -15,8 +15,9 @@ optimizations recover the most GPU time.
   (ring, two peers), Mixture-of-Agents (MoA).
 * Workloads: GSM8K (decode-heavy) and MMLU-Pro with brief answers (prefill-heavy).
 * Model and engine: Qwen3-4B-Instruct-2507 in bf16 on vLLM 0.32.0.
-* Hardware: one NVIDIA A100-SXM4-80GB (an 11 GiB KV-cache cap reproduces the
-  KV budget of a 24 GB L4).
+* Hardware: one NVIDIA A100-SXM4-80GB for primary measurements and one real
+  NVIDIA L4 for cross-platform validation. The A100 11 GiB setting approximates
+  the L4 KV-cache budget.
 * Optimizations: T1 dependency-aware concurrent dispatch, T2 cache-aware
   context layout; the third is chosen from the profile (see `docs/plan.md`).
 
@@ -52,46 +53,34 @@ Full tables: `results/tables/all_runs.csv` and the report.
 * No optimization changed accuracy measurably (63 paired McNemar tests, none
   significant after correction).
 
-## Reproduction status
+## Reproduce the final A100 results
 
-The CPU analysis works from the recorded runs without a GPU. From the
-repository root (Python 3.12):
+Use Python 3.12 with the committed run records. From the repository root:
 
 ```bash
 python -m pip install -r requirements-analysis.txt
-python scripts/tokens_vs_gpu_time.py --complete-only
-python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB"
+repro_dir="$(mktemp -d)"
+python scripts/tokens_vs_gpu_time.py --figure-dir "$repro_dir/figures" --table-dir "$repro_dir/tables"
+python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB" --split-seed 42 --out-dir "$repro_dir/cost_model"
 ```
 
-The first analysis regenerates the available Tokens vs. GPU Time figure
-(PDF, PNG, SVG) and its source CSVs. Currently 17 of 20 series have three
-matched seeds. Use `--preview` to include incomplete series, or run the
-figure script without either flag once the full seed matrix is available.
-The combined one-command reproduction of the final report figures is
-pending the remaining modules' data and figure generators.
+The strict A3 plot covers 20 configurations with three matched seeds each.
+The final A2 evaluation uses 352 A100 closed-loop runs and 124 configurations.
+Both commands run on CPU and write only to the directory created for this
+check. See the [reproduction guide](docs/reproduction.md) for all suite
+commands, recorded GPU times, and setup and troubleshooting steps.
 
-See the [reproduction guide](docs/reproduction.md) for full installation,
-commands for every current suite, profiling commands, GPU-time references
-and troubleshooting. The final-suite YAML files define planned workloads;
-the presence of a configuration does not mean its results are available.
-
-For a fresh GCP L4, the dedicated [smoke configuration](configs/l4_smoke.yaml)
-uses three questions per workload, FlashInfer BF16 and the L4's actual KV
-budget. After following the GPU setup below and downloading the pinned model
-and datasets, start with one short workload:
+For a fresh GCP L4, start with
+`configs/final_d3_l4_smoke.yaml` after installing the GPU dependencies and
+caching the pinned model and dataset. This check exercises both FA2 and
+FlashInfer BF16:
 
 ```bash
-python scripts/run_suite.py configs/l4_smoke.yaml --gpu 0 --only gsm8k-sc --no-wandb --skip-existing --out results/smoke_checks
+python scripts/run_suite.py configs/final_d3_l4_smoke.yaml --gpu 0 --repeat 1 --no-wandb --out "$(mktemp -d)"
 ```
 
-The full smoke command omits `--only gsm8k-sc`. The output is kept separate
-from formal A100 runs. The config was checked offline; fresh GCP L4
-installation and smoke execution still need to be verified.
-
-Typical midpoint A100 times per run, excluding server startup and warmup,
-range from about 1–14 minutes for 32-job GSM8K T1 with FlashInfer and
-from 2–7 minutes for single-job GSM8K T1. The guide includes the per-topology
-timing table. L4 timing estimates are provisional until measured.
+Module D's L4 benchmark records are available. A fresh installation and
+smoke test following the guide are pending.
 
 ## Setup
 
@@ -212,46 +201,38 @@ scale in log space using either total tokens or the existing API-price proxy
 - `rankings.csv` gives Kendall τ-b for each test condition with multiple
   topologies. The two token baselines use their raw scores for ranking.
 
-[`example_metrics.csv`](results/tables/cost_model/example_metrics.csv) uses the
-midpoint A100 snapshot and split seed 42. Regenerate the results when the final
-runs are available.
+The [final A100 evaluation](results/tables/cost_model/final/README.md)
+contains the held-out scores for the expanded dataset. The
+[example metrics](results/tables/cost_model/example_metrics.csv) are from the
+midpoint A100 snapshot. Both evaluations use split seed 42.
 
 ## Tokens vs. GPU time and cost explorer
 
-Run the A3 figure on the midpoint snapshot:
+The [final figure](report/figures/tokens_vs_gpu_time.pdf) shows four GSM8K
+panels with one A100-SXM4-80GB, six agents and three rounds. All 20 series
+have seeds 0, 1 and 2. Each marker shows the mean, and error bars show one
+sample standard deviation across seeds. The GPU axis uses full-run GPU
+seconds per question, matching the A2 target.
 
-```bash
-python scripts/tokens_vs_gpu_time.py --preview
-```
+The [A3 result note](results/tables/tokens_vs_gpu_time.md) links the
+observed ranking reversals to the source data and documents driver
+differences in the 11 GiB panel. Pairwise rankings compare means across
+shared seed IDs. A reversal occurs when the token difference and GPU time
+difference point in opposite directions.
 
-The script writes PDF, PNG and SVG figures to `report/figures/` and two CSVs
-with the plotted means, standard deviations across seeds, and pairwise ranking
-comparisons to `results/tables/`. The GPU axis uses full-run GPU seconds per
-question, matching the A2 target. Pairwise rankings use only seeds shared by
-both configurations. A reversal means the mean token and GPU time differences
-have opposite signs.
-
-The [snapshot figure](report/figures/tokens_vs_gpu_time_preview.svg) has four
-GSM8K panels on the lab A100 (N=6, R=3). Three points in the 11 GiB panel
-currently have only one seed. The reversals below each have three paired seeds
-and describe the observed means.
-
-| Condition | Comparison | Tokens / question | GPU time / question |
-| --- | --- | ---: | ---: |
-| 1 job · default attention | Sparse MAD vs. MoA | +29.2% | -2.0% |
-| 32 jobs · default attention | Dense MAD + T2 vs. Dense MAD | +6.3% | -41.2% |
-| 32 jobs · FlashInfer | Dense MAD + T2 vs. Dense MAD | +6.3% | -43.4% |
-| 32 jobs · FlashInfer, 11 GiB KV | Dense MAD + T2 vs. Sparse MAD | +75.7% | -15.2% |
-
-For the final figure, remove `--preview` once each plotted series has three
-matching seeds. To select final runs stored under different suite names, pass
+Run `python scripts/tokens_vs_gpu_time.py` to regenerate the full figure
+and its points/ranking CSVs. To select runs under other suite names, pass
 `--panels` with a JSON array of objects with `label`, `suite`, `engine`,
-`dataset`, `concurrency`, and `n_questions`.
+`dataset`, `concurrency`, and `n_questions`. The
+[midpoint preview](report/figures/tokens_vs_gpu_time_preview.svg) remains
+available as a historical snapshot.
 
-Open [`cost_explorer.ipynb`](notebooks/cost_explorer.ipynb) in Jupyter with the CPU
-analysis dependencies and `ipywidgets`. Pick the topology, N, R and run
-configuration to see measured tokens, measured GPU seconds, and the A2
-prediction. The notebook generates the predictions CSV if it is missing.
+Open [the cost explorer](notebooks/cost_explorer.ipynb) in Jupyter with the
+CPU analysis dependencies and `ipywidgets`. To view the checked-in A2
+evaluation, set `prediction_snapshot = "final"` in the first code cell.
+The default mode uses the original prediction path. Pick a topology, N,
+R and run configuration to see measured tokens, measured GPU time, and
+the A2 estimate.
 
 ## What each run records
 

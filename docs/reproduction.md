@@ -1,105 +1,79 @@
 # Reproduction guide
 
-This guide covers the 14 suite files on main at commit 3919643 (checked
-December 14, 2026), the proposed L4 smoke configuration and Module A's
-available-data analysis. The repository currently
-contains the midpoint run records; a final-suite YAML file by itself does
-not mean that the corresponding experiments have been completed. The CPU analysis below does not start a GPU server or require W&B access.
-A combined final-figure reproduction command will be added after the other
-modules finish their experiment records and figure generators.
+The final A100 figures and cost evaluation use the run records on main at
+`fdf32e7f013bbd84fae81fec331f1c24f1ab3371`. That snapshot also includes
+the A100 open-loop sweep and Module D's L4 benchmark records. The suite
+reference below lists 20 YAML files from that snapshot and the supplementary
+`l4_smoke.yaml` from the reproduction branch.
 
-The commands assume a checkout containing both the module A updates and the
-listed team suite files. Before the branch is merged, use the module A branch
-for the available-data analysis and the latest main branch for the other
-modules' suite files. Do not expect a feature branch to contain configs that
-were added later on main.
+Use a checkout containing those run records. The published A2 and A3 files,
+Notebook selector and supplementary smoke YAML are on `a1-stats` until
+the updates are merged. The commands for A2 and A3 can also generate new
+outputs from the records on main. Keep outputs in a separate directory
+when checking reproduction.
 
-## 1. Reproduce figures on a CPU
+## CPU analysis
 
-From a fresh clone, use Python 3.12:
+Use Python 3.12. From the repository root:
 
 ```bash
-git clone https://github.com/Evan007H/tokens-are-not-time.git
-cd tokens-are-not-time
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-analysis.txt
-python scripts/tokens_vs_gpu_time.py --complete-only
+
+repro_dir="$(mktemp -d)"
+python scripts/tokens_vs_gpu_time.py \
+    --figure-dir "$repro_dir/figures" --table-dir "$repro_dir/tables"
+python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB" --split-seed 42 \
+    --out-dir "$repro_dir/cost_model"
+printf 'Reproduced outputs: %s\n' "$repro_dir"
 ```
 
-The figure script writes `tokens_vs_gpu_time_available.{pdf,png,svg}` to
-`report/figures/` and its points and ranking CSVs to `results/tables/`.
-At this snapshot 17 of 20 plotted series have all three seeds; 31
-comparisons use matched seeds. SC, MoA, and Dense MAD with T1 under the
-11 GiB FlashInfer KV cap still need two additional seeds each. The default
-mode excludes those three series rather than treating single measurements
-as three-seed means.
+- **A3:** The strict default figure uses all 20 series with three matched
+  seeds each (60 A100 runs). The two CSVs contain 20 plotted points and
+  40 pairwise comparisons. The script produces PDF, PNG, and SVG.
+  The checked-in figure is `report/figures/tokens_vs_gpu_time.pdf`.
+  Source tables and conditions are documented in
+  [the A3 result note](../results/tables/tokens_vs_gpu_time.md).
+- **A2:** The checked-in evaluation uses 352 A100 closed-loop runs and 124
+  configurations, split 62/62 by comparison group. See
+  [the final evaluation](../results/tables/cost_model/final/README.md)
+  for metrics, predictions, and rankings. Use
+  `--out-dir results/tables/cost_model/final` to regenerate that snapshot
+  in its standard location.
+- **A1:** The shared statistics tool remains `scripts/stats.py`.
+  [The available-data statistics](../results/tables/stats/available/README.md)
+  record the snapshot and comparison list. For a new analysis, supply the
+  intended comparisons and the prespecified equivalence margin.
+- **Notebook:** Install `jupyterlab` and `ipywidgets` in the CPU environment,
+  open `notebooks/cost_explorer.ipynb`, and select
+  `prediction_snapshot = "final"` in its first code cell to view the final
+  A100 evaluation.
 
-For a preview including the incomplete series, or the strict final figure
-after all required seeds have been committed:
+The CPU reproduction of A2 and A3 has been checked against the recorded runs.
+The legacy midpoint figures and tables use `scripts/make_figures.py` and
+`scripts/make_tables.py`. For other report analyses and source files, see
+[the report guide](../report/README.md).
 
-```bash
-python scripts/tokens_vs_gpu_time.py --preview
-python scripts/tokens_vs_gpu_time.py
-```
+## GPU setup and fresh L4 check
 
-The strict mode refuses incomplete or mismatched seed coverage. For a
-different panel selection, supply `--panels path/to/panels.json` as
-described in the README. To reproduce without modifying the checked-in
-figures or tables, direct the outputs to a separate directory:
-
-```bash
-python scripts/tokens_vs_gpu_time.py --complete-only --figure-dir /tmp/hpml-figures --table-dir /tmp/hpml-tables
-```
-
-Additional CPU analysis:
-
-```bash
-python scripts/analyze.py
-python scripts/make_tables.py
-python scripts/make_figures.py
-python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB"
-python scripts/stats.py results/tables/stats/available/comparisons.csv --margin-pp 3 --out-dir results/tables/stats/reproduced
-```
-
-The last command requires the updated stats implementation from main and
-uses the illustrative three-percentage-point margin from the available
-snapshot; a final equivalence analysis must use the margin specified
-before examining results. The older midpoint tables/figures and A2
-predictions are separate analyses. New module-specific figures requiring
-uncommitted run records cannot yet be reproduced from this snapshot.
-
-For the interactive cost explorer:
-
-```bash
-python -m pip install jupyterlab ipywidgets
-jupyter lab notebooks/cost_explorer.ipynb
-```
-
-## 2. GPU environment (A100 or GCP L4)
-
-For a fresh Linux GPU machine, use Python 3.12 and an NVIDIA driver that
-supports CUDA 13.0, as required by the pinned vLLM/PyTorch environment.
-Check the actual hardware and driver before installing:
+Use a Linux machine with Python 3.12, the pinned [GPU requirements](../requirements.txt),
+and an NVIDIA driver that supports the CUDA version used by the pinned PyTorch
+wheel. The recorded D3 VM used an NVIDIA L4, driver 580.196.07, Python 3.12.3,
+vLLM 0.32.0, and torch 2.13.0. The team's planned GCP shape is one L4 on
+`g2-standard-8` with 32 GB host memory and a disk of at least 100 GB.
+Confirm availability in a region where the project has quota.
 
 ```bash
 nvidia-smi
 python3.12 -m venv .venv-gpu
 source .venv-gpu/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip check
-python -c 'import torch, vllm; assert torch.cuda.is_available(); print(torch.__version__, vllm.__version__, torch.cuda.get_device_name(0))'
+python -c 'import torch, vllm; assert torch.cuda.is_available(); print(torch.__version__, torch.version.cuda, vllm.__version__, torch.cuda.get_device_name(0))'
 ```
 
-The team GCP setup is a `g2-standard-8` VM with one NVIDIA L4,
-32 GB host memory and at least 100 GB disk. Obtain GPU quota in the
-chosen region and choose an image/driver supporting CUDA 13.0. The
-driver's advertised CUDA capability in `nvidia-smi` is separate from
-the CUDA version bundled in PyTorch. Do not assume an 11 GiB cap on
-an A100 is a real L4 result.
-
-Download the pinned model and datasets while the machine has network access:
+Populate the Hugging Face cache before switching to offline mode:
 
 ```bash
 hf download Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554
@@ -108,151 +82,143 @@ hf download TIGER-Lab/MMLU-Pro --repo-type dataset --revision b189ec765aa7ed75c8
 export HF_HUB_OFFLINE=1
 ```
 
-If HF access is gated, authenticate with an account that has access
-before going offline. Do not commit credentials. To log official runs
-to the team W&B project, authenticate and set the team entity as agreed
-with the W&B owner. Use `--no-wandb` for smoke tests.
-
-## 3. Smoke test on a fresh L4
-
-The dedicated `configs/l4_smoke.yaml` configuration mirrors the existing
-three-question smoke matrix with FlashInfer BF16, no artificial KV-cache cap
-and the original pinned model. It checks the four topologies, both layouts,
-single-job and concurrent dispatch, and both datasets. It does not replace
-module D's formal L4 measurements.
-
-Run a short SC workload first. Keep smoke outputs separate from the
-A100 experiment records so that `--skip-existing` cannot accidentally skip
-a workload or overwrite an A100 run:
+If the cache is on a slow network filesystem, `MAS_MODEL_DIR` can point
+to a local copy of the pinned model snapshot. To run D3's setup check on a
+fresh L4, use the 3-question configuration with both attention backends.
+Use a fresh output directory for each installation check:
 
 ```bash
-python scripts/run_suite.py configs/l4_smoke.yaml --gpu 0 --only gsm8k-sc --no-wandb --skip-existing --out results/smoke_checks
+smoke_dir="$(mktemp -d)"
+python scripts/run_suite.py configs/final_d3_l4_smoke.yaml --gpu 0 \
+    --repeat 1 --no-wandb --out "$smoke_dir"
+find "$smoke_dir/final_t3_l4_smoke" -name summary.json
 ```
 
-Then run the complete smoke suite (three questions per workload), if the
-short check succeeds:
+Expect one completed Dense MAD run for `fa2_bf16` and one for
+`flashinfer_bf16`. Check `config.json`, `summary.json`, `calls.jsonl.gz` and
+`jobs.jsonl.gz` for each backend. Record the Git commit, GPU, driver,
+CUDA and package versions, command and output path. Check the server log
+for the active backend. The L4 configs use the device's native KV budget.
+The supplementary `configs/l4_smoke.yaml` checks more topologies and both
+datasets on FlashInfer BF16. Start it with `--only gsm8k-sc` for a single
+workload or omit that filter to cover all eight workloads.
+
+**Validation status:** D3's 42 benchmark runs are in the repository.
+A clean installation and smoke test following this guide are still pending.
+Record any setup fixes and the two smoke outcomes when the fresh-VM check is
+complete.
+
+## Experiment suite reference
+
+For experiment reruns, choose output roots for the intended GPU. Keep those
+roots separate from each other and from the committed records. In the tables
+below, append the command suffix to `python scripts/run_suite.py` from the
+repository root. The `Suite ID` is the directory name written by the runner.
+`--repeat 3` uses seeds 0, 1 and 2 in these configs. `--skip-existing`
+uses the summary files already present in the same output root.
 
 ```bash
-python scripts/run_suite.py configs/l4_smoke.yaml --gpu 0 --no-wandb --skip-existing --out results/smoke_checks
-find results/smoke_checks/l4_smoke -name summary.json
+export A100_RUNS=results/repro_runs/a100
+export L4_RUNS=results/repro_runs/l4
+export SMOKE_RUNS=results/repro_runs/smoke
 ```
 
-Check that each requested workload wrote `config.json`, `summary.json`,
-`calls.jsonl.gz`, and `jobs.jsonl.gz`; open the configuration and confirm
-the hardware, driver, version, and seed. Check the recorded GPU seconds,
-accuracy, and job counts. A three-question smoke test checks execution,
-not quality equivalence or performance conclusions. Use a distinct
-L4-named suite and no artificial KV cap for formal cross-platform runs.
+### A100 and local smoke
 
-**Validation status:** the recorded-run CPU reproduction has been tested
-with Python 3.12, NumPy 2.3.5, pandas 3.1.1, and Matplotlib 3.10.8; a
-clean install of all pinned dependencies has not been verified here.
-The L4 smoke YAML and its workload names have been checked offline. Fresh
-GCP L4 installation and GPU execution have not yet been performed. Record the actual VM setup, commit, command, GPU, driver,
-result and any fixes after that smoke succeeds. Stop the VM after the
-test to avoid unnecessary GPU charges.
-
-## 4. Experiment suites
-
-Use the exact current suite YAMLs. A typical full run is:
-
-```bash
-python scripts/run_suite.py configs/<suite>.yaml --gpu 0 --repeat 3 --skip-existing
-```
-
-The table gives the command suffix after `python scripts/run_suite.py`.
-Select a specific engine or workload using `--engines TAG ...` and
-`--only SUBSTRING ...`. Run smoke first. Use `--out` with a separate root
-when testing on a new GPU, or with an appropriate distinct suite name
-for formal runs. A run completed on one GPU is not a resume target for
-another GPU.
-
-| Suite | Purpose | Command suffix |
+| Suite ID | Workload | Command suffix |
 | --- | --- | --- |
-| smoke | End-to-end validation, 3 questions/workload | `configs/smoke.yaml --gpu 0 --no-wandb` |
-| l4_smoke | Fresh L4 FlashInfer BF16 smoke, 3 questions/workload | `configs/l4_smoke.yaml --gpu 0 --no-wandb --skip-existing --out results/smoke_checks` |
-| midterm_latency | GSM8K, 1 job, 50 questions | `configs/midterm_latency.yaml --gpu 0 --repeat 3 --skip-existing` |
-| midterm_throughput | GSM8K, 32 jobs, 300 questions | `configs/midterm_throughput.yaml --gpu 0 --repeat 3 --skip-existing` |
-| midterm_mmlupro | MMLU-Pro, 32 jobs, 300 questions | `configs/midterm_mmlupro.yaml --gpu 0 --repeat 3 --skip-existing` |
-| midterm_scaling | Agent/round scaling at 32 jobs | `configs/midterm_scaling.yaml --gpu 0 --repeat 3 --skip-existing` |
-| midterm_fp8kv | FP8 KV and FlashInfer BF16, full/11 GiB KV | `configs/midterm_fp8kv.yaml --gpu 0 --repeat 3 --skip-existing` |
-| midterm_profile | Nsight dense-debate profiles | See profiling commands below |
-| final_openloop_smoke | Open-loop smoke before full B experiments | `configs/final_openloop_smoke.yaml --gpu 0 --no-wandb` |
-| final_openloop | Open-loop goodput/energy, full KV | `configs/final_openloop.yaml --gpu 0 --repeat 3 --skip-existing` |
-| final_openloop_kv11g | Open-loop goodput/energy, 11 GiB KV | `configs/final_openloop_kv11g.yaml --gpu 0 --repeat 3 --skip-existing` |
-| final_openloop_baseline | Open-loop baseline controls | `configs/final_openloop_baseline.yaml --gpu 0 --repeat 3 --skip-existing` |
-| final_t1_scaling | T1 scaling comparison | `configs/final_t1_scaling.yaml --gpu 0 --repeat 3 --skip-existing` |
-| final_e2_quorum | E2 quorum scheduling | `configs/final_e2_quorum.yaml --gpu 0 --repeat 3 --skip-existing` |
-| final_t3_profile | FA2/FlashInfer BF16/FlashInfer FP8 profiling | See profiling commands below |
+| `smoke` | End-to-end, 3 questions per workload | `configs/smoke.yaml --gpu 0 --no-wandb --out "$SMOKE_RUNS"` |
+| `midterm_latency` | GSM8K, one job, 50 questions | `configs/midterm_latency.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `midterm_throughput` | GSM8K, 32 concurrent jobs, 300 questions | `configs/midterm_throughput.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `midterm_mmlupro` | MMLU-Pro, 32 concurrent jobs, 300 questions | `configs/midterm_mmlupro.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `midterm_scaling` | 32-job agent and round scaling | `configs/midterm_scaling.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `midterm_fp8kv` | FP8 and FlashInfer/BF16, full and 11 GiB KV | `configs/midterm_fp8kv.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `midterm_profile` | Nsight dense-debate captures | `configs/midterm_profile.yaml`, see profiling commands below |
+| `final_openloop_smoke` | B open-loop setup check | `configs/final_openloop_smoke.yaml --gpu 0 --no-wandb --out "$SMOKE_RUNS"` |
+| `final_openloop` | B full-KV open-loop ladder | `configs/final_openloop.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `final_openloop` | B 11 GiB open-loop ladder | `configs/final_openloop_kv11g.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `final_openloop` | B sequential baseline controls | `configs/final_openloop_baseline.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `final_openloop` | B full-KV higher-rate extension | `configs/final_openloop_ext.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `final_openloop` | B 11 GiB higher-rate extension | `configs/final_openloop_ext_kv11g.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `final_t1_scaling` | E1 single-job T1 scaling | `configs/final_t1_scaling.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `final_e2_quorum` | E2 MoA quorum | `configs/final_e2_quorum.yaml --gpu 0 --repeat 3 --skip-existing --out "$A100_RUNS"` |
+| `final_t3_profile` | D1 backend and KV dtype profiles | `configs/final_d1_t3_profile.yaml`, see profiling commands below |
 
-Profiling: install Nsight Systems (`nsys --version`) and give each capture
-its own output path. For the midpoint profiles:
+The five B benchmark YAMLs target the same `final_openloop` suite ID.
+The recorded 105-run sweep consists of 75 full-KV and 30 capped runs.
+The baseline and higher-rate YAMLs are additional experiment definitions.
+
+### L4
+
+| Suite ID | Workload | Command suffix |
+| --- | --- | --- |
+| `final_t3_l4_smoke` | D3 setup, FA2 and FlashInfer BF16 | `configs/final_d3_l4_smoke.yaml --gpu 0 --repeat 1 --no-wandb --out "$SMOKE_RUNS"` |
+| `l4_smoke` | Supplementary multi-topology FlashInfer check | `configs/l4_smoke.yaml --gpu 0 --no-wandb --out "$SMOKE_RUNS"` |
+| `final_t3_l4_latency` | D3 FA2 BF16, one job, 20 questions | `configs/final_d3_l4_latency.yaml --gpu 0 --repeat 3 --skip-existing --out "$L4_RUNS"` |
+| `final_t3_l4_throughput` | D3 FA2/FlashInfer BF16, 32 jobs, 150 questions | `configs/final_d3_l4_throughput.yaml --gpu 0 --repeat 3 --skip-existing --out "$L4_RUNS"` |
+| `final_t3_l4_fp8` | D4 FlashInfer FP8 KV, 32 jobs, 150 questions | `configs/final_d4_l4_fp8.yaml --gpu 0 --repeat 3 --skip-existing --out "$L4_RUNS"` |
+
+### Nsight profiles
+
+Use one engine and one workload per capture. Confirm `nsys --version`
+and use unique output prefixes. Keep profile runs separate from non-profile
+timing results.
 
 ```bash
 mkdir -p results/profiles
-python scripts/run_suite.py configs/midterm_profile.yaml --gpu 0 --only sequential --nsys-output results/profiles/dense_seq
-python scripts/run_suite.py configs/midterm_profile.yaml --gpu 0 --only dag-baseline-C1-q2 --nsys-output results/profiles/dense_dag_c1
-python scripts/run_suite.py configs/midterm_profile.yaml --gpu 0 --only dag-baseline-C32-q32 --nsys-output results/profiles/dense_dag_c32
-```
-
-For D1, isolate the backend and KV dtype:
-
-```bash
+python scripts/run_suite.py configs/midterm_profile.yaml --gpu 0 \
+    --only sequential --nsys-output results/profiles/dense_seq \
+    --out "$A100_RUNS"
+python scripts/run_suite.py configs/midterm_profile.yaml --gpu 0 \
+    --only dag-baseline-C1-q2 --nsys-output results/profiles/dense_dag_c1 \
+    --out "$A100_RUNS"
+python scripts/run_suite.py configs/midterm_profile.yaml --gpu 0 \
+    --only dag-baseline-C32-q32 --nsys-output results/profiles/dense_dag_c32 \
+    --out "$A100_RUNS"
 for engine in fa2_bf16 flashinfer_bf16 flashinfer_fp8; do
-    python scripts/run_suite.py configs/final_t3_profile.yaml --gpu 0 --engines "$engine" --nsys-output "results/profiles/t3_${engine}"
+    python scripts/run_suite.py configs/final_d1_t3_profile.yaml --gpu 0 \
+        --engines "$engine" --nsys-output "results/profiles/t3_${engine}" \
+        --out "$A100_RUNS"
 done
 ```
 
-Use `scripts/nsys_summary.py` with each `.nsys-rep:run_directory` pair to
-summarize the captured kernels against the corresponding measured run.
-Profiling increases overhead; do not mix profile runs with ordinary
-throughput results.
+Use `scripts/nsys_summary.py` with a `.nsys-rep:run_directory` pair to
+summarize a new capture. The recorded D1 kernel summary is in
+`results/tables/final_t3_profile/nsys_summary.json`.
 
-Beyond the proposed smoke configuration, a formal L4 benchmark suite is
-not present in the inspected main commit. The module D
-owner should supply the L4-specific configuration and runs before its
-results are incorporated into the cross-platform analysis.
+## Measured GPU time reference
 
-## 5. GPU time reference
+These are measured minutes per run from `summary.json`'s `makespan_s` on
+the source commit above. They include the measured workload, with server
+startup and warmup accounted for separately. The ranges reflect multiple
+topologies, settings and seeds within each row.
 
-Approximate *measured A100 minutes per run* from the team midpoint plan,
-excluding an additional 3–5 minutes of server startup/warmup per engine.
-These times are not guarantees for a different seed, backend or GPU.
+| GPU and condition | Runs | Median minutes | Range (minutes) |
+| --- | ---: | ---: | ---: |
+| A100 GSM8K, one job, 50 questions, default backend, APC on | 30 | 7.31 | 2.13–29.45 |
+| A100 GSM8K, 32 jobs, 300 questions, default backend, APC on | 27 | 12.83 | 1.28–26.14 |
+| A100 GSM8K, 32 jobs, 300 questions, FlashInfer BF16, full KV | 15 | 7.30 | 1.16–14.21 |
+| A100 GSM8K, 32 jobs, 300 questions, FlashInfer BF16, 11 GiB | 15 | 9.53 | 1.15–20.91 |
+| A100 B open-loop, FlashInfer BF16, full KV | 75 | 6.43 | 0.90–17.69 |
+| A100 B open-loop, FlashInfer BF16, 11 GiB | 30 | 9.58 | 6.77–14.50 |
+| L4 D3 FA2 BF16, one job, 20 questions | 12 | 16.27 | 3.99–55.55 |
+| L4 D3 FA2 BF16, 32 jobs, 150 questions | 15 | 25.58 | 2.64–52.05 |
+| L4 D3 FlashInfer BF16, 32 jobs, 150 questions | 15 | 18.52 | 2.58–46.23 |
 
-| Condition | SC | Dense MAD | Sparse MAD | MoA |
-| --- | ---: | ---: | ---: | ---: |
-| GSM8K 50, 1 job, baseline | 11 | 29 | 28 | 24 |
-| GSM8K 50, 1 job, T1 | 2 | 7 (T2: 7) | 6 | 6 |
-| GSM8K 300, 32 jobs, FA2 baseline | 3 | 26 | 16 | 13 |
-| GSM8K 300, 32 jobs, FA2 T1 | 1 | 22 (T2: 13) | 10 | 7 |
-| GSM8K 300, 32 jobs, FlashInfer T1 | 1 | 14 (T2: 8) | 7 | 5 |
-| MMLU-Pro 300, 32 jobs, FA2 T1 | 0.5 | 4 (T2: 2.5) | 2.4 | 1.7 |
+For planning, allow extra time for starting and warming the server. Check
+the question count and arrival-rate settings for open-loop runs. Compare
+A100 and L4 only using the stated workloads and measurement windows.
 
-Compute budget for repeated runs is approximately time per run times
-workload/engine/seed count plus startup and warmup. For open-loop runs,
-lower arrival rates lengthen the run: the arrival span alone is roughly
-(number of questions − 1) / arrival rate for a Poisson process in expectation.
-The team plan estimates about 30 A100 hours for B, 5 for C, 1 for D1/D2,
-10 for E and 20 L4 hours for D3. These are planning estimates rather than
-measured final totals. L4 was estimated to be 3–6 times slower at 32 jobs,
-and about 5 times slower in decode-heavy single-job workloads; update
-these estimates only after measuring on a real L4.
+## Troubleshooting and provenance
 
-## 6. Troubleshooting and provenance
-
-- CUDA unavailable: verify the driver, GPU attachment, and PyTorch CUDA
-  availability before starting vLLM.
-- OOM during startup or cache allocation: keep the L4 smoke workload
-  small, check other GPU processes and the server log. Do not silently
-  alter the formal experiment's cache, model, backend or batch settings.
-- Missing model/data in offline mode: download the exact pinned revisions
-  before setting `HF_HUB_OFFLINE=1`. Check disk space and HF cache paths.
-- No new records with `--skip-existing`: check the selected suite/engine,
-  workload filter and output directory for existing summary files.
-- Missing seeds: use the available or preview figure mode; complete the
-  recorded runs before claiming a full three-seed figure.
-- Record commit, GPU name, driver, library versions, suite, engine,
-  workload and seed alongside results. Keep official runs under the
-  appropriate `results/runs/<suite>/<engine>/<workload>/` hierarchy and
-  upload to the agreed W&B project. Never merge A100 and L4 records under
-  the same path or report them as the same hardware condition.
+- **CUDA unavailable:** check GPU attachment, `nvidia-smi`, and PyTorch
+  CUDA availability. Check server logs for any startup or backend failure.
+- **Offline model/data errors:** populate the cache at the pinned revisions
+  before setting `HF_HUB_OFFLINE=1`.
+- **A resumed run is skipped:** check the resolved suite ID, engine tag, seed
+  and output root for the existing summary file.
+- **Figure seed validation fails:** confirm the source commit and required
+  runs. The preview option can show an incomplete snapshot.
+- **Saving experiment results:** preserve the suite/engine/workload paths and
+  commit provenance. Use the team W&B project for official runs and
+  `--no-wandb` for installation checks.
