@@ -66,6 +66,21 @@ def shared_suffix(q: Question, agent_idx: int) -> str:
             f"{agent_idx + 1} above; the others come from other agents." + _closing(q))
 
 
+def revision_suffix(q: Question, agent_idx: int, round_idx: int, concise: bool = False) -> str:
+    """Keep the revision instruction in the agent-specific final message."""
+    noun = "solution" if q.dataset == "gsm8k" else "answer"
+    agent = agent_idx + 1
+    suffix = (
+        f"You are Agent {agent}. In Round {round_idx}, the {noun} labeled Agent {agent} "
+        f"is your own previous {noun}. Review it against the other agents' {noun}s. "
+        "Revise errors and retain reasoning that is already correct. "
+        "Return a complete final answer that can be graded independently."
+    )
+    if concise:
+        suffix += " Be concise: avoid repeating reasoning that is unnecessary for the final answer."
+    return suffix + _closing(q)
+
+
 # --------------------------------------------------------------- MoA
 MOA_SYSTEM = ("You have been provided with a set of responses from various open-source models to the latest "
               "user query. Your task is to synthesize these responses into a single, high-quality response. "

@@ -213,7 +213,7 @@ python scripts/stats.py comparisons.csv --margin-pp 3 --out-dir results/tables/s
   its intervals are fractions, while `--margin-pp` is in percentage points.
 - Include every comparison in the relevant family in the same invocation.
   Holm adjustment is separate for McNemar and TOST within each of T1, T2,
-  FlashInfer, FP8, and Quorum.
+  FlashInfer, FP8, Quorum, and Routing (sparse ring vs random).
 
 ## GPU time cost model
 
@@ -325,6 +325,36 @@ docs/           plan, team split
 * **Phases of a job.** "Prefill" is time when at least one call of the job
   waits for its first token (includes queueing), "decode" is time when only
   decoding calls are in flight, and "idle" is time with no call in flight.
+
+## Module C: cache-aware prompt layout
+
+Read the [technical blog](docs/technical_blog.md) and the [lab A100 request](docs/module_c_run_request.md). If the lab is unavailable, use the [Colab guide](docs/module_c_colab.md) and [notebook](notebooks/module_c_colab.ipynb).
+
+See [Module C experiments and reproduction](docs/module_c.md) for matched T2
+accuracy comparisons, cache statistics, offline prefix checking and the new
+revision-layout and ring/random experiment configurations.
+
+## Benchmark your own multi-agent workflow
+
+Install the GPU environment above and run the smoke suite. Inspect
+`mas/topologies.py` for the topology interface (`nodes`, `messages` and
+`final_outputs`) and register a new topology in `build_topology`. Use
+`mas/prompts.py` for prompt construction and copy a YAML suite from
+`configs/`, replacing its workload topology and settings with your own.
+Keep the dataset, GPU, backend, cache precision and sampling settings matched
+when comparing variants.
+
+```bash
+python scripts/run_suite.py configs/smoke.yaml --gpu 0
+# Replace your_suite with the suite you created.
+python scripts/run_suite.py configs/your_suite.yaml --gpu 0 --repeat 3 --skip-existing
+python scripts/analyze.py
+```
+
+Saved records support CPU-only analysis using `requirements-analysis.txt`.
+Compare GPU-seconds per question, latency, answer quality, prompt/output
+tokens, cache reuse, preemptions and energy under the same workload. See
+the paired statistics section for comparisons on identical questions.
 
 ## Team
 

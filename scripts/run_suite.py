@@ -174,7 +174,8 @@ def main():
     ap.add_argument("--nsys-output", default=None, help="launch the server under nsys (CUDA profiler range)")
     args = ap.parse_args()
 
-    spec = yaml.safe_load(open(args.suite))
+    with open(args.suite, encoding="utf-8") as handle:
+        spec = yaml.safe_load(handle)
     suite = spec["suite"]
     base_engine = spec["engine"]
     sampling = spec["sampling"]

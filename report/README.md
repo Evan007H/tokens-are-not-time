@@ -17,10 +17,7 @@ cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error final_main.tex
 ```
 
-Without latexmk, run `pdflatex final_main.tex`. Once citations are added,
-change `\finalreferencesfalse` to `\finalreferencestrue` in `final_main.tex`
-and run pdfLaTeX, BibTeX, then pdfLaTeX twice. Until then, the template uses a
-reference placeholder and compiles without an empty bibliography.
+Without latexmk, run pdfLaTeX, BibTeX on `final_main`, then pdfLaTeX twice.
 
 Replace gray bracketed placeholders with final text. IEEEtran controls fonts,
 abstract style, columns, and headings; do not manually enlarge the abstract.

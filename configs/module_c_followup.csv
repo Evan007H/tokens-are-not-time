@@ -1,0 +1,7 @@
+label,family,baseline,variant
+shared vs baseline,T2,results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s[012],results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s[012]
+shared_revision vs baseline,T2,results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s[012],results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared_revision-C32-q300-s[012]
+shared_revision_concise vs baseline,T2,results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s[012],results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared_revision_concise-C32-q300-s[012]
+shared_revision vs shared,T2,results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s[012],results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared_revision-C32-q300-s[012]
+shared_revision_concise vs shared,T2,results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s[012],results/runs/final_c2_layouts/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared_revision_concise-C32-q300-s[012]
+random vs ring,Routing,results/runs/final_c3_routing/apc_on_flashinfer_bf16_kv11g/gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s[012],results/runs/final_c3_routing/apc_on_flashinfer_bf16_kv11g/gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s[012]-random
