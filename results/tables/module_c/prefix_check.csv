@@ -1,0 +1,17 @@
+dataset,round,layout,common_prefix_tokens,min_prompt_tokens,max_prompt_tokens
+gsm8k,2,baseline,62,252,252
+gsm8k,2,shared,198,286,286
+gsm8k,2,shared_revision,198,314,314
+gsm8k,2,shared_revision_concise,198,328,328
+gsm8k,3,baseline,62,448,448
+gsm8k,3,shared,336,424,424
+gsm8k,3,shared_revision,336,452,452
+gsm8k,3,shared_revision_concise,336,466,466
+mmlu_pro,2,baseline,76,244,244
+mmlu_pro,2,shared,212,278,278
+mmlu_pro,2,shared_revision,212,306,306
+mmlu_pro,2,shared_revision_concise,212,320,320
+mmlu_pro,3,baseline,76,418,418
+mmlu_pro,3,shared,350,416,416
+mmlu_pro,3,shared_revision,350,444,444
+mmlu_pro,3,shared_revision_concise,350,458,458

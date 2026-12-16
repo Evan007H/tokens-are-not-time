@@ -14,6 +14,7 @@ from . import prompts
 from .data import Question, majority_vote, parse_answer
 
 Key = tuple[int, int]  # (round or layer, agent)
+SHARED_LAYOUTS = ("shared", "shared_revision", "shared_revision_concise")
 
 
 @dataclass
@@ -75,6 +76,8 @@ class Debate(Topology):
     layout="shared": cache-aware layout (T2). Shared content first (question, then
         every finished round's answers in fixed agent order); the agent-specific
         instruction comes last. Only meaningful for dense debate.
+    The shared_revision and shared_revision_concise layouts keep this prefix
+    and explicitly ask each agent to revise its own most recent answer.
     """
 
     def __init__(self, n_agents, rounds, sparse=False, degree=2, routing="ring", layout="baseline"):
@@ -84,7 +87,9 @@ class Debate(Topology):
         self.routing = routing
         self.layout = layout
         self.name = "sparse_mad" if sparse else "dense_mad"
-        if layout == "shared" and sparse:
+        if layout not in ("baseline", *SHARED_LAYOUTS):
+            raise ValueError(f"unknown debate layout {layout}")
+        if layout in SHARED_LAYOUTS and sparse:
             raise ValueError("shared layout needs every agent to see the same answers (dense debate)")
         if sparse and degree >= n_agents - 1:
             raise ValueError("sparse debate needs degree < n_agents - 1")
@@ -112,12 +117,16 @@ class Debate(Topology):
 
     def messages(self, q, node, out):
         r, i = node.round, node.agent
-        if self.layout == "shared" and r > 0:
+        if self.layout in SHARED_LAYOUTS and r > 0:
             msgs = [{"role": "user", "content": prompts.question_prompt(q)}]
             for k in range(r):
                 block = prompts.shared_round_block(q, k, [out[(k, j)] for j in range(self.n)])
                 msgs.append({"role": "user", "content": block})
-            msgs.append({"role": "user", "content": prompts.shared_suffix(q, i)})
+            if self.layout == "shared":
+                suffix = prompts.shared_suffix(q, i)
+            else:
+                suffix = prompts.revision_suffix(q, i, r, concise=self.layout == "shared_revision_concise")
+            msgs.append({"role": "user", "content": suffix})
             return msgs
         msgs = [{"role": "user", "content": prompts.question_prompt(q)}]
         for k in range(1, r + 1):

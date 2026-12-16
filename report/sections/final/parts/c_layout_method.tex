@@ -1,0 +1,19 @@
+% Module C: cache-aware context layout and quality validation.
+In the original dense MAD layout, each agent retains its own conversation
+and receives its peers' answers in a new user turn. Different histories
+cause the prompts to diverge early. T2 instead places the common question
+and the complete answers of each finished round in fixed agent order, with
+an agent-specific instruction as the last user message. This allows vLLM
+automatic prefix caching to reuse identical KV blocks across agents.
+The DAG, sampling settings and majority-vote grading are held fixed when
+comparing layouts.
+
+Longer outputs under T2 motivate testing whether explicit revision cues help. We implement two candidate extensions: an explicit
+revision instruction identifying the agent's most recent answer, and the
+same instruction with a concise-answer request. Both change only the
+agent-specific suffix. The existing baseline and T2 layouts are retained as
+controls. With the pinned Qwen tokenizer and controlled histories, all three shared
+layouts retained identical common token prefixes across six agents in rounds
+2 and 3 (198 and 336 tokens on a GSM8K-style example, 212 and 350 on an
+MMLU-Pro-style example). These checks do not measure server cache hits.
+GPU validation of the variants is pending.

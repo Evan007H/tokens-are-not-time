@@ -3,7 +3,7 @@
 The final-report source is `final_main.tex`. The default `main.tex` forwards to
 it, so either main document compiles the final template. Sections live in
 `sections/final/`. Older midpoint sections, figures, and tables remain on disk
-but are not included. The template contains headings and placeholders only.
+but are not included. Gray placeholders mark unfinished sections.
 
 ## Open and compile
 
@@ -17,10 +17,7 @@ cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error final_main.tex
 ```
 
-Without latexmk, run `pdflatex final_main.tex`. Once citations are added,
-change `\finalreferencesfalse` to `\finalreferencestrue` in `final_main.tex`
-and run pdfLaTeX, BibTeX, then pdfLaTeX twice. Until then, the template uses a
-reference placeholder and compiles without an empty bibliography.
+Without latexmk, run pdfLaTeX, BibTeX on `final_main`, then pdfLaTeX twice.
 
 Replace gray bracketed placeholders with final text. IEEEtran controls fonts,
 abstract style, columns, and headings; do not manually enlarge the abstract.

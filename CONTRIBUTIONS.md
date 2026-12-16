@@ -59,3 +59,21 @@ tracking and W&B.**
 - **Presentation.** Created `report/figures/e3_timeline.gif` for the T1 demo.
   Both traces advance on the same clock so the audience can see which
   calls overlap and when each round finishes.
+
+## Zixuan Lu (zl3796)
+
+**Module C: cache-aware layout, quality validation and prefix-cache analysis.
+Shared duty: technical blog.**
+
+- C1: prepared matched three-seed GSM8K and MMLU-Pro T2 comparisons and
+  exploratory accuracy-equivalence analysis using the existing statistics tool.
+- C2: implemented two opt-in revision-aware layouts in `mas/prompts.py` and
+  `mas/topologies.py`, added the CPU prefix-check script, regression checks,
+  and matched A100 experiment configuration. Verified prefixes with the pinned
+  Qwen tokenizer and prepared a resumable Colab workflow. GPU results pending.
+- C3: analyzed saved 11 GiB BF16 FlashInfer records and prepared the
+  matched ring/random routing configuration; routing results pending.
+- Report: prepared the T2 methodology, results, accuracy table and cache figure
+  from recorded runs.
+- Shared duty: prepared a technical blog draft and README reuse instructions.
+  Publication pending team review.

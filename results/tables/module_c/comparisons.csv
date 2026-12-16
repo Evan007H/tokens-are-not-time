@@ -1,0 +1,10 @@
+label,family,baseline,variant
+gsm8k apc_on,T2,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+gsm8k apc_off,T2,results/runs/midterm_throughput/apc_off/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_off/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+gsm8k apc_on_kv11g,T2,results/runs/midterm_throughput/apc_on_kv11g/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on_kv11g/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+mmlu_pro apc_on,T2,results/runs/midterm_mmlupro/apc_on/mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_mmlupro/apc_on/mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s*
+mmlu_pro apc_off,T2,results/runs/midterm_mmlupro/apc_off/mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_mmlupro/apc_off/mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s*
+gsm8k apc_on_flashinfer_bf16,T2,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+gsm8k apc_on_flashinfer_bf16_kv11g,T2,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16_kv11g/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16_kv11g/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+gsm8k apc_on_fp8kv,T2,results/runs/midterm_fp8kv/apc_on_fp8kv/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_fp8kv/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+gsm8k apc_on_fp8kv_kv11g,T2,results/runs/midterm_fp8kv/apc_on_fp8kv_kv11g/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_fp8kv_kv11g/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
