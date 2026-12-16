@@ -1,0 +1,49 @@
+condition_id,dataset,n_topologies,method,kendall_tau,measured_order,estimated_order
+06948c6373a243692361cd1e72d1e841c2c207165ac9089346fa6d68facd8fab,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+06948c6373a243692361cd1e72d1e841c2c207165ac9089346fa6d68facd8fab,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+06948c6373a243692361cd1e72d1e841c2c207165ac9089346fa6d68facd8fab,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+12aa97a5f3cbcbd726c0624e4007455fc7c8122beca7d490e512d9c3d9068e78,gsm8k,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+12aa97a5f3cbcbd726c0624e4007455fc7c8122beca7d490e512d9c3d9068e78,gsm8k,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+12aa97a5f3cbcbd726c0624e4007455fc7c8122beca7d490e512d9c3d9068e78,gsm8k,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+1893055fcf5d665604760162e7651d001f7404b64d951b9b8342fcff274bf774,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+1893055fcf5d665604760162e7651d001f7404b64d951b9b8342fcff274bf774,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+1893055fcf5d665604760162e7651d001f7404b64d951b9b8342fcff274bf774,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+36dbff947810351f468f634cf64f49595bda475400cef2a5b94699f7d83d67bc,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+36dbff947810351f468f634cf64f49595bda475400cef2a5b94699f7d83d67bc,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+36dbff947810351f468f634cf64f49595bda475400cef2a5b94699f7d83d67bc,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+5f999b25b4f15f2c1fec77be25768a2305bc3c39ac10dbde638f63c5323cf808,gsm8k,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+5f999b25b4f15f2c1fec77be25768a2305bc3c39ac10dbde638f63c5323cf808,gsm8k,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+5f999b25b4f15f2c1fec77be25768a2305bc3c39ac10dbde638f63c5323cf808,gsm8k,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+7cf9be8be0a1f3f91f34e6c16938399a5defe3e6da071a8ed26810586ff91ed9,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7cf9be8be0a1f3f91f34e6c16938399a5defe3e6da071a8ed26810586ff91ed9,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+7cf9be8be0a1f3f91f34e6c16938399a5defe3e6da071a8ed26810586ff91ed9,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+8115d7ee58501e3f889bac71373c4f0a1c5c32ea325497c6cc40edaa37341cba,gsm8k,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+8115d7ee58501e3f889bac71373c4f0a1c5c32ea325497c6cc40edaa37341cba,gsm8k,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+8115d7ee58501e3f889bac71373c4f0a1c5c32ea325497c6cc40edaa37341cba,gsm8k,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+92080c7ad629f8a1c53c51584f9b4ae214b06b5e6c4063f694ef92f46778b7a7,mmlu_pro,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+92080c7ad629f8a1c53c51584f9b4ae214b06b5e6c4063f694ef92f46778b7a7,mmlu_pro,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+92080c7ad629f8a1c53c51584f9b4ae214b06b5e6c4063f694ef92f46778b7a7,mmlu_pro,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+98f5c130796db6487e2964bb2ab8f53eeb820d7e365125d6cfd1d984935b3f97,mmlu_pro,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+98f5c130796db6487e2964bb2ab8f53eeb820d7e365125d6cfd1d984935b3f97,mmlu_pro,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+98f5c130796db6487e2964bb2ab8f53eeb820d7e365125d6cfd1d984935b3f97,mmlu_pro,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+9d9093b5c364d21bcdd384f61c54a9ac6bf71a1164858e62fa6ebb634d85acb0,gsm8k,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+9d9093b5c364d21bcdd384f61c54a9ac6bf71a1164858e62fa6ebb634d85acb0,gsm8k,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+9d9093b5c364d21bcdd384f61c54a9ac6bf71a1164858e62fa6ebb634d85acb0,gsm8k,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+ac2a887330ec04109b19862257e3b1c8c16cfc4faebeef77c72f8c490fad2859,mmlu_pro,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+ac2a887330ec04109b19862257e3b1c8c16cfc4faebeef77c72f8c490fad2859,mmlu_pro,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+ac2a887330ec04109b19862257e3b1c8c16cfc4faebeef77c72f8c490fad2859,mmlu_pro,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+ad5756900b3255bcc2d8aa214fd86ec22bfa1ae3b5f00f17ba3408c61e468914,mmlu_pro,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+ad5756900b3255bcc2d8aa214fd86ec22bfa1ae3b5f00f17ba3408c61e468914,mmlu_pro,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+ad5756900b3255bcc2d8aa214fd86ec22bfa1ae3b5f00f17ba3408c61e468914,mmlu_pro,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+b906a8bbc9b008786491af0bc936dd33028912e83866405862b87d82597a5890,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+b906a8bbc9b008786491af0bc936dd33028912e83866405862b87d82597a5890,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+b906a8bbc9b008786491af0bc936dd33028912e83866405862b87d82597a5890,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+c64f831d70c95612fdc82dbc4a4c3a5d244ed461eae2cccb12a90c29f04069bb,gsm8k,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+c64f831d70c95612fdc82dbc4a4c3a5d244ed461eae2cccb12a90c29f04069bb,gsm8k,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+c64f831d70c95612fdc82dbc4a4c3a5d244ed461eae2cccb12a90c29f04069bb,gsm8k,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+e5d0ab36d97956dd2bf4ae085b2d8f4e55041d3b5457bf32c57af5ee089005f5,gsm8k,2,cost_model,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+e5d0ab36d97956dd2bf4ae085b2d8f4e55041d3b5457bf32c57af5ee089005f5,gsm8k,2,total_tokens,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+e5d0ab36d97956dd2bf4ae085b2d8f4e55041d3b5457bf32c57af5ee089005f5,gsm8k,2,api_price,1.0,sparse_mad < dense_mad,sparse_mad < dense_mad
+fd5740022bc8e93b1cb38fa4e353c9a8db4c75a388f9e4e186a85233490ae07e,gsm8k,3,cost_model,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+fd5740022bc8e93b1cb38fa4e353c9a8db4c75a388f9e4e186a85233490ae07e,gsm8k,3,total_tokens,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad
+fd5740022bc8e93b1cb38fa4e353c9a8db4c75a388f9e4e186a85233490ae07e,gsm8k,3,api_price,1.0,moa < sparse_mad < dense_mad,moa < sparse_mad < dense_mad

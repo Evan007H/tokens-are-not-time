@@ -1,0 +1,18 @@
+label,family,baseline,variant
+FI GSM8K Dense C32,FlashInfer,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*
+FI GSM8K Dense C32 T2,FlashInfer,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+FI GSM8K MoA C32,FlashInfer,results/runs/midterm_throughput/apc_on/gsm8k-moa-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-moa-N6R3-dag-baseline-C32-q300-s*
+FI GSM8K SC C32,FlashInfer,results/runs/midterm_throughput/apc_on/gsm8k-sc-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-sc-N6R3-dag-baseline-C32-q300-s*
+FI GSM8K Sparse C32,FlashInfer,results/runs/midterm_throughput/apc_on/gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s*
+T1 GSM8K Dense C1,T1,results/runs/midterm_latency/apc_on/gsm8k-dense_mad-N6R3-sequential-baseline-C1-q50-s*,results/runs/midterm_latency/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s*
+T1 GSM8K Dense C32,T1,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-sequential-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*
+T1 GSM8K MoA C1,T1,results/runs/midterm_latency/apc_on/gsm8k-moa-N6R3-sequential-baseline-C1-q50-s*,results/runs/midterm_latency/apc_on/gsm8k-moa-N6R3-dag-baseline-C1-q50-s*
+T1 GSM8K MoA C32,T1,results/runs/midterm_throughput/apc_on/gsm8k-moa-N6R3-sequential-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-moa-N6R3-dag-baseline-C32-q300-s*
+T1 GSM8K SC C1,T1,results/runs/midterm_latency/apc_on/gsm8k-sc-N6R3-sequential-baseline-C1-q50-s*,results/runs/midterm_latency/apc_on/gsm8k-sc-N6R3-dag-baseline-C1-q50-s*
+T1 GSM8K SC C32,T1,results/runs/midterm_throughput/apc_on/gsm8k-sc-N6R3-sequential-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-sc-N6R3-dag-baseline-C32-q300-s*
+T1 GSM8K Sparse C1,T1,results/runs/midterm_latency/apc_on/gsm8k-sparse_mad-N6R3-sequential-baseline-C1-q50-s*,results/runs/midterm_latency/apc_on/gsm8k-sparse_mad-N6R3-dag-baseline-C1-q50-s*
+T1 GSM8K Sparse C32,T1,results/runs/midterm_throughput/apc_on/gsm8k-sparse_mad-N6R3-sequential-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-sparse_mad-N6R3-dag-baseline-C32-q300-s*
+T2 GSM8K Dense C1 FA2,T2,results/runs/midterm_latency/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C1-q50-s*,results/runs/midterm_latency/apc_on/gsm8k-dense_mad-N6R3-dag-shared-C1-q50-s*
+T2 GSM8K Dense C32 FA2,T2,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_throughput/apc_on/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+T2 GSM8K Dense C32 FI,T2,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_fp8kv/apc_on_flashinfer_bf16/gsm8k-dense_mad-N6R3-dag-shared-C32-q300-s*
+T2 MMLU-Pro Dense C32 FA2,T2,results/runs/midterm_mmlupro/apc_on/mmlu_pro-dense_mad-N6R3-dag-baseline-C32-q300-s*,results/runs/midterm_mmlupro/apc_on/mmlu_pro-dense_mad-N6R3-dag-shared-C32-q300-s*

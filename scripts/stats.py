@@ -15,7 +15,7 @@ from scipy.stats import t
 from analyze import load_jobs, mcnemar
 
 
-FAMILIES = {"T1", "T2", "FlashInfer", "FP8", "Quorum"}
+FAMILIES = {"T1", "T2", "FlashInfer", "FP8", "Quorum", "Routing"}
 N_SEEDS = 3
 BACKEND_LOG = re.compile(r"Using (\w+) attention backend")
 # When a config leaves attention_backend unset, vLLM picks one at startup. These are
@@ -115,12 +115,16 @@ def compare(spec, root, margin, draws, rng):
     engine_keys = (set(base_config["engine"]) | set(var_config["engine"])) - {"tag"}
     engine_changes = {k for k in engine_keys
                       if base_config["engine"].get(k) != var_config["engine"].get(k)}
-    expected_changes = {"T1": {"dispatch"}, "T2": {"layout"},
+    expected_changes = {"T1": {"dispatch"}, "T2": {"layout"}, "Routing": {"routing"},
                         "FlashInfer": {"attention_backend"}, "FP8": {"kv_cache_dtype"},
                         "Quorum": {"dispatch", "quorum_k"}}[family]
     if run_changes | engine_changes != expected_changes:
         raise ValueError(f"{family}: expected changes {sorted(expected_changes)}, "
                          f"found {sorted(run_changes | engine_changes)}")
+    if family == "Routing" and (
+            base_config["topology"] != "sparse_mad" or base_config.get("routing") != "ring"
+            or var_config.get("routing") != "random" or engine_changes):
+        raise ValueError("Routing requires sparse MAD ring vs random with the same engine")
     if family == "Quorum":
         k = var_config["quorum_k"]
         if (engine_changes or base_config["topology"] != "moa" or base_config["rounds"] != 2

@@ -6,24 +6,12 @@
 \placeholder{A: Cost model, ranking comparisons, and uncertainty.}
 
 \subsection{T1: Scale and dispatch}
-\placeholder{E: T1 results and quality assessment.}
+\input{sections/final/parts/e1_results}
+\input{sections/final/parts/e2_results}
 \input{sections/final/parts/e3_timeline}
-\IfFileExists{figures/e2_quorum.pdf}{%
-  \begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]{figures/e2_quorum.pdf}
-    \caption{MoA quorum aggregation on GSM8K. The left panel shows time to
-      the final answer with one job in flight. The right panel shows GPU-seconds
-      per question at 32 concurrent jobs, including outstanding proposer work.
-      Bars show one sample standard
-      deviation across three seeds.}
-    \label{fig:final-e2-quorum}
-  \end{figure}
-}{}
-\IfFileExists{tables/e2_quorum.tex}{\input{tables/e2_quorum}}{}
 
 \subsection{T2: Layout and prefix cache}
-\placeholder{C: T2 results and quality assessment.}
+\input{sections/final/parts/c_layout_results}
 
 \subsection{T3: Backend and KV-cache trade-offs}
 \input{sections/final/parts/d1_profile_results}

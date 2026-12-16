@@ -1,0 +1,38 @@
+% Regenerate with python scripts/analyze_e1_scaling.py --margin-pp 3.
+\input{tables/e1_scaling}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.49\textwidth]{figures/e1_scaling.pdf}\hfill
+  \includegraphics[width=.49\textwidth]{figures/e1_phases.pdf}
+  \caption{E1 speedup over sequential dispatch (left pair) and share of
+    T1 job time with at least one call waiting for its first token (right
+    pair). Each pair varies agents, then rounds. Points and bars show the
+    mean and one sample SD over three seeds on 30 GSM8K questions at
+    $C=1$ (A100-SXM4-80GB, FlashInfer, BF16 KV).}
+  \label{fig:final-e1-scaling}
+\end{figure*}
+
+\paragraph{More agents expose parallel work (E1)}
+With three rounds, adding agents increased the speedup of T1 in both
+graphs, even as absolute JCT rose (Table~\ref{tab:final-e1-scaling}).
+The largest speedup was \ESparseSpeedup{} with eight agents in sparse
+MAD. The next round began \ESparseOverlap{} before the preceding round
+finished, on average. Sparse prompts also contain fewer responses, so
+the gap between graphs cannot be attributed solely to overlap.
+At six agents, extra rounds lengthened the dependency chain. Speedup
+declined slightly in dense MAD and varied little in sparse MAD.
+
+In dense MAD, more agents raised the share of T1 time waiting
+for a first token and reduced the decode-only share
+(Fig.~\ref{fig:final-e1-scaling}). At eight agents and three rounds,
+decode-only intervals still accounted for \EDenseDecode{} of job time
+and gaps with no call in flight for \EDenseIdle{}. In sparse MAD the
+waiting share peaked at six agents. At six agents, both graphs spent
+the largest share waiting at three rounds and the smallest at two.
+Client idle time remained negligible throughout. Speedup rose through
+eight agents, so the sweep does not locate a plateau. Client timings
+alone cannot identify GPU saturation.
+
+The paired tests detected no significant accuracy difference after
+Holm correction across 30 tests. With only 30 distinct questions,
+the intervals can be wide. We draw no general equivalence conclusion.

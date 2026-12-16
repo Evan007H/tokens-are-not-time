@@ -1,0 +1,38 @@
+suite: final_c3_routing
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  max_model_len: 32768
+  gpu_memory_utilization: 0.9
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+  attention_backend: FLASHINFER
+  kv_cache_dtype: auto
+sampling:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  max_tokens: 1024
+defaults:
+  dataset: gsm8k
+  n_questions: 300
+  n_agents: 6
+  rounds: 3
+  degree: 2
+  concurrency: 32
+  warmup_requests: 20
+  dispatch: dag
+engines:
+- tag: apc_on_flashinfer_bf16_kv11g
+  kv_cache_memory_bytes: 11811160064
+workloads:
+- topology: sparse_mad
+  routing: ring
+  layout: baseline
+- topology: sparse_mad
+  routing: random
+  layout: baseline

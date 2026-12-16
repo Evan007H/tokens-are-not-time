@@ -36,7 +36,7 @@ SERIES = [
 MEASURES = ["total_tok_per_q", "gpu_s_per_q"]
 
 
-def collect_points(runs, panels, preview):
+def collect_points(runs, panels, preview, complete_only=False):
     points, comparisons, incomplete = [], [], []
     for panel_index, (label, suite, engine, dataset, concurrency, n_questions) in enumerate(panels):
         mask = ((runs["suite"] == suite) & (runs["engine"] == engine)
@@ -53,7 +53,7 @@ def collect_points(runs, panels, preview):
                 raise ValueError(f"{label}, {name}: invalid token or GPU time measurements")
             if len(values) != 3:
                 incomplete.append(f"{label}, {name}: found {len(values)} seeds")
-            if values.empty:
+            if values.empty or (complete_only and len(values) != 3):
                 continue
             measured[name] = values
             mean, sd = values.mean(), values.std(ddof=1)
@@ -67,7 +67,12 @@ def collect_points(runs, panels, preview):
                 "gpu_mean": mean.iloc[1], "gpu_sd": sd.iloc[1],
             })
         if len({frozenset(v.index) for v in measured.values()}) > 1 and not preview:
-            incomplete.append(f"{label}: series do not have the same seed IDs")
+            message = f"{label}: series do not have the same seed IDs"
+            if complete_only:
+                raise ValueError(message)
+            incomplete.append(message)
+        if complete_only and len(measured) < 2:
+            raise ValueError(f"{label}: need at least two complete three-seed series")
 
         for left, right in combinations(measured, 2):
             a, b = measured[left].align(measured[right], join="inner", axis=0)
@@ -84,17 +89,17 @@ def collect_points(runs, panels, preview):
                 "rank_reversal": bool(relative.iloc[0] * relative.iloc[1] < 0),
             })
 
-    if incomplete and not preview:
+    if incomplete and not (preview or complete_only):
         raise ValueError("the final figure requires three matched seeds per series:\n  "
                          + "\n  ".join(incomplete))
     if not points:
         raise ValueError("no records match the figure panels")
     for message in incomplete:
-        print(f"Preview: {message}")
+        print(f"{'Excluded' if complete_only else 'Preview'}: {message}")
     return pd.DataFrame(points), pd.DataFrame(comparisons)
 
 
-def plot(points, panels, preview, gpu, agents, rounds):
+def plot(points, panels, preview, gpu, agents, rounds, complete_only=False):
     n_rows = (len(panels) + 1) // 2
     fig, axes = plt.subplots(n_rows, 2, figsize=(7.15, 2.25 * n_rows + 1.05),
                              squeeze=False, sharex=True)
@@ -137,6 +142,9 @@ def plot(points, panels, preview, gpu, agents, rounds):
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.12, 0.898), ncol=5)
     fig.supxlabel("Total tokens / question (thousands)", y=0.094, fontsize=8)
     note = "Error bars show ±1 SD across seeds. Circles use T1; the diamond uses T1+T2."
+    if complete_only:
+        excluded = len(panels) * len(SERIES) - len(points)
+        note += f"\nAvailable subset: {excluded} series with incomplete seed coverage excluded."
     if preview:
         note += "\nPreview: hollow markers have fewer than 3 seeds in this snapshot."
     fig.text(0.13, 0.022, note, fontsize=7, color="#52514e")
@@ -152,7 +160,10 @@ def main():
     parser.add_argument("--gpu", default="NVIDIA A100-SXM4-80GB")
     parser.add_argument("--agents", type=int, default=6)
     parser.add_argument("--rounds", type=int, default=3)
-    parser.add_argument("--preview", action="store_true", help="allow incomplete seed coverage")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--preview", action="store_true", help="allow incomplete seed coverage")
+    mode.add_argument("--complete-only", action="store_true",
+                      help="plot only complete three-seed series; label as available subset")
     args = parser.parse_args()
     try:
         panels = (PANELS if args.panels is None else
@@ -165,17 +176,19 @@ def main():
             raise ValueError(f"no recorded runs found in {args.runs}")
         runs = runs.loc[(runs["gpu"] == args.gpu) & (runs["n_agents"] == args.agents)
                         & (runs["rounds"] == args.rounds)]
-        points, comparisons = collect_points(runs, panels, args.preview)
+        points, comparisons = collect_points(runs, panels, args.preview, args.complete_only)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
 
-    stem = "tokens_vs_gpu_time" + ("_preview" if args.preview else "")
+    stem = "tokens_vs_gpu_time" + ("_preview" if args.preview else
+                                     "_available" if args.complete_only else "")
     args.figure_dir.mkdir(parents=True, exist_ok=True)
     args.table_dir.mkdir(parents=True, exist_ok=True)
     points.to_csv(args.table_dir / f"{stem}_points.csv", index=False)
     comparisons.to_csv(args.table_dir / f"{stem}_rankings.csv", index=False)
     with matplotlib.rc_context({"svg.fonttype": "none", "svg.hashsalt": stem}):
-        fig = plot(points, panels, args.preview, args.gpu, args.agents, args.rounds)
+        fig = plot(points, panels, args.preview, args.gpu, args.agents, args.rounds,
+                   args.complete_only)
         for ext in ("pdf", "png", "svg"):
             metadata = {"Date": None} if ext == "svg" else None
             fig.savefig(args.figure_dir / f"{stem}.{ext}", metadata=metadata, bbox_inches=None)

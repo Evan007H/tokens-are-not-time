@@ -1,0 +1,18 @@
+panel_index,condition,series,topology,optimization,suite,engine,dataset,concurrency,n_questions,n_seeds,seeds,tokens_mean,tokens_sd,gpu_mean,gpu_sd
+0,1 job · default attention,SC,sc,T1,midterm_latency,apc_on,gsm8k,1,50,3,0|1|2,2415.806666666667,43.60307481512439,2.635625524520874,0.10498189022739973
+0,1 job · default attention,MoA,moa,T1,midterm_latency,apc_on,gsm8k,1,50,3,0|1|2,18508.8,383.15024938005655,7.646188583374023,0.22799674008542833
+0,1 job · default attention,Sparse MAD,sparse_mad,T1,midterm_latency,apc_on,gsm8k,1,50,3,0|1|2,23915.02,519.1237667454653,7.490092442830403,0.32334936073578263
+0,1 job · default attention,Dense MAD,dense_mad,T1,midterm_latency,apc_on,gsm8k,1,50,3,0|1|2,39740.346666666665,842.7811137735182,8.445266793568928,0.3656422341526815
+0,1 job · default attention,Dense MAD + T2,dense_mad,T1+T2,midterm_latency,apc_on,gsm8k,1,50,3,0|1|2,42238.87333333333,838.703723691107,8.900744269688923,0.21752410465535682
+1,32 jobs · default attention,SC,sc,T1,midterm_throughput,apc_on,gsm8k,32,300,3,0|1|2,2632.0344444444445,9.130895254472541,0.26155202998055355,0.008786010673804877
+1,32 jobs · default attention,MoA,moa,T1,midterm_throughput,apc_on,gsm8k,32,300,3,0|1|2,20370.546666666665,39.933238591986004,1.352514791753557,0.01403665896553808
+1,32 jobs · default attention,Sparse MAD,sparse_mad,T1,midterm_throughput,apc_on,gsm8k,32,300,3,0|1|2,26276.32777777778,87.22413709858309,2.0255956406063507,0.027368068306284143
+1,32 jobs · default attention,Dense MAD,dense_mad,T1,midterm_throughput,apc_on,gsm8k,32,300,3,0|1|2,43528.36111111111,153.84693310536213,4.360385089715321,0.039732740909436355
+1,32 jobs · default attention,Dense MAD + T2,dense_mad,T1+T2,midterm_throughput,apc_on,gsm8k,32,300,3,0|1|2,46265.14000000001,139.18332239652062,2.564375947051578,0.010666267060928705
+2,32 jobs · FlashInfer,SC,sc,T1,midterm_fp8kv,apc_on_flashinfer_bf16,gsm8k,32,300,3,0|1|2,2637.1188888888887,16.290333307187378,0.24014387157228256,0.013542014456588912
+2,32 jobs · FlashInfer,MoA,moa,T1,midterm_fp8kv,apc_on_flashinfer_bf16,gsm8k,32,300,3,0|1|2,20363.736666666668,92.89970739099994,0.9356881923145718,0.005711238682125272
+2,32 jobs · FlashInfer,Sparse MAD,sparse_mad,T1,midterm_fp8kv,apc_on_flashinfer_bf16,gsm8k,32,300,3,0|1|2,26230.64,132.21371642576045,1.4664156815740796,0.013634332727243029
+2,32 jobs · FlashInfer,Dense MAD,dense_mad,T1,midterm_fp8kv,apc_on_flashinfer_bf16,gsm8k,32,300,3,0|1|2,43597.29888888889,309.2340563631617,2.7415846273634172,0.09394848141992782
+2,32 jobs · FlashInfer,Dense MAD + T2,dense_mad,T1+T2,midterm_fp8kv,apc_on_flashinfer_bf16,gsm8k,32,300,3,0|1|2,46328.891111111116,245.90795365414917,1.552559855779012,0.025090463748973366
+3,"32 jobs · FlashInfer, 11 GiB KV",Sparse MAD,sparse_mad,T1,midterm_fp8kv,apc_on_flashinfer_bf16_kv11g,gsm8k,32,300,3,0|1|2,26301.144444444446,52.357873899341946,2.2571097808414033,0.018495654119829546
+3,"32 jobs · FlashInfer, 11 GiB KV",Dense MAD + T2,dense_mad,T1+T2,midterm_fp8kv,apc_on_flashinfer_bf16_kv11g,gsm8k,32,300,3,0|1|2,46202.22555555555,207.95262284508127,1.9151146835751005,0.021020750698268115

@@ -3,7 +3,7 @@
 The final-report source is `final_main.tex`. The default `main.tex` forwards to
 it, so either main document compiles the final template. Sections live in
 `sections/final/`. Older midpoint sections, figures, and tables remain on disk
-but are not included. The template contains headings and placeholders only.
+but are not included. Gray placeholders mark unfinished sections.
 
 ## Open and compile
 
@@ -17,10 +17,7 @@ cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error final_main.tex
 ```
 
-Without latexmk, run `pdflatex final_main.tex`. Once citations are added,
-change `\finalreferencesfalse` to `\finalreferencestrue` in `final_main.tex`
-and run pdfLaTeX, BibTeX, then pdfLaTeX twice. Until then, the template uses a
-reference placeholder and compiles without an empty bibliography.
+Without latexmk, run pdfLaTeX, BibTeX on `final_main`, then pdfLaTeX twice.
 
 Replace gray bracketed placeholders with final text. IEEEtran controls fonts,
 abstract style, columns, and headings; do not manually enlarge the abstract.
@@ -39,6 +36,23 @@ abstract style, columns, and headings; do not manually enlarge the abstract.
 
 Module letters follow the final division of work, which differs from the older
 `docs/team_plan.md`. Only completed, verified findings belong in final claims.
+
+## Part E files
+
+The T1 subsection in `tuning.tex` includes `parts/e12_method.tex`.
+The T1 subsection in `results.tex` includes `parts/e1_results.tex` and
+`parts/e2_results.tex`, followed by the independent E3 timeline.
+All three E1/E2 snippets are under `sections/final/`.
+
+| Analysis | Figures under `figures/` | Generated input under `tables/` |
+|---|---|---|
+| [E1](../docs/e1_scaling.md) | `e1_scaling.pdf`, `e1_phases.pdf` | `e1_scaling.tex` |
+| [E2](../docs/e2_quorum.md) | `e2_quorum.pdf` | `e2_quorum.tex` |
+
+Each table defines LaTeX commands for measurements quoted in its results
+paragraphs. Regenerate the figures and table together. If integrating into
+an older Overleaf copy, remove the previous conditional E2 figure and
+table block and keep each input exactly once.
 
 ## Part D files
 

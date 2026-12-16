@@ -1,0 +1,25 @@
+\newcommand{\EQuorumLatencySaving}{$13.03\,\mathord{\pm}\,4.28\%$}
+\newcommand{\EQuorumCostSaving}{$16.56\,\mathord{\pm}\,0.69\%$}
+\newcommand{\EQuorumFourContext}{$ 1474.9 \pm 4.8$}
+\newcommand{\EQuorumAllContext}{$ 2223.3 \pm 3.4$}
+\begin{table*}[t]
+\centering
+\caption{MoA quorum on GSM8K (NVIDIA A100-SXM4-80GB, FLASHINFER, bfloat16 KV). Means $\pm$ sample SD across three seeds. Savings compare each seed with its $k=6$ control at the same load.}
+\label{tab:e2-quorum}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcrrrrr}
+\toprule
+Load (questions) & $k$ & Primary metric & Savings (\%) & Accuracy (\%) & McNemar & TOST adj.\ $p$ \\
+\midrule
+$C=1$ (30) & 6 & $4.908 \pm 0.234$ s/job & --- & $93.33 \pm 0.00$ & --- & --- \\
+ & 4 & $4.265 \pm 0.194$ s/job & $13.03 \pm 4.28$ & $94.44 \pm 1.92$ & 0/3 & $0.09983$ \\
+ & 5 & $4.542 \pm 0.226$ s/job & $7.42 \pm 3.51$ & $94.44 \pm 1.92$ & 0/3 & $0.09983$ \\
+\midrule
+$C=32$ (300) & 6 & $0.4910 \pm 0.0017$ GPU-s/q & --- & $91.67 \pm 0.33$ & --- & --- \\
+ & 4 & $0.4097 \pm 0.0041$ GPU-s/q & $16.56 \pm 0.69$ & $91.89 \pm 0.38$ & 0/3 & $<0.001^{*}$ \\
+ & 5 & $0.4469 \pm 0.0081$ GPU-s/q & $8.99 \pm 1.36$ & $92.00 \pm 0.00$ & 0/3 & $<0.001^{*}$ \\
+\bottomrule
+\end{tabular}\par\smallskip
+\parbox{0.96\linewidth}{\footnotesize McNemar counts seeds with adjusted $p<0.05$. Holm correction covers 12 paired McNemar tests and four TOST comparisons separately. $^{*}$Accuracy is equivalent to the control within $\pm 3$ percentage points (adjusted $p<0.05$).}
+\end{table*}

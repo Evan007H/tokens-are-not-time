@@ -49,16 +49,48 @@ tracking and W&B.**
 
 ## Chenrui Yan (cy2829)
 
+- **E1, single-job debate scaling.** Designed the paired sequential and DAG
+  sweep. Wrote `scripts/analyze_e1_scaling.py` to check the final A100 traces
+  and quantify speedup, phase shares, and overlap between rounds.
+- **E2, MoA quorum.** Implemented first-k dispatch and straggler accounting.
+  Analyzed both loads, including the final 300-question runs at concurrency
+  32. Added regression tests for selection, provenance, and paired savings.
+- **E1 and E2 reporting.** Used the team's saved A100 measurements, checked
+  the W&B run links, ran A1 paired tests, and integrated the generated
+  figures and tables with the English methods and results. The team lead
+  ran the experiments with the shared E1 midpoint and revised E2 load.
+  The presentation covers T1 scaling, quorum, and the E3 timeline.
+
 - **E3, T1 dispatch timeline.** Wrote `scripts/timeline.py` to pair the
   sequential and dependency-aware Dense MAD traces for one GSM8K question.
   Checked the question IDs, sampling seeds, engine settings, timestamps,
-  and output token counts against the saved measurements.
+  and output token counts against the saved measurements. Updated the
+  replay to use the final E1 records and computed paired speedups from
+  all three seeds at six agents and three rounds.
 - **Report.** Wrote `report/sections/final/parts/e3_timeline.tex` and generated
   `report/figures/e3_timeline.pdf`. The figure distinguishes per-call
   client timings from workload averages measured by the server.
 - **Presentation.** Created `report/figures/e3_timeline.gif` for the T1 demo.
   Both traces advance on the same clock so the audience can see which
   calls overlap and when each round finishes.
+
+## Zixuan Lu (zl3796)
+
+**Module C: cache-aware layout, quality validation and prefix-cache analysis.
+Shared duty: technical blog.**
+
+- C1: prepared matched three-seed GSM8K and MMLU-Pro T2 comparisons and
+  exploratory accuracy-equivalence analysis using the existing statistics tool.
+- C2: implemented two opt-in revision-aware layouts in `mas/prompts.py` and
+  `mas/topologies.py`, added the CPU prefix-check script, regression checks,
+  and matched A100 experiment configuration. Verified prefixes with the pinned
+  Qwen tokenizer and prepared a resumable Colab workflow. GPU results pending.
+- C3: analyzed saved 11 GiB BF16 FlashInfer records and prepared the
+  matched ring/random routing configuration; routing results pending.
+- Report: prepared the T2 methodology, results, accuracy table and cache figure
+  from recorded runs.
+- Shared duty: prepared a technical blog draft and README reuse instructions.
+  Publication pending team review.
 
 ## Tuo Zhang (tz2735)
 

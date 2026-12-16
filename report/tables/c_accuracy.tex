@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Paired dense MAD layout accuracy on A100, FA2, BF16, APC on, 32 jobs, 300 questions and three seeds. Differences and 95\% CIs in percentage points; adjusted TOST uses the exploratory $\pm3$ pp margin across nine T2 tests.}
+\label{tab:final-c-accuracy}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dataset & Base (\%) & T2 (\%) & $\Delta$ [95\% CI] & TOST $p$\\
+\midrule
+GSM8K & 92.22 & 91.89 & -0.33 [-1.44, 0.67] & 7.7e-06 \\
+MMLU-Pro & 66.22 & 66.22 & +0.00 [-1.33, 1.33] & 3.6e-05 \\
+\bottomrule
+\end{tabular}
+\end{table}

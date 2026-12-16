@@ -15,8 +15,9 @@ optimizations recover the most GPU time.
   (ring, two peers), Mixture-of-Agents (MoA).
 * Workloads: GSM8K (decode-heavy) and MMLU-Pro with brief answers (prefill-heavy).
 * Model and engine: Qwen3-4B-Instruct-2507 in bf16 on vLLM 0.32.0.
-* Hardware: one NVIDIA A100-SXM4-80GB (an 11 GiB KV-cache cap reproduces the
-  KV budget of a 24 GB L4).
+* Hardware: one NVIDIA A100-SXM4-80GB for primary measurements and one real
+  NVIDIA L4 for cross-platform validation. The A100 11 GiB setting approximates
+  the L4 KV-cache budget.
 * Optimizations: T1 dependency-aware concurrent dispatch, T2 cache-aware
   context layout; the third is chosen from the profile (see `docs/plan.md`).
 
@@ -51,6 +52,36 @@ Full tables: `results/tables/all_runs.csv` and the report.
   sparse debate's per-agent contexts no longer fit.
 * No optimization changed accuracy measurably (63 paired McNemar tests, none
   significant after correction).
+
+## Reproduce the final A100 results
+
+Use Python 3.12 with the committed run records. From the repository root:
+
+```bash
+python -m pip install -r requirements-analysis.txt
+repro_dir="$(mktemp -d)"
+bash scripts/reproduce_figures.sh "$repro_dir"
+python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB" --split-seed 42 --out-dir "$repro_dir/cost_model"
+```
+
+The strict A3 plot covers 20 configurations with three matched seeds each.
+The final A2 evaluation uses 352 A100 closed-loop runs and 124 configurations.
+Both commands run on CPU and write to the directory created for this check.
+For the main figure alone, run `bash scripts/reproduce_figures.sh` and use
+the output path it prints. See the [reproduction guide](docs/reproduction.md) for all suite
+commands, recorded GPU times, and setup and troubleshooting steps.
+
+For a fresh GCP L4, start with
+`configs/final_d3_l4_smoke.yaml` after installing the GPU dependencies and
+caching the pinned model and dataset. This check exercises both FA2 and
+FlashInfer BF16:
+
+```bash
+python scripts/run_suite.py configs/final_d3_l4_smoke.yaml --gpu 0 --repeat 1 --no-wandb --out "$(mktemp -d)"
+```
+
+Module D's L4 benchmark records are available. A fresh installation and
+smoke test following the guide are pending.
 
 ## Setup
 
@@ -99,9 +130,22 @@ suite, `--n-questions` overrides the subset size, `--repeat K` runs K seeds,
 the server under Nsight Systems with a CUDA-profiler capture range around the
 measured jobs.
 
-The [E2 MoA quorum experiment](docs/e2_quorum.md) compares aggregation after
-four, five, or all six proposals. It includes the A100 smoke request, formal
-suite, and commands to reproduce the report figure and paired accuracy tests.
+## E1 and E2 final results
+
+[Debate scaling (E1)](docs/e1_scaling.md) compares sequential and DAG dispatch.
+[MoA quorum (E2)](docs/e2_quorum.md) compares the first four or five proposals
+with all six. The following CPU commands rebuild the IEEE tables, figures
+and paired A1 statistics from the 60 E1 and 18 E2 formal A100 runs.
+
+```bash
+python -m pip install -r requirements-analysis.txt
+python scripts/analyze_e1_scaling.py --margin-pp 3
+python scripts/analyze_e2_quorum.py --margin-pp 3
+```
+
+The margin is exploratory for E1 and prespecified for E2. The archived
+[E1](docs/e1_wandb_runs.csv) and [E2](docs/e2_wandb_runs.csv) W&B links map
+each record to its run. See the [report instructions](report/README.md#part-e-files).
 
 ## GPU profiling and cross-platform experiments (D1–D4)
 
@@ -202,20 +246,27 @@ For D4, use the matching FlashInfer BF16 runs from D3 as controls.
 
 ## E3 dispatch timeline
 
-After installing `requirements-analysis.txt`, run `python scripts/timeline.py`
-from the repository root. The script uses the saved
-[latency suite](configs/midterm_latency.yaml) records and runs on CPU.
-It produces the [report figure](report/figures/e3_timeline.pdf) and a
-[looping replay](report/figures/e3_timeline.gif) for slides.
+Install `requirements-analysis.txt` and run `python scripts/timeline.py` on CPU.
+This generates the [figure](report/figures/e3_timeline.pdf) and the
+[slide replay](report/figures/e3_timeline.gif) from the [E1 suite](configs/final_t1_scaling.yaml).
 Pass `--out-dir <directory>` to generate a separate copy.
 
-Both panels follow the first Dense MAD question in sampling seed 1 with
-prefix caching enabled. The [original W&B sync log](results/logs/wandb_sync.log)
-identifies the [sequential run](https://forge.coreweave.com/wandb/xinyanhu2773-columbia-university/tokens-are-not-time/runs/yfzx2bi7)
-and [T1 run](https://forge.coreweave.com/wandb/xinyanhu2773-columbia-university/tokens-are-not-time/runs/drhe5nej).
-The red replay cursor uses a shared clock. Orange covers submission to first
-token, including queueing and prefill. Blue covers the rest of the stream.
-The separate queue and prefill counters summarize all 50 questions in each run.
+The panels replay `gsm8k-1101`, the first question at sampling seed 1, in
+the six-agent, three-round Dense MAD runs at concurrency 1. Orange spans
+submission to first token and blue spans first token to stream end.
+The table below the panels uses all 30 questions per run. For each seed,
+divide the sequential mean job time by the T1 mean job time. Report the
+mean and sample SD of these three ratios. Queue and prefill come from
+server counters summed across calls and normalized by job count.
+
+The six [saved runs](results/runs/final_t1_scaling/apc_on_flashinfer_bf16/)
+use FlashInfer, BF16 KV and prefix caching. Their W&B records are linked below.
+
+| Sampling seed | Sequential | T1 |
+|---|---|---|
+| 0 | [Baseline](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-e3688bc77be6357b) | [DAG](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-355ea9c0cd00fde6) |
+| 1 (replay) | [Baseline](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-b7f836ab76cab03a) | [DAG](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-c6a7a606bedec222) |
+| 2 | [Baseline](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-a2a0f7c0706c2f86) | [DAG](https://wandb.ai/forrest-zhu-columbia-university/tokens-are-not-time/runs/rec-6711c85af49306a0) |
 
 ## Paired statistics
 
@@ -259,7 +310,7 @@ python scripts/stats.py comparisons.csv --margin-pp 3 --out-dir results/tables/s
   its intervals are fractions, while `--margin-pp` is in percentage points.
 - Include every comparison in the relevant family in the same invocation.
   Holm adjustment is separate for McNemar and TOST within each of T1, T2,
-  FlashInfer, FP8, and Quorum.
+  FlashInfer, FP8, Quorum, and Routing (sparse ring vs random).
 
 ## GPU time cost model
 
@@ -294,46 +345,39 @@ scale in log space using either total tokens or the existing API-price proxy
 - `rankings.csv` gives Kendall τ-b for each test condition with multiple
   topologies. The two token baselines use their raw scores for ranking.
 
-[`example_metrics.csv`](results/tables/cost_model/example_metrics.csv) uses the
-midpoint A100 snapshot and split seed 42. Regenerate the results when the final
-runs are available.
+The [final A100 evaluation](results/tables/cost_model/final/README.md)
+contains the held-out scores for the expanded dataset. The
+[example metrics](results/tables/cost_model/example_metrics.csv) are from the
+midpoint A100 snapshot. Both evaluations use split seed 42.
 
 ## Tokens vs. GPU time and cost explorer
 
-Run the A3 figure on the midpoint snapshot:
+The [final figure](report/figures/tokens_vs_gpu_time.pdf) shows four GSM8K
+panels with one A100-SXM4-80GB, six agents and three rounds. All 20 series
+have seeds 0, 1 and 2. Each marker shows the mean, and error bars show one
+sample standard deviation across seeds. The GPU axis uses full-run GPU
+seconds per question, matching the A2 target.
 
-```bash
-python scripts/tokens_vs_gpu_time.py --preview
-```
+The [A3 result note](results/tables/tokens_vs_gpu_time.md) links the
+observed ranking reversals to the source data and documents driver
+differences in the 11 GiB panel. Pairwise rankings compare means across
+shared seed IDs. A reversal occurs when the token difference and GPU time
+difference point in opposite directions.
 
-The script writes PDF, PNG and SVG figures to `report/figures/` and two CSVs
-with the plotted means, standard deviations across seeds, and pairwise ranking
-comparisons to `results/tables/`. The GPU axis uses full-run GPU seconds per
-question, matching the A2 target. Pairwise rankings use only seeds shared by
-both configurations. A reversal means the mean token and GPU time differences
-have opposite signs.
+Run `bash scripts/reproduce_figures.sh` to regenerate the full figure and
+its points/ranking CSVs. To select other suites, run
+`python scripts/tokens_vs_gpu_time.py --panels path/to/panels.json`. The
+JSON array contains objects with `label`, `suite`, `engine`,
+`dataset`, `concurrency`, and `n_questions`. The
+[midpoint preview](report/figures/tokens_vs_gpu_time_preview.svg) remains
+available as a historical snapshot.
 
-The [snapshot figure](report/figures/tokens_vs_gpu_time_preview.svg) has four
-GSM8K panels on the lab A100 (N=6, R=3). Three points in the 11 GiB panel
-currently have only one seed. The reversals below each have three paired seeds
-and describe the observed means.
-
-| Condition | Comparison | Tokens / question | GPU time / question |
-| --- | --- | ---: | ---: |
-| 1 job · default attention | Sparse MAD vs. MoA | +29.2% | -2.0% |
-| 32 jobs · default attention | Dense MAD + T2 vs. Dense MAD | +6.3% | -41.2% |
-| 32 jobs · FlashInfer | Dense MAD + T2 vs. Dense MAD | +6.3% | -43.4% |
-| 32 jobs · FlashInfer, 11 GiB KV | Dense MAD + T2 vs. Sparse MAD | +75.7% | -15.2% |
-
-For the final figure, remove `--preview` once each plotted series has three
-matching seeds. To select final runs stored under different suite names, pass
-`--panels` with a JSON array of objects with `label`, `suite`, `engine`,
-`dataset`, `concurrency`, and `n_questions`.
-
-Open [`cost_explorer.ipynb`](notebooks/cost_explorer.ipynb) in Jupyter with the CPU
-analysis dependencies and `ipywidgets`. Pick the topology, N, R and run
-configuration to see measured tokens, measured GPU seconds, and the A2
-prediction. The notebook generates the predictions CSV if it is missing.
+Open [the cost explorer](notebooks/cost_explorer.ipynb) in Jupyter with the
+CPU analysis dependencies and `ipywidgets`. To view the checked-in A2
+evaluation, set `prediction_snapshot = "final"` in the first code cell.
+The default mode uses the original prediction path. Pick a topology, N,
+R and run configuration to see measured tokens, measured GPU time, and
+the A2 estimate.
 
 ## What each run records
 
@@ -378,6 +422,36 @@ docs/           plan, team split
 * **Phases of a job.** "Prefill" is time when at least one call of the job
   waits for its first token (includes queueing), "decode" is time when only
   decoding calls are in flight, and "idle" is time with no call in flight.
+
+## Module C: cache-aware prompt layout
+
+Read the [technical blog](docs/technical_blog.md) and the [lab A100 request](docs/module_c_run_request.md). If the lab is unavailable, use the [Colab guide](docs/module_c_colab.md) and [notebook](notebooks/module_c_colab.ipynb).
+
+See [Module C experiments and reproduction](docs/module_c.md) for matched T2
+accuracy comparisons, cache statistics, offline prefix checking and the new
+revision-layout and ring/random experiment configurations.
+
+## Benchmark your own multi-agent workflow
+
+Install the GPU environment above and run the smoke suite. Inspect
+`mas/topologies.py` for the topology interface (`nodes`, `messages` and
+`final_outputs`) and register a new topology in `build_topology`. Use
+`mas/prompts.py` for prompt construction and copy a YAML suite from
+`configs/`, replacing its workload topology and settings with your own.
+Keep the dataset, GPU, backend, cache precision and sampling settings matched
+when comparing variants.
+
+```bash
+python scripts/run_suite.py configs/smoke.yaml --gpu 0
+# Replace your_suite with the suite you created.
+python scripts/run_suite.py configs/your_suite.yaml --gpu 0 --repeat 3 --skip-existing
+python scripts/analyze.py
+```
+
+Saved records support CPU-only analysis using `requirements-analysis.txt`.
+Compare GPU-seconds per question, latency, answer quality, prompt/output
+tokens, cache reuse, preemptions and energy under the same workload. See
+the paired statistics section for comparisons on identical questions.
 
 ## Team
 
