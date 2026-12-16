@@ -1,0 +1,33 @@
+% Regenerate with python scripts/analyze_e2_quorum.py --margin-pp 3.
+\input{tables/e2_quorum}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/e2_quorum.pdf}
+  \caption{E2 compares the first four or five responses with all six
+    on one A100-SXM4-80GB (FlashInfer, BF16 KV). The left panel measures
+    time to the final answer. The right includes all proposer work in
+    full-run GPU-seconds per question. Lower values are better.}
+  \label{fig:final-e2-quorum}
+\end{figure*}
+
+\paragraph{Earlier aggregation reduces latency and cost (E2)}
+Using the first four responses gave the lowest mean on both measures
+(Fig.~\ref{fig:final-e2-quorum}). Relative to waiting for all six,
+it reduced mean JCT by \EQuorumLatencySaving{} at $C=1$ and GPU-seconds
+per question by \EQuorumCostSaving{} at $C=32$. Waiting for five
+responses gave smaller savings at both loads.
+
+Completion order can change with load. The selected proposals were
+shorter on average than the omitted ones. At $C=32$, the aggregator
+read \EQuorumFourContext{} input tokens with four proposals and
+\EQuorumAllContext{} with six. Earlier dispatch, shorter inputs and
+selection of faster proposers all change together. If proposers finish
+close together, early dispatch alone can save little time.
+
+The paired tests detected no significant accuracy difference at
+either load (Table~\ref{tab:e2-quorum}). We also applied two one-sided
+tests (TOST) to paired question-level differences averaged across seeds.
+At $C=32$, both thresholds were equivalent to the control within the
+prespecified margin of $\pm3$ percentage points after Holm correction.
+Neither did so at $C=1$. Different sample sizes limit comparisons
+across loads.

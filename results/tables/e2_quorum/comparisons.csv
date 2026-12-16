@@ -1,0 +1,5 @@
+label,family,baseline,variant
+"MoA k=4 vs k=6, C=1",Quorum,results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-dag-baseline-C1-q30-s[012],results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-quorum-baseline-C1-q30-s[012]-k4
+"MoA k=5 vs k=6, C=1",Quorum,results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-dag-baseline-C1-q30-s[012],results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-quorum-baseline-C1-q30-s[012]-k5
+"MoA k=4 vs k=6, C=32",Quorum,results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-dag-baseline-C32-q300-s[012],results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-quorum-baseline-C32-q300-s[012]-k4
+"MoA k=5 vs k=6, C=32",Quorum,results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-dag-baseline-C32-q300-s[012],results/runs/final_e2_quorum/apc_on_flashinfer_bf16/gsm8k-moa-N6R2-quorum-baseline-C32-q300-s[012]-k5
