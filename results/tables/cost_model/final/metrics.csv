@@ -1,0 +1,4 @@
+method,n_train_configs,n_test_configs,mape_pct,r_squared,mean_kendall_tau,n_rank_groups
+cost_model,62,62,45.87858032930694,0.9364442108393287,1.0,16
+total_tokens,62,62,172.11228335441209,0.1888126259512113,1.0,16
+api_price,62,62,171.257873655971,0.1733327077012835,1.0,16
