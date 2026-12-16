@@ -91,6 +91,10 @@ class Debate(Topology):
             raise ValueError(f"unknown debate layout {layout}")
         if layout in SHARED_LAYOUTS and sparse:
             raise ValueError("shared layout needs every agent to see the same answers (dense debate)")
+        if sparse and routing not in ("ring", "random"):
+            raise ValueError(f"unknown sparse routing {routing}")
+        if sparse and (degree < 1 or (routing == "ring" and degree % 2)):
+            raise ValueError("sparse degree must be positive and a symmetric ring needs even degree")
         if sparse and degree >= n_agents - 1:
             raise ValueError("sparse debate needs degree < n_agents - 1")
 
@@ -171,7 +175,7 @@ def build_topology(name: str, n_agents: int, rounds: int, layout: str = "baselin
     if name == "dense_mad":
         return Debate(n_agents, rounds, sparse=False, layout=layout)
     if name == "sparse_mad":
-        return Debate(n_agents, rounds, sparse=True, degree=degree, routing=routing)
+        return Debate(n_agents, rounds, sparse=True, degree=degree, routing=routing, layout=layout)
     if name == "moa":
         return MixtureOfAgents(n_agents, rounds)
     raise ValueError(f"unknown topology {name}")

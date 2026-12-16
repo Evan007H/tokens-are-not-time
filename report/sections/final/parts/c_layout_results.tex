@@ -8,7 +8,11 @@ McNemar tests was significant after Holm adjustment. Using the README's
 illustrative $\pm3$ percentage-point margin, all nine paired TOST tests
 passed Holm adjustment (largest adjusted $p=0.00012$).
 Table~\ref{tab:final-c-accuracy} shows the primary APC-on FA2 comparisons.
-The bootstrap resamples questions with their three seed outcomes together.
+The 95\% intervals use 10,000 question-level bootstrap draws with seeds
+kept together. Paired TOST uses each question's mean change over seeds.
+In the 11~GiB FlashInfer BF16 layout comparison, drivers differ between
+arms for seeds 1 and 2. This limits attribution for that condition.
+The two primary FA2 comparisons match drivers.
 The margin was not independently documented as pre-specified in the
 available snapshot, so this is an exploratory equivalence analysis.
 It does not establish equivalence for the new revision variants.
@@ -19,7 +23,7 @@ It does not establish equivalence for the new revision variants.
 With FA2, BF16 and APC on, one A100 job at a time (50 GSM8K questions,
 three seeds), T2 increased mean completion tokens from 4,626 to 5,433
 per question and mean JCT from 8.44 to 8.90~s despite increasing
-prefix-cache hit rate from 47.8\% to 84.8\%. At 32 jobs and 300 questions,
+prefix-cache hit rate from 47.8\% to 84.8\%. At 32 jobs and 300 questions with the default KV budget,
 the same layout reduced steady-state GPU-seconds per question from
 4.52 to 2.55 and eliminated the mean 63 preemptions per run. These
 observations motivate the revision variants, whose new GPU measurements
@@ -30,8 +34,11 @@ With FlashInfer, BF16, APC on and an 11~GiB KV cap on A100 (GSM8K,
 300 questions, six agents, three rounds, 32 jobs, three seeds),
 dense T2 achieved a 79.8\% cache hit rate versus 11.3\% for sparse
 ring debate. Dense T2 used about 76\% more total tokens but consumed
-1.94 rather than 2.28 steady-state GPU-seconds per question.
-Both debate layouts, sparse debate and MoA reached 100\% peak KV occupancy, while SC averaged 69.9\%. Dense T2 recorded more
+1.94 versus 2.28 steady-state GPU-seconds per question (between the
+10th and 90th percentiles of completion times).
+Over the full run, the corresponding means were 1.92 and 2.26
+GPU-seconds per question (15.2\% lower for dense T2).
+Both dense layouts, sparse debate and MoA reached 100\% peak KV occupancy, while SC averaged 69.9\%. Dense T2 recorded more
 preemptions (2,787 versus 1,257 per run). Prefix reuse can reduce
 recomputation even with frequent preemptions; counts alone do not measure
 the cost of each preemption. The two compared workloads used the same

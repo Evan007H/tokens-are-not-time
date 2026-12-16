@@ -1,5 +1,7 @@
 # Run Module C on Google Colab
 
+Use this backup only if the [lab A100 request](module_c_run_request.md) cannot be fulfilled. Keep the campaign on one platform.
+
 Use a private Colab notebook and a private Google Drive folder. The source archive contains team code. The output contains prompts, answers and machine metadata. Keep both private. No GitHub push is needed.
 
 ## 1. Choose the runtime

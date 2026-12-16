@@ -21,6 +21,42 @@ class ColabTests(unittest.TestCase):
                 self.assertFalse(cell["outputs"])
                 compile("".join(cell["source"]), cell["id"], "exec")
 
+    def test_tracking(self):
+        from wandb_from_records import module_of
+        for suite in c.SUITES:
+            self.assertEqual(module_of(suite), "C")
+
+    def test_lab_cli_matches_plan(self):
+        import contextlib
+        import io
+        import run_suite as runner
+
+        for smoke in (True, False):
+            for suite in c.SUITES:
+                expected = dict(c.plan(suite, smoke))
+                with tempfile.TemporaryDirectory() as tmp:
+                    async def check(server, engine, w, sampling, run_dir, meta, tag, wandb, gpu):
+                        key = Path(run_dir).relative_to(tmp)
+                        self.assertEqual(expected.pop(key), dict(w, suite=tag, engine=engine, sampling=sampling))
+                        self.assertFalse(wandb)
+                        self.assertEqual(gpu, 2)
+                        return dict.fromkeys(("accuracy", "gpu_s_per_q", "jct_mean_s",
+                                              "total_tok_per_q", "srv_prefix_hit_rate"), 0)
+
+                    argv = ["run_suite.py", str(ROOT / "configs" / (suite + ".yaml")),
+                            "--gpu", "2", "--out", tmp, "--no-wandb"]
+                    argv += ["--n-questions", "3"] if smoke else ["--repeat", "3", "--skip-existing"]
+                    meta = dict.fromkeys(("gpu_name", "vllm", "torch"), "test")
+                    with (patch.object(sys, "argv", argv),
+                          patch.object(runner, "env_metadata", return_value=meta),
+                          patch.object(runner, "find_free_port"),
+                          patch.object(runner, "VLLMServer") as server,
+                          patch.object(runner, "run_one", check),
+                          contextlib.redirect_stdout(io.StringIO())):
+                        server.return_value.startup_s = 0
+                        runner.main()
+                    self.assertFalse(expected)
+
     def test_schedule(self):
         formal = [item for suite in c.SUITES for item in c.plan(suite)]
         smoke = [item for suite in c.SUITES for item in c.plan(suite, True)]
@@ -60,6 +96,31 @@ class ColabTests(unittest.TestCase):
             (folder / "calls.jsonl.gz").write_bytes(b"")
             with self.assertRaisesRegex(ValueError, "Empty"):
                 c.validate(folder, cfg, cohort, {})
+
+    def test_lab_validation(self):
+        import check_c_lab
+        source = ROOT / "results/runs/midterm_fp8kv/apc_on_flashinfer_bf16"
+        original = next(source.glob("*dense_mad*shared*C32-q300-s0"))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            check_c_lab.check(root, "test", 0, partial=True)
+            with self.assertRaisesRegex(ValueError, "Missing"):
+                check_c_lab.check(root, "test", 0)
+            path, expected = next((p, w) for p, w in c.plan(c.SUITES[0])
+                                  if w["concurrency"] == 32 and w["layout"] == "shared")
+            folder = root / path
+            shutil.copytree(original, folder)
+            cfg = json.loads((folder / "config.json").read_text())
+            cfg["suite"] = expected["suite"]
+            cfg["env"]["git"] = {"commit": "test", "dirty": False}
+            gpu = cfg["env"]["gpu_index"]
+            (folder / "config.json").write_text(json.dumps(cfg))
+            check_c_lab.check(root, "test", gpu, partial=True)
+            with self.assertRaisesRegex(ValueError, "commit"):
+                check_c_lab.check(root, "other", gpu, partial=True)
+            (folder / ".lock").touch()
+            with self.assertRaisesRegex(ValueError, "interrupted"):
+                check_c_lab.check(root, "test", gpu, partial=True)
 
     def test_transport_round_trip(self):
         source = ROOT / "results/runs/midterm_fp8kv/apc_on_flashinfer_bf16"

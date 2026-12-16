@@ -284,8 +284,7 @@ docs/           plan, team split
 
 ## Module C: cache-aware prompt layout
 
-Read the [technical blog](docs/technical_blog.md) and see the
-[Colab guide](docs/module_c_colab.md) and [notebook](notebooks/module_c_colab.ipynb).
+Read the [technical blog](docs/technical_blog.md) and the [lab A100 request](docs/module_c_run_request.md). If the lab is unavailable, use the [Colab guide](docs/module_c_colab.md) and [notebook](notebooks/module_c_colab.ipynb).
 
 See [Module C experiments and reproduction](docs/module_c.md) for matched T2
 accuracy comparisons, cache statistics, offline prefix checking and the new

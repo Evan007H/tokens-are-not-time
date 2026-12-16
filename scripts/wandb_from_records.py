@@ -52,6 +52,7 @@ GAUGE_FILE = "gauges.csv.gz"
 # Team module that owns each final suite. Add a suite here before its first upload.
 MODULE_OF_SUITE = {
     "final_openloop": "B", "final_openloop_smoke": "B",
+    "final_c2_layouts": "C", "final_c3_routing": "C",
     "final_t1_scaling": "E", "final_e2_quorum": "E",
     "final_t3_profile": "D",
 }

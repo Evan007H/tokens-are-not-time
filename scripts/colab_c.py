@@ -13,6 +13,7 @@ from pathlib import Path
 import yaml
 from run_suite import (DEFAULTS, VLLMServer, env_metadata, find_free_port,
                        run_one, workload_name)
+from mas.topologies import call_seed
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = ("final_c2_layouts", "final_c3_routing")
@@ -48,13 +49,17 @@ def signature(env):
     return {k: env[k] for k in MATCH}
 
 
-def validate(folder, expected, cohort, questions):
+def validate(folder, expected, cohort, questions, *, lab=False):
     for name in FILES:
         require((folder / name).stat().st_size > 0, f"Empty {folder / name}")
     config = json.loads((folder / "config.json").read_text())
     env = config["env"]
     require(all(config[k] == v for k, v in expected.items()) and config["n_gpus"] == 1
             and config["warmup_jobs"] == 2, f"Configuration mismatch in {folder}")
+    if lab:
+        env = dict(env, source_commit=env["git"]["commit"],
+                   gpu_uuid=(env["hostname"], env["gpu_index"]))
+        require(not env["git"]["dirty"], f"Dirty lab checkout in {folder}")
     require(signature(env) == cohort, f"Hardware, software or commit changed in {folder}")
     block = (config["suite"], config["seed"], config["concurrency"], config["n_questions"])
     require(questions.setdefault(block, env["gpu_uuid"]) == env["gpu_uuid"],
@@ -66,7 +71,7 @@ def validate(folder, expected, cohort, questions):
     for key in ("accuracy", "truncated_frac", "gpu_s_per_q", "gpu_s_per_q_steady",
                 "jct_mean_s", "srv_prefix_hit_rate", "kv_usage_max", "srv_preemptions"):
         require(math.isfinite(summary[key]), f"Invalid {key} in {folder}")
-    with gzip.open(folder / "jobs.jsonl.gz", "rt") as fh:
+    with gzip.open(folder / "jobs.jsonl.gz", "rt", encoding="utf-8") as fh:
         jobs = [json.loads(line) for line in fh]
     ids = {j["qid"]: j["gold"] for j in jobs}
     require(len(ids) == len(jobs) == n and questions.setdefault(n, ids) == ids,
@@ -75,8 +80,26 @@ def validate(folder, expected, cohort, questions):
                 for j in jobs) and any(j["pred"] is not None for j in jobs)
             and math.isclose(sum(j["correct"] for j in jobs)/n, summary["accuracy"]),
             f"Invalid grading in {folder}")
-    with gzip.open(folder / "calls.jsonl.gz", "rb") as fh:
-        require(sum(1 for _ in fh) == n*18, f"Missing calls in {folder}")
+    remaining = {(qid, r, i) for qid in ids for r in range(3) for i in range(6)}
+    with gzip.open(folder / "calls.jsonl.gz", "rt", encoding="utf-8") as fh:
+        for line in fh:
+            call = json.loads(line)
+            key = (call["qid"], call["round"], call["agent"])
+            require(key in remaining and not call["error"] and call["completion_tokens"] > 0
+                    and call["seed"] == call_seed(config["seed"], key[0], key[1:]),
+                    f"Unexpected, duplicate, failed or mis-seeded call {key} in {folder}")
+            remaining.remove(key)
+    require(not remaining, f"Missing calls in {folder}")
+    for name in ("gauges.csv.gz", "nvml.csv.gz"):
+        with gzip.open(folder / name, "rb") as fh:
+            require(sum(1 for _ in fh) >= 2, f"No samples in {folder / name}")
+    counters = json.loads((folder / "metrics_delta.json").read_text())
+    queries = counters["vllm:prefix_cache_queries_total"]
+    hits = counters["vllm:prefix_cache_hits_total"]
+    require(queries > 0 and 0 <= hits <= queries
+            and math.isclose(summary["srv_prefix_hit_rate"], hits / queries)
+            and counters["vllm:num_preemptions_total"] == summary["srv_preemptions"],
+            f"Cache counters do not match summary in {folder}")
     print(folder.name, "accuracy", round(summary["accuracy"], 4),
           "truncated", round(summary["truncated_frac"], 4), flush=True)
 

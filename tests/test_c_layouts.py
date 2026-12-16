@@ -37,6 +37,11 @@ class TestCLayouts(unittest.TestCase):
                     self.assertEqual("Be concise" in new[-1]["content"],
                                      layout == "shared_revision_concise")
 
+    def test_sparse_configuration_errors(self):
+        for kwargs in ({"layout": "shared"}, {"routing": "typo"}, {"degree": 3}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                build_topology("sparse_mad", 6, 3, **kwargs)
+
     def test_routing(self):
         q = Question("test", "gsm8k", "2 + 2?", "4")
         ring = build_topology("sparse_mad", 6, 3, routing="ring")
