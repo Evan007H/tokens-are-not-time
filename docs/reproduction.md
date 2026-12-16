@@ -22,8 +22,7 @@ source .venv/bin/activate
 python -m pip install -r requirements-analysis.txt
 
 repro_dir="$(mktemp -d)"
-python scripts/tokens_vs_gpu_time.py \
-    --figure-dir "$repro_dir/figures" --table-dir "$repro_dir/tables"
+bash scripts/reproduce_figures.sh "$repro_dir"
 python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB" --split-seed 42 \
     --out-dir "$repro_dir/cost_model"
 printf 'Reproduced outputs: %s\n' "$repro_dir"
@@ -49,6 +48,12 @@ printf 'Reproduced outputs: %s\n' "$repro_dir"
   open `notebooks/cost_explorer.ipynb`, and select
   `prediction_snapshot = "final"` in its first code cell to view the final
   A100 evaluation.
+
+For the main figure alone, run `bash scripts/reproduce_figures.sh` after
+installing the CPU dependencies. The command prints the temporary directory
+containing `figures/` and `tables/`. Pass a path as its only argument for
+a persistent output directory. Use `PYTHON` to select a Python executable
+if needed. The A3 script checks seed coverage before writing any figures.
 
 The CPU reproduction of A2 and A3 has been checked against the recorded runs.
 The legacy midpoint figures and tables use `scripts/make_figures.py` and

@@ -60,14 +60,15 @@ Use Python 3.12 with the committed run records. From the repository root:
 ```bash
 python -m pip install -r requirements-analysis.txt
 repro_dir="$(mktemp -d)"
-python scripts/tokens_vs_gpu_time.py --figure-dir "$repro_dir/figures" --table-dir "$repro_dir/tables"
+bash scripts/reproduce_figures.sh "$repro_dir"
 python scripts/cost_model.py --gpu "NVIDIA A100-SXM4-80GB" --split-seed 42 --out-dir "$repro_dir/cost_model"
 ```
 
 The strict A3 plot covers 20 configurations with three matched seeds each.
 The final A2 evaluation uses 352 A100 closed-loop runs and 124 configurations.
-Both commands run on CPU and write only to the directory created for this
-check. See the [reproduction guide](docs/reproduction.md) for all suite
+Both commands run on CPU and write to the directory created for this check.
+For the main figure alone, run `bash scripts/reproduce_figures.sh` and use
+the output path it prints. See the [reproduction guide](docs/reproduction.md) for all suite
 commands, recorded GPU times, and setup and troubleshooting steps.
 
 For a fresh GCP L4, start with
@@ -220,9 +221,10 @@ differences in the 11 GiB panel. Pairwise rankings compare means across
 shared seed IDs. A reversal occurs when the token difference and GPU time
 difference point in opposite directions.
 
-Run `python scripts/tokens_vs_gpu_time.py` to regenerate the full figure
-and its points/ranking CSVs. To select runs under other suite names, pass
-`--panels` with a JSON array of objects with `label`, `suite`, `engine`,
+Run `bash scripts/reproduce_figures.sh` to regenerate the full figure and
+its points/ranking CSVs. To select other suites, run
+`python scripts/tokens_vs_gpu_time.py --panels path/to/panels.json`. The
+JSON array contains objects with `label`, `suite`, `engine`,
 `dataset`, `concurrency`, and `n_questions`. The
 [midpoint preview](report/figures/tokens_vs_gpu_time_preview.svg) remains
 available as a historical snapshot.
