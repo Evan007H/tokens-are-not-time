@@ -2,27 +2,28 @@
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/e3_timeline.pdf}
-  \caption{Sequential and T1 dispatch for the same Dense MAD question
-    with Qwen3-4B-Instruct-2507 and prefix caching enabled. Both panels
-    use the same time scale. Each row follows one agent through three
-    rounds. The dashed line marks job completion. The server counters
-    below each panel sum request times per question and average over
-    all 50 GSM8K questions in that run.}
+  \caption{Dense MAD with Qwen3-4B-Instruct-2507 and prefix caching.
+    The panels replay one paired GSM8K question on the same time scale.
+    Each row follows one agent through three rounds. Dashed lines mark
+    job completion. The table summarizes the same 30 questions for each
+    of three sampling seeds. We divide mean sequential job time by mean
+    T1 job time within each seed, then report the mean and sample standard
+    deviation of those ratios.}
   \label{fig:e3-timeline}
 \end{figure*}
 
 \paragraph{Dispatch timeline (E3)}
-Figure~\ref{fig:e3-timeline} shows the first question from sampling seed 1,
-the first seed with both runs on the same host and GPU index. The sequential
-driver waits for each answer before submitting the next call. T1 submits all
-six calls in each round together. Their decoding intervals overlap, so T1
-finishes this question sooner even though it generates more tokens.
-Each new round still waits for the slowest agent in the previous round.
-One long response can therefore limit the benefit, and this single example
-cannot establish an average speedup.
+Figure~\ref{fig:e3-timeline} replays the first question at sampling seed 1
+from the six-agent, three-round E1 runs. The sequential driver waits for
+each answer before submitting the next call. T1 submits all six calls in
+a round together. Their decoding intervals overlap, so T1 finishes this
+question sooner despite generating slightly more tokens. Each new round
+still waits for the slowest agent in the previous round. One long response
+can therefore limit the benefit.
 
-The client records submission, first token, and stream end. The interval
-before the first token includes queueing, prefill, and transport overhead.
-Only the server counters separate queueing and prefill. Because concurrent
-requests can wait at the same time, their summed queue times can exceed
-the time the job spends waiting.
+The client records submission, first token, and stream end. The orange
+interval includes queueing, prefill, and transport overhead. The server
+measures queueing and prefill separately across the full run. Each
+counter sums request times before division by the number of jobs.
+Concurrent requests can wait simultaneously, so these sums can increase
+even as elapsed job time falls.
