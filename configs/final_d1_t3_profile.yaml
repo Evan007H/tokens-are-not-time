@@ -1,0 +1,71 @@
+# D1: profile the backend change separately from the KV precision change.
+# 1. Run on the lab A100 with Nsight Systems installed (not on the Mac).
+# 2. Capture one engine, one workload, and one seed per server invocation.
+#    The runner shares --nsys-output across engines; unique paths avoid overwrites.
+#
+#    mkdir -p results/profiles/final_t3
+#    for engine_tag in fa2_bf16 flashinfer_bf16 flashinfer_fp8; do
+#      python scripts/run_suite.py configs/final_d1_t3_profile.yaml --gpu 0 \
+#        --engines "$engine_tag" --repeat 1 \
+#        --nsys-output "results/profiles/final_t3/${engine_tag}_dense_c32_s0"
+#    done
+#
+# 3. Verify server logs: FLASH_ATTN must report FlashAttention version 2 on A100;
+#    both FlashInfer controls must report FLASHINFER and the intended KV dtype.
+# 4. Compare absolute kernel times and shares using scripts/nsys_summary.py.
+#    These short, profiled runs explain kernels; D2's unprofiled 300-question,
+#    three-seed runs provide the performance and accuracy evidence.
+#    Additional captures need a different workload seed and output path; do not
+#    use --repeat 3 in one capture (the server stops capturing after one range).
+
+suite: final_t3_profile
+
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  kv_cache_dtype: auto
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+
+sampling:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  max_tokens: 1024
+
+defaults:
+  dataset: gsm8k
+  n_questions: 32
+  subset_seed: 0
+  seed: 0
+  n_agents: 6
+  rounds: 3
+  dispatch: dag
+  layout: baseline
+  concurrency: 32
+  arrival_rate: null
+  warmup_requests: 20
+  profile: true
+
+# 5. FA2 BF16 -> FlashInfer BF16 isolates the attention backend.
+#    FlashInfer BF16 -> FlashInfer FP8 isolates KV-cache precision.
+#    Use the full A100 KV budget for every engine; there is no 11 GiB cap here.
+engines:
+  - tag: fa2_bf16
+    attention_backend: FLASH_ATTN
+    kv_cache_dtype: auto
+  - tag: flashinfer_bf16
+    attention_backend: FLASHINFER
+    kv_cache_dtype: auto
+  - tag: flashinfer_fp8
+    attention_backend: FLASHINFER
+    kv_cache_dtype: fp8
+
+workloads:
+  - topology: dense_mad

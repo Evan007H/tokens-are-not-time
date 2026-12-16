@@ -40,23 +40,27 @@ abstract style, columns, and headings; do not manually enlarge the abstract.
 Module letters follow the final division of work, which differs from the older
 `docs/team_plan.md`. Only completed, verified findings belong in final claims.
 
-## Part D: where to write
+## Part D files
 
-| File under `sections/final/parts/` | Work |
-|---|---|
-| `d_profile.tex` | D1 profiling capture and attribution methodology |
-| `d_t3_method.tex` | D1/D2 backend and precision controls |
-| `d_t3_results.tex` | D1/D2 performance, cache metrics, quality, uncertainty |
-| `d_cross_platform.tex` | D3 real-L4 setup, results, and limitations |
+The task number appears in the filenames. Keep the original suite IDs in YAML
+and under results/runs/ so the runner can reuse existing records.
 
-The main sections already include these four files. Put generated figures in
-`figures/` and generated LaTeX tables in `tables/`. Paths are relative to
-`report/`, e.g. `\includegraphics[width=\linewidth]{figures/fig_t3_profile.pdf}`.
-Use a unique `final-` label prefix for references in this draft.
+| Task | Config in configs/ | Run directory under results/runs/ | Report files under sections/final/parts/ |
+|---|---|---|---|
+| D1 | final_d1_t3_profile.yaml | final_t3_profile/ | d1_profile.tex, d1_profile_results.tex |
+| D2 | midterm_fp8kv.yaml (shared) | midterm_fp8kv/ | d2_kv_method.tex, d2_kv_results.tex |
+| D3 | final_d3_l4_throughput.yaml, final_d3_l4_latency.yaml | final_t3_l4_throughput/, final_t3_l4_latency/ | d3_cross_platform.tex |
+| D4 | final_d4_l4_fp8.yaml | final_t3_l4_fp8/ | d4_l4_fp8.tex |
 
-Run `python3 scripts/analyze_t3.py` from the repository root for the initial
-per-seed comparison and missing-run CSVs. These CSVs do not yet supply final
-seed aggregation, confidence intervals, or equivalence tests.
+Use configs/final_d3_l4_smoke.yaml for setup checks only. D1 uses
+results/tables/final_t3_profile/nsys_summary.json. The top-level Nsight
+summary covers the midpoint. For D2, run python3 scripts/analyze_d2.py
+from the repository root to regenerate results/tables/d2_pairs.csv and
+results/tables/d2_missing_runs.csv. Keep driver mismatches separate in
+the analysis. Pair D4 with the FlashInfer BF16 subset of D3 throughput.
+
+Place generated figures in report/figures/ and LaTeX tables in report/tables/.
+Use unique final- labels for references.
 
 ## Before submission
 

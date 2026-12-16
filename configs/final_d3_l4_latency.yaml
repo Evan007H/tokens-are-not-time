@@ -1,0 +1,24 @@
+# D3: use the L4's native KV budget. Verify the backend in server.log.
+# python scripts/run_suite.py configs/final_d3_l4_latency.yaml --gpu 0 --repeat 3 --skip-existing
+suite: final_t3_l4_latency
+engine:
+  model: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  served_model_name: qwen3-4b
+  dtype: bfloat16
+  kv_cache_dtype: auto
+  max_model_len: 32768
+  gpu_memory_utilization: 0.90
+  seed: 0
+  enable_prefix_caching: true
+  enable_prompt_tokens_details: true
+  enable_mfu_metrics: true
+sampling: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 1024}
+defaults: {dataset: gsm8k, n_questions: 20, n_agents: 6, rounds: 3, concurrency: 1, dispatch: dag, warmup_requests: 20}
+engines:
+  - {tag: fa2_bf16, attention_backend: FLASH_ATTN}
+workloads:
+  - {topology: sc, dispatch: sequential}
+  - {topology: dense_mad, dispatch: sequential}
+  - {topology: sc}
+  - {topology: dense_mad}

@@ -1,0 +1,25 @@
+% D1: final_t3_profile.
+\paragraph{Where FlashInfer saved time}
+At BF16, attention accounted for 14.07 of the 16.07 seconds saved
+across all kernels (88\%, Table~\ref{tab:d1-kernels}). GEMM's share
+rose even though its duration fell slightly. With FP8, attention and
+GEMM both took less time. That trace also generated 4.5\% fewer output
+tokens per question than FlashInfer BF16. None of the three traces
+recorded preemptions, so these captures alone cannot explain the
+effects of cache pressure under sustained load.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{A100 dense MAD, 32 jobs. Summed kernel seconds and shares
+of each trace. Totals include all kernel categories.}
+\label{tab:d1-kernels}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Backend / KV & Attention & GEMM & Total (s)\\
+\midrule
+FA2 / BF16 & 54.91 (55.4\%) & 38.32 (38.6\%) & 99.18\\
+FlashInfer / BF16 & 40.84 (49.1\%) & 37.29 (44.9\%) & 83.12\\
+FlashInfer / FP8 & 28.82 (45.2\%) & 30.73 (48.2\%) & 63.73\\
+\bottomrule
+\end{tabular}
+\end{table}
