@@ -3,7 +3,6 @@ We used NVIDIA Nsight Systems to trace three runs of dense MAD on one
 A100 (80 GB). Each run used the same 32 GSM8K questions, 32 concurrent
 jobs, six agents, three rounds, T1 dispatch, the baseline prompt layout
 and seed 0. After warm-up, we captured the server's CUDA activity during
-the measured jobs. We grouped kernels by name and summed their durations.
-Each share uses the sum of all kernel durations in that trace as its
-denominator. Kernels can overlap, so we measured end-to-end performance
-separately with profiling disabled.
+the measured jobs. We then grouped kernels by name and calculated each group's 
+share of the cumulative kernel time within each trace. Since kernels can overlap, 
+these percentages only represent the distribution of cumulative kernel time rather than actual elapsed time.

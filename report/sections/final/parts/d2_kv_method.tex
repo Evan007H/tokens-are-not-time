@@ -1,18 +1,24 @@
-We first changed the attention backend from FlashAttention 2 (FA2) to
-FlashInfer with BF16 keys and values. We then held FlashInfer fixed and
-changed only the KV cache to FP8. Qwen3-4B-Instruct-2507 weights stayed
-in BF16 throughout.
+Firstly, we compared FlashAttention 2 (FA2) and FlashInfer with BF16 KV
+caches. Then, we fixed the attention backend to FlashInfer and reduced
+the KV cache precision from BF16 to FP8. The model weights of
+Qwen3-4B-Instruct-2507 remained in BF16 throughout.
 
-For the unprofiled A100 comparison, we ran SC, dense MAD, sparse MAD,
-MoA and dense MAD with the shared T2 layout. We kept T1 enabled and
-used 32 concurrent jobs, six agents and three rounds for debate.
-We crossed two KV budgets (the default allocation and an 11\,GiB cap)
-with two cache precisions and three seeds (0--2). Each of the 60 runs
-completed 300 GSM8K questions without request errors. We measured
-steady-state GPU-seconds per question by dividing the time between
-the 30th and 270th completions by 240.
+With T1 enabled, we ran SC, dense MAD, sparse MAD, and MoA on the A100
+without profiling. For dense MAD, we also tested the shared T2 layout
+to examine how prefix reuse interacts with KV cache precision.
+All experiments used 32 concurrent jobs and six agents, with three
+rounds for debate. Each workload was evaluated under two KV cache
+budgets (the default allocation and an 11\,GiB cap), two cache
+precisions (BF16 and FP8), and three random seeds (0--2).
+All 60 runs completed 300 GSM8K questions each without request errors.
 
-We paired runs by workload, budget and seed. Sixteen pairs matched
-on driver version. The other 14 crossed NVIDIA driver versions
-620.70.06 and 620.70.10. We report matched results separately and use
-all three seeds to check whether the direction of each effect persists.
+To measure steady-state performance, we calculated GPU-seconds per
+question by dividing the elapsed time between the 30th and 270th
+question completions by 240. This reduces the effect of the initial
+ramp-up and the final drop in concurrency.
+
+For each workload, budget, and seed, we paired the BF16 and FP8 runs.
+Of the 30 pairs, 16 used the same NVIDIA driver version, while the
+remaining 14 involved different driver versions (620.70.06 and
+620.70.10). We report the matched pairs separately and use all three
+seeds to check whether the observed trends remain consistent.
