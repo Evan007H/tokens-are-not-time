@@ -60,6 +60,39 @@ NVML_COLS = ("t", "power_w", "util_gpu", "util_mem", "mem_used_gb", "energy_j", 
 
 
 # ------------------------------------------------------------------ payload
+# Tags that say which optimizations a run has on, so baseline and optimized runs
+# are easy to filter and compare. Baseline = sequential dispatch, per-agent
+# prompt layout, vLLM's default attention backend and a BF16 KV cache.
+COMPARISON_TAGS = ("baseline", "optimized", "opt-T1-dispatch", "opt-T2-layout",
+                   "opt-T3-flashinfer", "opt-T3-fp8-kv")
+
+
+LAYOUTS = ("baseline", "shared", "shared_revision", "shared_revision_concise")
+
+
+def run_tags(old: list[str], cfg: dict) -> list[str]:
+    """Old tags with the layout written as layout-<name> (a bare "baseline" layout tag would
+    clash with the comparison tag) and the comparison tags recomputed from the config."""
+    keep = [t for t in old if t not in COMPARISON_TAGS and t not in LAYOUTS]
+    if cfg.get("layout"):
+        keep.append(f"layout-{cfg['layout']}")
+    return sorted(set(keep + comparison_tags(cfg)))
+
+
+def comparison_tags(cfg: dict) -> list[str]:
+    eng = cfg.get("engine") or {}
+    on = []
+    if cfg.get("dispatch") not in (None, "sequential"):
+        on.append("opt-T1-dispatch")
+    if cfg.get("layout") not in (None, "baseline"):
+        on.append("opt-T2-layout")
+    if eng.get("attention_backend") == "FLASHINFER":
+        on.append("opt-T3-flashinfer")
+    if str(eng.get("kv_cache_dtype") or "").startswith("fp8"):
+        on.append("opt-T3-fp8-kv")
+    return (["optimized"] if on else ["baseline"]) + on
+
+
 def module_of(suite: str) -> str | None:
     if suite in MODULE_OF_SUITE:
         return MODULE_OF_SUITE[suite]
@@ -124,6 +157,47 @@ def flat_summary(s: dict) -> dict:
     return out
 
 
+CURVES_VERSION = 1
+
+
+def curve_series(run_dir: str, gauge_rows: list[list[float]], gauge_cols: list[str]) -> list[dict]:
+    """Per-run curves derived from the record.
+
+    progress/*: one row per completed question in completion order, with the
+    running accuracy (the inference counterpart of a validation curve), the
+    question's completion time and the cumulative throughput.
+    throughput/*: server prompt and generation tokens per second, from the
+    differences of vLLM's cumulative counters between gauge samples."""
+    out = []
+    jobs = sorted((j for j in load_jobs(run_dir) if j.get("t_end")), key=lambda j: j["t_end"])
+    if jobs:
+        t0 = min(j["t_start"] for j in jobs)
+        correct = 0
+        for i, j in enumerate(jobs, 1):
+            correct += bool(j.get("correct"))
+            el = j["t_end"] - t0
+            out.append({"progress/questions_done": i, "progress/elapsed_s": el,
+                        "progress/accuracy": correct / i, "progress/jct_s": j.get("jct"),
+                        "progress/questions_per_min": 60.0 * i / el if el > 0 else None})
+    if gauge_rows and "prompt_tokens" in gauge_cols and "generation_tokens" in gauge_cols:
+        it, ip, ig = gauge_cols.index("t"), gauge_cols.index("prompt_tokens"), gauge_cols.index("generation_tokens")
+        g0 = gauge_rows[0][it]
+        for a, b in zip(gauge_rows, gauge_rows[1:]):
+            dt = b[it] - a[it]
+            if dt <= 0:
+                continue
+            out.append({"throughput/elapsed_s": b[it] - g0,
+                        "throughput/prompt_tok_per_s": max(0.0, (b[ip] - a[ip]) / dt),
+                        "throughput/generation_tok_per_s": max(0.0, (b[ig] - a[ig]) / dt)})
+    return out
+
+
+def define_series_metrics(run) -> None:
+    for prefix, step in (("gauges", "elapsed_s"), ("nvml", "elapsed_s"), ("throughput", "elapsed_s"),
+                         ("progress", "questions_done")):
+        run.define_metric(f"{prefix}/*", step_metric=f"{prefix}/{step}")
+
+
 def build_payload(run_dir: str, root: str, series_hz: float, namespace: str = "") -> dict:
     ident = run_identity(run_dir, root, namespace)
     cfg = load_json(os.path.join(run_dir, "config.json"))
@@ -134,8 +208,8 @@ def build_payload(run_dir: str, root: str, series_hz: float, namespace: str = ""
                                                              "record_digest": digest}
     module = module_of(ident["suite"]) or "unassigned"
     config["module"] = module
-    tags = [f"module-{module}", cfg["topology"], cfg["dispatch"], cfg["layout"], cfg["engine"]["tag"],
-            cfg["dataset"], "from-records"]
+    tags = [f"module-{module}", cfg["topology"], cfg["dispatch"], f"layout-{cfg['layout']}", cfg["engine"]["tag"],
+            cfg["dataset"], "from-records"] + comparison_tags(cfg)
     if cfg.get("arrival_rate"):
         tags.append("open-loop")
     gcols, grows = read_csv_gz(os.path.join(run_dir, GAUGE_FILE))
@@ -148,8 +222,10 @@ def build_payload(run_dir: str, root: str, series_hz: float, namespace: str = ""
         t0 = rows[0][0]
         for r in rows:
             series.append({f"{prefix}/{c}": v for c, v in zip(cols, r)} | {f"{prefix}/elapsed_s": r[0] - t0})
+    series += curve_series(run_dir, downsample(grows, series_hz), gcols)
     jobs = load_jobs(run_dir)
-    summary = flat_summary(summ) | {"record_digest": digest, "uploaded_by": "wandb_from_records"}
+    summary = flat_summary(summ) | {"record_digest": digest, "uploaded_by": "wandb_from_records",
+                                    "curves_version": CURVES_VERSION}
     return {**ident, "config": config, "summary": summary, "tags": tags, "digest": digest,
             "series": series, "jobs": jobs}
 
@@ -199,8 +275,7 @@ def upload(p: dict, wandb, api, entity: str | None, project: str, wandb_dir: str
         if resumed:
             run.config.update(p["config"], allow_val_change=True)
         else:
-            for prefix in ("gauges", "nvml"):
-                run.define_metric(f"{prefix}/*", step_metric=f"{prefix}/elapsed_s")
+            define_series_metrics(run)
             for row in p["series"]:
                 run.log(row)
             if p["jobs"]:
@@ -315,6 +390,89 @@ def fake_wandb():
     return mod, store, calls
 
 
+def main_add_curves(args) -> int:
+    """Add the progress and throughput curves and the comparison tags to runs already in the project.
+
+    Each record is matched to its W&B run by id, or by group and name for runs
+    logged directly by run_suite.py. A run whose summary already has the
+    current curves_version is skipped, so the pass can be rerun or sharded."""
+    import wandb
+    api = wandb.Api(timeout=120)
+    path = f"{args.entity}/{args.project}" if args.entity else args.project
+    dirs = find_runs(args.root, suites=args.suites, exclude_suites=args.exclude_suites)
+    k, n = (int(x) for x in args.shard.split("/"))
+    dirs = [d for i, d in enumerate(dirs) if i % n == k]
+    index = {}
+    if args.index_cache and os.path.exists(args.index_cache):
+        with open(args.index_cache) as f:
+            index = {tuple(k.split("\t")) if "\t" in k else k: v for k, v in json.load(f).items()}
+    else:
+        for r in api.runs(path, per_page=200):
+            index[(r.group, r.name)] = r.id
+            index[r.id] = r.id
+        if args.index_cache:
+            with open(args.index_cache, "w") as f:
+                json.dump({"\t".join(k) if isinstance(k, tuple) else k: v for k, v in index.items()}, f)
+    done = added = missing = 0
+    for d in dirs:
+        ident = run_identity(d, args.root, args.id_namespace)
+        rid = index.get(ident["id"]) or index.get((ident["group"], ident["name"]))
+        if rid is None:
+            missing += 1
+            print("no W&B run for", ident["rel"])
+            continue
+        old = lookup(api, f"{path}/{rid}")
+        if old is not None and (old.summary.get("curves_version") or 0) >= CURVES_VERSION:
+            done += 1
+            continue
+        gcols, grows = read_csv_gz(os.path.join(d, GAUGE_FILE))
+        rows = curve_series(d, downsample(grows, args.series_hz), gcols)
+        cfg = load_json(os.path.join(d, "config.json"))
+        if args.dry_run:
+            added += 1
+            continue
+        run = wandb.init(entity=args.entity, project=args.project, id=rid, resume="must", dir=args.wandb_dir,
+                         **private_settings(wandb))
+        try:
+            define_series_metrics(run)
+            for row in rows:
+                run.log(row)
+            run.tags = tuple(run_tags(list(old.tags) if old is not None else [], cfg))
+            run.summary["curves_version"] = CURVES_VERSION
+        finally:
+            run.finish()
+        added += 1
+        print(f"curves added: {ident['rel']} ({len(rows)} rows)", flush=True)
+    print(f"add-curves shard {args.shard}: {added} {'to add' if args.dry_run else 'added'}, "
+          f"{done} already done, {missing} without a W&B run")
+    return 1 if missing else 0
+
+
+def main_retag(args) -> int:
+    """Set the layout and comparison tags on every run already in the project, from its own config.
+
+    Tags are written only when a run is created, so runs uploaded before the
+    comparison tags existed (and runs logged directly by run_suite.py) get
+    them here. Other tags are left as they are."""
+    import wandb
+    api = wandb.Api(timeout=120)
+    path = f"{args.entity}/{args.project}" if args.entity else args.project
+    changed = same = 0
+    for run in api.runs(path, per_page=200):
+        tags = run_tags(list(run.tags), dict(run.config))
+        if sorted(tags) == sorted(run.tags):
+            same += 1
+            continue
+        changed += 1
+        if not args.dry_run:
+            run.tags = tags
+            run.update()
+        if args.verbose:
+            print(run.id, tags)
+    print(f"retag: {changed} {'would change' if args.dry_run else 'updated'}, {same} already tagged")
+    return 0
+
+
 def self_test(root: str) -> None:
     dirs = find_runs(root, suites=["midterm_latency"])[:3]
     assert len(dirs) == 3
@@ -366,10 +524,20 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="build every payload, upload nothing")
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--add-curves", action="store_true",
+                    help="add progress/throughput curves and comparison tags to runs already in the project")
+    ap.add_argument("--index-cache", default=None, help="JSON file caching the W&B run index (listing is slow)")
+    ap.add_argument("--shard", default="0/1", help="k/n: process every n-th record starting at k")
+    ap.add_argument("--retag", action="store_true",
+                    help="only set the baseline/optimized comparison tags on runs already in the project")
     args = ap.parse_args()
     if args.self_test:
         self_test(args.root)
         return
+    if args.add_curves:
+        sys.exit(main_add_curves(args))
+    if args.retag:
+        sys.exit(main_retag(args))
     sys.exit(main_upload(args))
 
 

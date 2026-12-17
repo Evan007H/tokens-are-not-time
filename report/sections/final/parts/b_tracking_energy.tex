@@ -11,8 +11,14 @@ and figure in this report is generated from them by a script.
 \textbf{Experiment tracking.} All committed runs of every module, on both the
 A100 and the L4, are uploaded from their records to one Weights \& Biases
 (W\&B) project, grouped by suite and tagged by module. Each W\&B run carries the
-configuration, the summary metrics, the engine's queue and KV-cache usage and the
-GPU power as time series, and the per-job table. The upload tool derives each
+model, engine, sampling and hardware configuration, the summary metrics and the
+per-job table. Its time series cover GPU utilization, memory and power, the
+engine's queue and KV-cache usage, and server tokens per second. Because no model
+is trained, each run also logs its running accuracy and throughput as questions
+complete, in place of training and validation curves. Tags mark baseline runs,
+which have no optimization on, and optimized runs, with one tag for each of T1,
+T2 and the two T3 settings, so the two can be filtered and compared directly.
+The upload tool derives each
 run's identifier from its record, so uploading again never creates a duplicate.
 The project is public and read-only
 (\url{https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time}).
