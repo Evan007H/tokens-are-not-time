@@ -54,7 +54,7 @@ MODULE_OF_SUITE = {
     "final_openloop": "B", "final_openloop_smoke": "B",
     "final_c2_layouts": "C", "final_c3_routing": "C",
     "final_t1_scaling": "E", "final_e2_quorum": "E",
-    "final_t3_profile": "D",
+    "final_t3_profile": "D", "final_t3_l4_fp8": "D", "final_t3_l4_latency": "D", "final_t3_l4_throughput": "D",
 }
 NVML_COLS = ("t", "power_w", "util_gpu", "util_mem", "mem_used_gb", "energy_j", "sm_clock_mhz")
 

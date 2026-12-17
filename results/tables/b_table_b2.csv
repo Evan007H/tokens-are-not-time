@@ -1,12 +1,12 @@
 config,engine,n_seeds,tokens_per_q,gpu_s_per_q,gpu_s_per_q_sd,closed_seeds,lambda_star,lambda_star_sd,lambda_star_over_mu,censored,goodput_max,goodput_max_sd,energy_j_per_q,energy_j_per_q_sd,lambda_star_30,lambda_star_30_over_mu,censored_30,rank_tokens,rank_gpu_s,rank_lambda_star,rank_lambda_star_30
-SC T1,apc_on_flashinfer_bf16,3,2637,0.2401,0.01354,3,4.17,0,1.001,above_highest,3.798,0.2192,87.58,4.012,4.17,1.001,above_highest,1,1,1,1
-MoA T1,apc_on_flashinfer_bf16,1,2.036e+04,0.9357,0.005711,3,1.07,,1.001,above_highest,0.9238,,359.8,6.76,0.8394,0.7854,,2,2,2,2
-Sparse MAD T1,apc_on_flashinfer_bf16,1,2.623e+04,1.466,0.01363,3,0.682,,1,above_highest,0.5856,,555.2,19.48,0.4317,0.633,,3,3,3,3
-Dense MAD T1+T2,apc_on_flashinfer_bf16,3,4.633e+04,1.553,0.02509,3,0.6246,0.0194,0.9697,above_highest,0.5453,0.03055,608.4,14.31,0.3182,0.494,,7,4,4,6
-"Dense MAD T1+T2, 11 GiB",apc_on_flashinfer_bf16_kv11g,1,4.62e+04,1.915,0.02102,3,0.522,,0.9997,above_highest,0.4383,,739.4,21.09,0.3265,0.6253,,6,5,5,5
-"Sparse MAD T1, 11 GiB",apc_on_flashinfer_bf16_kv11g,1,2.63e+04,2.257,0.0185,3,0.443,,0.9999,above_highest,0.3911,,818.9,12.08,0.3848,0.8685,,4,6,6,4
+SC T1,apc_on_flashinfer_bf16,3,2637,0.2401,0.01354,3,5.83,0,1.4,above_highest,5.287,0.3241,87.58,4.012,5.83,1.4,above_highest,1,1,1,1
+MoA T1,apc_on_flashinfer_bf16,3,2.036e+04,0.9357,0.005711,3,1.471,0.05081,1.376,above_highest,1.271,0.04202,359.8,6.76,0.8057,0.7539,,2,2,2,2
+Sparse MAD T1,apc_on_flashinfer_bf16,3,2.623e+04,1.466,0.01363,3,0.7185,0.06334,1.054,,0.6884,0.007807,555.2,19.48,0.4104,0.6018,,3,3,3,3
+Dense MAD T1+T2,apc_on_flashinfer_bf16,3,4.633e+04,1.553,0.02509,3,0.6246,0.0194,0.9697,above_highest,0.5453,0.03055,608.4,14.31,0.3182,0.494,,7,4,4,5
+"Dense MAD T1+T2, 11 GiB",apc_on_flashinfer_bf16_kv11g,3,4.62e+04,1.915,0.02102,3,0.5578,0.02554,1.068,,0.4807,0.004153,739.4,21.09,0.2977,0.5701,,6,5,5,6
+"Sparse MAD T1, 11 GiB",apc_on_flashinfer_bf16_kv11g,3,2.63e+04,2.257,0.0185,3,0.4827,0.03717,1.089,,0.41,0.01233,818.9,12.08,0.3587,0.8096,,4,6,6,4
 Dense MAD T1,apc_on_flashinfer_bf16,3,4.36e+04,2.742,0.09395,3,0.3397,0.02218,0.9312,above_highest,0.3008,0.01487,1057,21,0.1917,0.5256,,5,7,7,7
 "tau_b(lambda*, fewer tokens)",,,,,,,0.5238,,,,,,,,,,,,,,
 "tau_b(lambda*, less GPU time)",,,,,,,1,,,,,,,,,,,,,,
-"tau_b(lambda*30, fewer tokens)",,,,,,,0.8095,,,,,,,,,,,,,,
-"tau_b(lambda*30, less GPU time)",,,,,,,0.7143,,,,,,,,,,,,,,
+"tau_b(lambda*30, fewer tokens)",,,,,,,0.7143,,,,,,,,,,,,,,
+"tau_b(lambda*30, less GPU time)",,,,,,,0.8095,,,,,,,,,,,,,,
