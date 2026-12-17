@@ -165,7 +165,7 @@ def build_report(wr, entity, project, colors, workspace_url):
                    wr.PanelGrid(runsets=[runset(module, title)], panels=panels)]
     return wr.Report(entity=entity, project=project,
                      title=f"{PROJECT_TITLE}: experiment records",
-                     description=f"Runs behind each module of the final report, one section per module. Team: {TEAM}.",
+                     description=f"Team: {TEAM}.",
                      width="fluid", blocks=blocks)
 
 
