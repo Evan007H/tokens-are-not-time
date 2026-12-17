@@ -163,7 +163,9 @@ were conducted on Google Cloud.
 - **Reproducibility.** Updated the README and `docs/reproduction.md` with
   setup, suite commands, and measured GPU time references. Added the
   CPU-tested `scripts/reproduce_figures.sh` and a supplementary L4
-  smoke configuration. The fresh GCP L4 smoke verification remains pending.
+  smoke configuration. Verified the fresh GCP L4 setup with three GSM8K
+  questions each on FA2 and FlashInfer BF16 and documented the driver and
+  CUDA toolchain fixes in the reproduction guide.
 - **Report and presentation.** Wrote the statistical validation,
   reproduction, and cost model and tokens-versus-time text. The planned
   presentation portion covers the cost model, ranking reversals, and the

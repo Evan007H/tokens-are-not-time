@@ -69,6 +69,50 @@ vLLM 0.32.0, and torch 2.13.0. The team's planned GCP shape is one L4 on
 `g2-standard-8` with 32 GB host memory and a disk of at least 100 GB.
 Confirm availability in a region where the project has quota.
 
+For a fresh Ubuntu 24.04 x86-64 VM, the following steps consolidate the
+setup fixes used in our GCP check. On kernel `7.0.0-1021-gcp`, we installed
+the matching Ubuntu precompiled NVIDIA module with the corresponding
+userspace libraries. The generic DKMS driver build failed on that kernel.
+Use a module package that matches the booted kernel and keep the driver
+utilities and libraries on the same branch.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends \
+    build-essential ca-certificates curl python3.12-dev python3.12-venv \
+    "linux-modules-nvidia-620-open-$(uname -r)" nvidia-utils-620 libnvidia-compute-620
+sudo modprobe nvidia
+sudo modprobe nvidia_uvm
+nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
+```
+
+Triton compiles a Python extension, so it needs the Python 3.12 headers.
+FlashInfer compiles CUDA kernels at runtime and needs NVCC and development
+headers from the same CUDA release. For the pinned `torch 2.13.0+cu130`
+environment, use CUDA 13.0. If the NVIDIA CUDA APT repository is missing,
+enable the [Ubuntu network repository](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/)
+before installing the toolkit packages.
+
+```bash
+cuda_repo_dir="$(mktemp -d)"
+curl -fL https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb \
+    -o "$cuda_repo_dir/cuda-keyring.deb"
+sudo dpkg -i "$cuda_repo_dir/cuda-keyring.deb"
+sudo apt-get update
+```
+
+```bash
+sudo apt-get install -y --no-install-recommends \
+    cuda-nvcc-13-0 cuda-cudart-dev-13-0 cuda-cccl-13-0 \
+    libcurand-dev-13-0 libcublas-dev-13-0 cuda-nvrtc-dev-13-0
+export CUDA_HOME=/usr/local/cuda-13.0
+export PATH="$CUDA_HOME/bin:$PATH"
+nvcc --version
+```
+
+Run the GPU environment and smoke commands in the same shell so vLLM
+inherits `CUDA_HOME` and `PATH`.
+
 ```bash
 nvidia-smi
 python3.12 -m venv .venv-gpu
@@ -108,10 +152,27 @@ The supplementary `configs/l4_smoke.yaml` checks more topologies and both
 datasets on FlashInfer BF16. Start it with `--only gsm8k-sc` for a single
 workload or omit that filter to cover all eight workloads.
 
-**Validation status:** D3's 42 benchmark runs are in the repository.
-A clean installation and smoke test following this guide are still pending.
-Record any setup fixes and the two smoke outcomes when the fresh-VM check is
-complete.
+**Fresh GCP L4 smoke, 2026-12-17 UTC.** The check passed on one NVIDIA L4
+(`g2-standard-8`, Ubuntu 24.04) using the project source at
+`fdf32e7f013bbd84fae81fec331f1c24f1ab3371`. The environment used NVIDIA
+driver `620.73.04`, Python 3.12, PyTorch `2.13.0+cu130`, vLLM `0.32.0`,
+and CUDA Toolkit 13.0.
+
+The smoke used Qwen3-4B-Instruct-2507 and Dense MAD with six agents,
+three rounds, concurrency 3, and seed 0. The server logs confirmed
+FlashAttention 2 and FlashInfer on the respective BF16 runs.
+
+| Attention backend | GSM8K questions completed | GPU seconds per question |
+| --- | ---: | ---: |
+| FA2 BF16 | 3 / 3 | 11.609 |
+| FlashInfer BF16 | 3 / 3 | 11.497 |
+
+The successful run used the smoke command above with `--skip-existing`
+and `--out /opt/hpml-l4-smoke/results`. The two run summaries are under
+`results/final_t3_l4_smoke/` in that VM's `/opt/hpml-l4-smoke/` directory,
+along with per-question and per-call records. The VM's `smoke.log` records
+`HPML L4 SMOKE PASSED`. The three-question run checks reproducibility.
+D3's 42 benchmark runs remain the source for the cross-platform analysis.
 
 ## Experiment suite reference
 
