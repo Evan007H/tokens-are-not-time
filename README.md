@@ -21,9 +21,12 @@ optimizations recover the most GPU time.
 * Optimizations: T1 dependency-aware concurrent dispatch, T2 cache-aware
   context layout; the third is chosen from the profile (see `docs/plan.md`).
 
-Status and plans: [docs/plan.md](docs/plan.md) (scope, related work, experiment
-matrix), [docs/team_plan.md](docs/team_plan.md) (work split after the
-midpoint), [report/main.pdf](report/main.pdf) (IEEE-format midpoint report).
+Status and plans:
+
+* [docs/plan.md](docs/plan.md): scope, related work, experiment matrix
+* [docs/team_plan.md](docs/team_plan.md): work split after the midpoint
+* [report/main.pdf](report/main.pdf): IEEE-format midpoint report
+* [W&B experiment records](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time/reports/HPML-Final-Project,-Team-21:-Tokens-Are-Not-Time:-experiment-records--VmlldzoxODQ1NDA4MQ==): all 592 runs, one section per module (public, no login)
 
 ## Midpoint results (November 7, 2026; one seed)
 
@@ -395,6 +398,16 @@ the A2 estimate.
 | `metrics_delta.json` | Change of every vLLM Prometheus counter over the measured window |
 
 The [team W&B project](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time) groups runs by suite. The [project overview view](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time?nw=kvigpukw1w5) plots per-question cost, open-loop latency and energy for all runs, and the [experiment-records report](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time/reports/HPML-Final-Project,-Team-21:-Tokens-Are-Not-Time:-experiment-records--VmlldzoxODQ1NDA4MQ==) has one section per module. Both are rebuilt with `scripts/wandb_dashboard.py`. The tracking owner imports committed records using `scripts/wandb_from_records.py` as described in [issue #9](https://github.com/Evan007H/tokens-are-not-time/issues/9). The runner can also log locally under `results/wandb/` or sync offline logs with `wandb sync`. Use `--no-wandb` for records-only runs.
+
+What each W&B run logs (all 592 runs, public, opens without a login):
+
+| Logged | Where in W&B |
+|---|---|
+| Model and run configuration | Run config: model and revision, vLLM engine settings (attention backend, KV-cache dtype, prefix caching), sampling, topology, dispatch, layout, concurrency or arrival rate, seed, and the GPU, driver and library versions |
+| Accuracy and throughput curves | `progress/*`: running accuracy, completion time and questions per minute as questions complete; `throughput/*`: server prompt and generation tokens per second. The project trains no model, so running accuracy stands in for a validation curve |
+| System metrics | `nvml/*` time series: GPU utilization, memory used, power, SM clock and energy; `gauges/*`: running and waiting requests, KV-cache usage, preemptions; summary: mean GPU utilization, peak memory, questions per minute, tokens per engine step, achieved TFLOP/s and GB/s |
+| Sweeps | Each suite is a sweep (agents, concurrency, arrival rate, layout, backend, KV dtype); runs are grouped by suite |
+| Baseline versus optimized | Tag `baseline` for runs with no optimization on (sequential dispatch, per-agent layout, default attention backend, BF16 KV cache); tag `optimized` plus `opt-T1-dispatch`, `opt-T2-layout`, `opt-T3-flashinfer` or `opt-T3-fp8-kv` for the rest |
 
 ## Repository layout
 

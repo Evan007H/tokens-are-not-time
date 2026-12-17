@@ -76,6 +76,19 @@ OPENLOOP_PANELS = [
     ("arrival_rate", "waiting_mean", "Mean queued requests vs arrival rate (q/s)", True, False),
     ("arrival_rate", "energy_j_per_q", "Energy per question vs arrival rate (q/s)", True, True),
 ]
+SYSTEM_PANELS = [
+    ("gpu_util_mean", "questions_per_min", "Throughput (questions/min) vs mean GPU utilisation", False, True),
+    ("mem_used_max_gb", "gpu_util_mean", "Mean GPU utilisation vs peak GPU memory (GB)", False, False),
+    ("total_tok_per_q", "questions_per_min", "Throughput (questions/min) vs tokens per question", True, True),
+    ("srv_tokens_per_step", "srv_achieved_tflops", "Achieved TFLOP/s vs tokens per engine step", True, True),
+]
+CURVES = [  # (x, y, title): per-run curves logged from each record
+    ("progress/questions_done", "progress/accuracy", "Running accuracy vs questions completed"),
+    ("progress/questions_done", "progress/questions_per_min", "Cumulative throughput (questions/min)"),
+    ("throughput/elapsed_s", "throughput/generation_tok_per_s", "Generation tokens/s over time"),
+    ("throughput/elapsed_s", "throughput/prompt_tok_per_s", "Prompt tokens/s over time"),
+]
+BASELINE_COLOR, OPTIMIZED_COLOR = "#7f7f7f", "#ff7f0e"
 GAUGES = ["running", "waiting", "kv_usage", "preemptions"]
 NVML = ["power_w", "util_gpu", "mem_used_gb", "sm_clock_mhz"]
 TABLE_COLUMNS = ["config:suite.value", "config:topology.value", "config:seed.value",
@@ -110,7 +123,12 @@ def build_workspace(ws, wr, entity, project, colors, report_url=None):
         "Every run here was uploaded from the run records in the GitHub repository, one W&B run per "
         "record, with fixed ids so reruns update rather than duplicate. Each run logs one summary "
         "value per metric, so compare runs with the scatter plots below rather than step charts.\n\n"
-        "* Filter by **group** (one experiment suite) or by tag (`module-B`, `open-loop`, ...).\n"
+        "* Filter by **group** (one experiment suite) or by tag (`module-B`, `open-loop`, ...). "
+        "Tag `baseline` marks runs with no optimization on (sequential dispatch, per-agent layout, "
+        "default attention backend, BF16 KV cache); `optimized` runs also carry `opt-T1-dispatch`, "
+        "`opt-T2-layout`, `opt-T3-flashinfer` or `opt-T3-fp8-kv`.\n"
+        "* There is no training: the per-run curves are running accuracy (the validation counterpart) "
+        "and throughput as questions complete.\n"
         "* Key metrics: `gpu_s_per_q` (GPU seconds per question), `total_tok_per_q`, "
         "`energy_j_per_q`, `jct_p95_s` (open-loop tail latency), `accuracy`.\n"
         "* Time series inside a run: `gauges/*` (vLLM scheduler) and `nvml/*` (power, utilisation), "
@@ -124,6 +142,10 @@ def build_workspace(ws, wr, entity, project, colors, report_url=None):
         ws.Section(name="Cost per question", panels=[scatter(wr, s) for s in COST_PANELS], is_open=True, **grid),
         ws.Section(name="Open-loop load (module B)", panels=[scatter(wr, s) for s in OPENLOOP_PANELS],
                    is_open=True, **grid),
+        ws.Section(name="System metrics: GPU utilisation, memory, throughput",
+                   panels=[scatter(wr, s) for s in SYSTEM_PANELS], is_open=True, **grid),
+        ws.Section(name="Per-run curves: accuracy and throughput", panels=[
+            wr.LinePlot(title=t, x=x, y=[y], max_runs_to_show=20) for x, y, t in CURVES], is_open=True, **grid),
         ws.Section(name="Server internals", panels=[scatter(wr, s) for s in SERVER_PANELS], **grid),
         ws.Section(name="vLLM scheduler over time", panels=[
             wr.LinePlot(title=g, x="gauges/elapsed_s", y=[f"gauges/{g}"], max_runs_to_show=20) for g in GAUGES], **grid),
@@ -139,7 +161,7 @@ def build_workspace(ws, wr, entity, project, colors, report_url=None):
         auto_generate_panels=False)
 
 
-def build_report(wr, entity, project, colors, workspace_url):
+def build_report(wr, entity, project, colors, workspace_url, baseline_ids=frozenset()):
     def runset(module, name):
         return wr.Runset(entity=entity, project=project, name=name,
                          filters=f"Config('module') = '{module}'",
@@ -154,6 +176,34 @@ def build_report(wr, entity, project, colors, workspace_url):
             "from the run records in the GitHub repository (Evan007H/tokens-are-not-time). "
             f"The full workspace with all runs is here: {workspace_url}\n\n" + COLOR_KEY)),
         wr.TableOfContents(),
+    ]
+    # One run set coloured by tag: W&B does not apply per-run colours across two run sets in one
+    # grid. Open-loop runs (module B) all use optimized settings and are left out to stay under
+    # W&B's 500-run limit per chart.
+    compare = wr.Runset(entity=entity, project=project, name="Baseline (grey) and optimized (orange)",
+                        filters="Config('module') != 'B'",
+                        pinned_columns=["run:tags"] + TABLE_COLUMNS,
+                        run_settings={rid: wr.RunSettings(color=BASELINE_COLOR if rid in baseline_ids
+                                                          else OPTIMIZED_COLOR) for rid in colors})
+    blocks += [
+        wr.H1(text="Baseline versus optimized"),
+        wr.P(text=("Runs tagged baseline (grey) have no optimization on: sequential dispatch, per-agent "
+                   "prompt layout, the default attention backend and a BF16 KV cache. Runs tagged "
+                   "optimized (orange) have at least one of T1 dependency-aware dispatch, T2 shared "
+                   "layout, T3 FlashInfer or T3 FP8 KV cache, named in their opt- tags. Compare runs of "
+                   "the same suite and topology: other settings also vary across the project. The "
+                   "open-loop runs are left out here because all of them use optimized settings.")),
+        wr.PanelGrid(runsets=[compare],
+                     panels=[scatter(wr, COST_PANELS[0]), scatter(wr, SYSTEM_PANELS[2]),
+                             scatter(wr, COST_PANELS[3]), scatter(wr, SYSTEM_PANELS[0])]),
+        wr.H1(text="System metrics and per-run curves"),
+        wr.P(text=("GPU utilisation, memory and power are sampled by NVML during every run; throughput is "
+                   "questions per minute and server tokens per second. The project is inference only, so "
+                   "in place of training curves each run logs its running accuracy as questions complete.")),
+        wr.PanelGrid(runsets=[wr.Runset(entity=entity, project=project, name="All runs",
+                                        run_settings={rid: wr.RunSettings(color=c) for rid, c in colors.items()})],
+                     panels=[scatter(wr, s) for s in SYSTEM_PANELS[:3]]
+                     + [wr.LinePlot(title=t, x=x, y=[y], max_runs_to_show=30) for x, y, t in CURVES[:3]]),
     ]
     for module, title, text in MODULES:
         panels = [scatter(wr, COST_PANELS[0]), scatter(wr, COST_PANELS[1])]
@@ -203,7 +253,9 @@ def main() -> int:
     if a.skip_report:
         return 0
     view_url = a.view_url or (view.url if not a.dry_run else "(workspace url)")
-    report = build_report(wr, a.entity, a.project, colors, view_url)
+    baseline_ids = {r.id for r in wandb.Api(timeout=120).runs(path, filters={"tags": "baseline"}, per_page=200)}
+    print(f"{len(baseline_ids)} baseline runs")
+    report = build_report(wr, a.entity, a.project, colors, view_url, baseline_ids)
     if a.report_url:
         old = wr.Report.from_url(a.report_url)
         old.blocks, old.title, old.description = report.blocks, report.title, report.description
