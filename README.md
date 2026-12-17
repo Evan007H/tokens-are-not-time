@@ -394,7 +394,7 @@ the A2 estimate.
 | `nvml.csv.gz`, `gauges.csv.gz` | Power, utilization, energy counter (20 Hz); running/waiting requests and KV usage (4 Hz) |
 | `metrics_delta.json` | Change of every vLLM Prometheus counter over the measured window |
 
-The [team W&B project](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time) groups runs by suite. The tracking owner imports committed records using `scripts/wandb_from_records.py` as described in [issue #9](https://github.com/Evan007H/tokens-are-not-time/issues/9). The runner can also log locally under `results/wandb/` or sync offline logs with `wandb sync`. Use `--no-wandb` for records-only runs.
+The [team W&B project](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time) groups runs by suite. The [project overview view](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time?nw=kvigpukw1w5) plots per-question cost, open-loop latency and energy for all runs, and the [experiment-records report](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time/reports/HPML-Final-Project,-Team-21:-Tokens-Are-Not-Time:-experiment-records--VmlldzoxODQ1NDA4MQ==) has one section per module. Both are rebuilt with `scripts/wandb_dashboard.py`. The tracking owner imports committed records using `scripts/wandb_from_records.py` as described in [issue #9](https://github.com/Evan007H/tokens-are-not-time/issues/9). The runner can also log locally under `results/wandb/` or sync offline logs with `wandb sync`. Use `--no-wandb` for records-only runs.
 
 ## Repository layout
 
