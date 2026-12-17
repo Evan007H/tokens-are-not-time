@@ -49,7 +49,7 @@ from run_records import (REPO, RUNS, TOPO_LABEL, find_runs, kendall_tau_b, mean_
 
 SUITE_FILES = {  # suite file -> planned seeds
     "final_openloop.yaml": 3, "final_openloop_kv11g.yaml": 3, "final_openloop_ext.yaml": 3,
-    "final_openloop_baseline.yaml": 1}
+    "final_openloop_ext_kv11g.yaml": 3, "final_openloop_baseline.yaml": 1}
 OPEN_SUITE = "final_openloop"
 MU_SUITES = ["midterm_fp8kv", "midterm_throughput"]
 SLO = "60"
@@ -158,11 +158,16 @@ def table_b1(design: dict, closed: dict, res, path: str, csv_path: str) -> list[
                              r["layout"]))
     write_csv(csv_path, rows)
     any_done = any(r["seeds_done"] for r in rows)
+    if any_done:  # once runs exist, list only configurations that were run
+        rows = [r for r in rows if r["seeds_done"]]
+    extended = any(r["rate_hi"] > 1.05 * r["mu"] for r in rows if r["mu"] == r["mu"])
     lines = [r"\begin{table}[t]", r"\centering",
              r"\caption{Open-loop design. Each configuration is offered five Poisson arrival rates, "
              r"0.4, 0.55, 0.7, 0.85 and 1.0 times its closed-loop throughput $\mu$ (32 jobs in flight, "
              r"mean of three seeds), with 100 questions at the lowest rate and 200 at the others "
              r"(GSM8K, six agents, three rounds, A100-80GB, BF16). "
+             + (r"Configurations that still met the 60~s SLO at $\mu$ were also offered 1.2 and 1.4 $\mu$ "
+                r"(200 questions). " if extended else "")
              + ("Seeds: completed runs." if any_done else "Seeds: planned.") + r"}",
              r"\label{tab:b-design}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
              r"\begin{tabular}{llrrr}", r"\toprule",
@@ -293,7 +298,7 @@ def table_b2(res, closed: dict, path: str, csv_path: str) -> list[dict]:
              + r". Mean $\pm$ SD over seeds; ranks: 1 = best. Kendall $\tau_b$ between the $\lambda^*$ ranking and "
              + f"the token ranking: {tau_tok:.2f} (60~s) and {tau_tok30:.2f} (30~s); and the GPU-time ranking: "
              + f"{tau_gpu:.2f} (60~s) and {tau_gpu30:.2f} (30~s)"
-             + (r". $^\ddagger$ Still meets the SLO at the highest tested rate (a lower bound)." if cens else ".")
+             + (r". $^\ddagger$ Still met the SLO at the highest tested rate in at least one seed, so the mean is a lower bound." if cens else ".")
              + r" A100-80GB, vLLM, BF16 weights and KV cache, GSM8K, six agents, three rounds.}",
              r"\label{tab:b-ranking}", r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}",
              r"\begin{tabular}{llrrrrrrrcccc}", r"\toprule",

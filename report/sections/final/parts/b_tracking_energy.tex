@@ -5,32 +5,33 @@ engine configurations and workloads, and one command runs it. Each run writes a
 self-contained record: its full configuration (engine settings, sampling,
 hardware, library versions and code commit), one entry per LLM call and per job,
 the engine's counters, the power and engine-gauge samples, and a summary. The
-records are committed to the repository and are the primary data; every table
+records are committed to the repository and are the primary data. Every table
 and figure in this report is generated from them by a script.
 
-\textbf{Experiment tracking.} Each run is also logged to Weights \& Biases
-(W\&B) with the same configuration, the summary metrics, the engine's queue and
-KV-cache usage as time series, and the per-job table, grouped by suite. Runs made
-without W\&B access, such as those on the cloud L4, are uploaded later from
-their records by an upload tool that gives each run a fixed identifier, so
-repeating an upload never duplicates a run. During the open-loop experiments
-each analysis checkpoint (after the smoke test, after the first seed and after
-all seeds) is logged as a separate analysis run with its tables and draft
-figures, and a dated decision log in the project's issue tracker records what
-was run, what was seen and what was decided.
-\placeholder{W\&B project link, dashboard views and TA access.}
+\textbf{Experiment tracking.} All committed runs of every module, on both the
+A100 and the L4, are uploaded from their records to one Weights \& Biases
+(W\&B) project, grouped by suite and tagged by module. Each W\&B run carries the
+configuration, the summary metrics, the engine's queue and KV-cache usage and the
+GPU power as time series, and the per-job table. The upload tool derives each
+run's identifier from its record, so uploading again never creates a duplicate.
+The project is public and read-only
+(\url{https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time}).
+For the open-loop experiments, a dated decision log in the project's issue
+tracker records, at each checkpoint (after the smoke test, after the first seed
+and after all seeds), what was run, what the analysis showed and what was
+decided.
 
 \textbf{Energy.} During each measured window a 20~Hz sampler reads the GPU's
 power, utilization, clock and cumulative energy counter through NVML. The energy
 of a run is the counter difference between the first job's start and the last
-job's end, divided by the number of questions (or tokens); because the counter
+job's end, divided by the number of questions (or tokens). Because the counter
 is cumulative, the sampling rate affects only the window edges. The idle power of
 the allocated GPU, with the model loaded and no request running, is measured
 right after the last job ends (about 95~W on our A100s). We also report energy
-above this static floor, which matters in the open loop, where a lightly loaded
-GPU spends much of its time idle.
+above this static floor. It matters in the open loop, where a lightly loaded GPU
+spends much of its time idle.
 
 \textbf{Limitation.} The counter covers the GPU board only (not host CPU,
-memory, network or cooling) and was not calibrated against an external meter,
-so we compare configurations measured the same way rather than claim absolute
-efficiency.
+memory, network or cooling) and was not calibrated against an external meter.
+We therefore compare configurations measured the same way and make no claim
+about absolute efficiency.

@@ -15,8 +15,8 @@ change. Its KV cache takes 144~KiB per token (36 layers, 8 KV heads of dimension
 context without prefix sharing (six agents with about 4.3k tokens each), so the
 KV budget left by an A100-80GB at 90\% memory utilization (453k tokens) holds
 about 17 such jobs, and the 11~GiB budget of a 24~GB L4 (about 80k tokens) about
-three. A 4B model keeps one replica on one GPU, which keeps tensor-parallel
-communication out of the measurements.
+three. A 4B model fits on one GPU, so tensor-parallel communication stays out
+of the measurements.
 
 \textbf{Decoding.} Sampling uses the model's recommended temperature 0.7,
 top-$p$ 0.8 and top-$k$ 20. Each call gets a fixed seed derived from the run
@@ -24,7 +24,7 @@ seed, the question, and the call's position in the job's call graph, so every
 dispatch policy and every load level issues the same requests with the same
 sampling seeds. Seeds 0, 1 and 2 change the sampled answers and, in the open
 loop, the arrival sequence. Output is capped at 1024 new tokens for GSM8K and
-512 for MMLU-Pro; the cap truncates 2--6\% of GSM8K calls at 32 jobs in flight.
+512 for MMLU-Pro. At 32 jobs in flight the cap truncates 2--6\% of GSM8K calls.
 
 \textbf{Benchmarks.} We use the test splits of two public benchmarks, pinned to
 fixed Hugging Face revisions:
@@ -45,8 +45,8 @@ subsets are prefixes of the 300-question subset and runs of different size share
 their questions. Warm-up jobs use questions from position 1000 on, outside every
 measured subset.
 
-\textbf{What the data does and does not show.} Accuracy guards the cost
-comparisons; it is not an outcome of the study. Accuracy differences between
+\textbf{What the data does and does not show.} Accuracy serves as a check on the
+cost comparisons, not as an outcome of the study. Accuracy differences between
 configurations are tested with the paired procedure of
 Section~\ref{sec:final-profiling}. A 300-question subset has a binomial standard
 error of about 1.6 percentage points at 92\% accuracy, so a single seed cannot
