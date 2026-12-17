@@ -48,4 +48,4 @@ The lab worker rotated treatments within seeds instead of finishing all repetiti
 
 For accuracy, the experimental unit is a question. Each bootstrap draw keeps all seeds and both arms together. CIs are pointwise. The ±3 pp threshold is an exploratory sensitivity choice. Each family uses separate Holm adjustments for McNemar and TOST. The five extra dense tests compare each of three treatments with baseline and the two revision variants with shared. There is no dedicated revision-versus-concise accuracy test. We make no formal timing significance claim. Jobs in the same batch can influence one another.
 
-Use `python scripts/wandb_from_records.py --dry-run --suites final_c2_layouts final_c3_routing` to check 30 tracking payloads. A dry run does not certify remote upload. See [tracking issue #9](https://github.com/Evan007H/tokens-are-not-time/issues/9) and the [presentation guide](module_c_presentation.md).
+Use `python scripts/wandb_from_records.py --dry-run --suites final_c2_layouts final_c3_routing` to check 30 tracking payloads. A dry run does not certify remote upload. See [tracking issue #9](https://github.com/Evan007H/tokens-are-not-time/issues/9).

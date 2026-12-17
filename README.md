@@ -423,7 +423,7 @@ docs/           plan, team split
 
 ## Module C: cache-aware prompt layout
 
-Read the [technical blog](docs/technical_blog.md), [reproduce the analysis](docs/module_c.md) or review the [presentation notes and TA questions](docs/module_c_presentation.md). All 30 formal A100 runs are in the repository. The [lab request](docs/module_c_run_request.md) and [Colab backup](docs/module_c_colab.md) document the experiment setup.
+Read the [technical blog](docs/technical_blog.md) or [reproduce the analysis](docs/module_c.md). All 30 formal A100 runs are in the repository. The [lab request](docs/module_c_run_request.md) and [Colab backup](docs/module_c_colab.md) document the experiment setup.
 
 With 32 concurrent GSM8K jobs, concise revision used 0.740 full-run GPU-seconds per question versus 1.562 for shared T2. Mean job latency fell from 45.71 to 21.59 seconds. These are three-seed FlashInfer results with the default KV budget, separate from the one-seed midpoint table.
 

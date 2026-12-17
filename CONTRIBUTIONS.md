@@ -92,7 +92,6 @@ Shared duty: technical blog.**
 - Report: wrote the T2 methods and results, built the accuracy table and generated both figures
   from recorded runs.
 - Shared duty: updated the technical blog with verified lab results and README reuse instructions.
-  Prepared [presentation notes and TA questions](docs/module_c_presentation.md).
   Blog publication and a public link remain pending.
 
 ## Tuo Zhang (tz2735)
