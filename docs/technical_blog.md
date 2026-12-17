@@ -1,90 +1,170 @@
-# Tokens Are Not Time: Why Fewer LLM Tokens Do Not Always Mean Faster Inference
+# Tokens Are Not Time: Making Multi-Agent LLM Systems More Efficient
 
-*Columbia University, High-Performance Machine Learning (COMS 6998), Fall 2026 — Team 21*
+*High Performance Machine Learning | Columbia University | Team 21 | Fall 2026*
 
-Would you choose a system that processes 46,202 tokens per math problem over one that processes 26,301? On our GPU, the longer conversation used 15.2% less time per problem. The key was how much of the conversation the agents shared.
+## Why are multi-agent LLM systems expensive?
 
-We ran several agents on the same model. Each agent was a separate conversation, and all of them shared one inference server. That gave us two ways to improve performance. We could change what the agents said, or change how the server handled their requests.
+Large language models (LLMs) can solve complex problems by working together. Instead of relying on a single answer, multiple agents can generate different solutions, compare their reasoning, and revise their answers.
 
-## Four ways to solve the same problem
+While this approach can improve answer quality, it also requires multiple LLM calls. This increases computational cost, GPU memory usage, and response time.
 
-We compared four ways of organizing LLM calls. Self-consistency generates independent answers and combines them by majority vote. Dense multi-agent debate lets each agent read every other agent's answer before revising its own. Sparse debate limits communication to a small set of neighbors. Mixture-of-Agents combines multiple proposals through successive layers of aggregation.
+A common way to estimate the cost of LLM inference is to count the number of tokens processed. However, this does not always reflect how efficiently the underlying hardware is being used.
 
-Our experiments use Qwen3-4B-Instruct-2507 on vLLM. We study mathematical reasoning with GSM8K and multiple-choice reasoning with MMLU-Pro, using brief answers for the latter. Unless indicated otherwise, we ran on one NVIDIA A100-SXM4-80GB with a BF16 KV cache. Debate used six agents and three rounds. Self-consistency used six independent answers, and Mixture-of-Agents ended with a single aggregator.
+In our High Performance Machine Learning project at Columbia University, we investigated a simple question:
 
-## Why the GPU sees tokens differently
+**Does using fewer tokens always mean using less GPU time, and how can we reduce the GPU cost of multi-agent LLM systems without sacrificing accuracy?**
 
-Generating a response has two main phases. During **prefill**, the model processes the input prompt. Much of that computation can be performed in parallel. During **decode**, it generates output tokens autoregressively, one step at a time. A small decode batch can leave a GPU's computational capacity underused while repeatedly loading model weights.
+## How do multi-agent systems work?
 
-An inference engine also keeps attention keys and values (the KV cache) for tokens it has already processed. With automatic prefix caching, requests that begin with the same sequence of tokens can reuse cached blocks. The GPU can therefore avoid recomputing portions of a prompt, although decode still needs to attend to the relevant context.
+We studied four multi-agent approaches:
 
-These effects mean that input length, output length, batching, and memory pressure can all change serving cost.
+- **Self-consistency:** Multiple agents independently solve the same problem, and the most common answer is selected.
+- **Dense debate:** Each agent reviews the answers of all other agents and revises its own answer.
+- **Sparse debate:** Each agent reviews answers from only a subset of other agents.
+- **Mixture of Agents (MoA):** Multiple agents generate proposals, which are combined by another agent.
 
-## Three optimizations
+These approaches differ in how agents communicate, how many tokens they process, and how their requests are scheduled.
 
-**1. Dispatch independent calls concurrently.** Instead of submitting one agent's request at a time, we allow requests to run as soon as their dependencies have finished. The engine can then batch ready requests. In the three-seed single-job measurements, this reduced job completion time by a factor of 3.69 to 4.87 across the four designs (50 GSM8K questions with prefix caching, ratio of mean times).
+We used Qwen3-4B-Instruct-2507 with vLLM and evaluated performance on reasoning benchmarks including GSM8K and MMLU-Pro. Our team conducted experiments on NVIDIA A100 and L4 GPUs.
 
-**2. Put shared context first.** In dense debate, each agent sees much of the same conversation. We arrange earlier answers in a fixed order and place agent-specific instructions at the end. This gives agents a longer identical token prefix that can be cached. The design also changes how agents see their own previous answers, so its effect on answer length and accuracy needs to be measured.
+Rather than measuring token count alone, we examined GPU time, latency, throughput, memory usage, energy consumption, and answer accuracy.
 
-**3. Optimize the KV-cache data path.** Under concurrent workloads, attention and KV memory can become bottlenecks. We compare attention backends and cache precision to understand when faster attention or smaller KV blocks reduce GPU time.
+## Why token count can be misleading
 
-## More tokens, less GPU time
+LLM inference consists of two main stages:
 
-Here is the comparison behind the opening numbers. We allowed up to 32 math problems in flight, used FlashInfer and capped the A100’s KV cache at 11 GiB. Each token count includes both inputs and outputs across every call.
+- **Prefill:** The model processes the input prompt.
+- **Decode:** The model generates output tokens one at a time.
 
-| Comparison | Change in tokens per question | Change in full-run GPU time per question |
-| --- | ---: | ---: |
-| Dense debate + shared layout vs. sparse debate | +75.7% | -15.2% |
+During inference, the model stores intermediate attention information in a key-value (KV) cache.
 
-The denser communication pattern consumed substantially more tokens, but its shared context achieved a 79.8% prefix-cache hit rate versus 11.3% for sparse debate. Across the full run, the two systems used 1.92 and 2.26 GPU-seconds per question, respectively. Between the 10th and 90th percentiles of job completion times, the figures were 1.94 and 2.28. This steady-state measure leaves out the initial ramp-up and the final drain. Both filled the cache at peak load. The server preempted requests an average of 2,787 times per dense run and 1,257 times per sparse run. A preemption pauses a request to free cache space for other work. Cache reuse and the amount of work repeated after eviction matter alongside the number of preemptions. This comparison changes both communication and prompt layout, so it cannot isolate the effect of caching. Limiting cache capacity on an A100 also leaves its bandwidth and compute power unchanged.
+When different requests share the same beginning of a prompt, the inference engine can reuse previously computed information. This technique is called prefix caching.
+
+This means that not every token has the same computational cost. A system processing more tokens may still be faster if it can reuse more computation or process requests more efficiently.
+
+## Improving GPU efficiency through parallel execution
+
+One way to improve multi-agent inference is to execute independent requests concurrently instead of sequentially.
+
+For example, when several agents are generating their initial answers, they do not need to wait for one another. Running them concurrently allows the GPU to process multiple requests together.
+
+On 30 GSM8K questions processed one at a time, sparse debate with eight agents and three rounds was 5.68× faster on average when we ran independent calls in parallel instead of sequentially.
+
+However, parallel execution also increases memory demand. As more requests are processed together, GPU memory and KV-cache capacity can become important bottlenecks.
+
+This motivated us to investigate not only when requests are executed, but also how their prompts are organized.
+
+## Can longer prompts actually be faster?
+
+In multi-agent debate, agents often receive overlapping information, including the original question and answers from other agents.
+
+We reorganized prompts so that shared information appeared first and agent-specific instructions appeared later. This allowed the inference engine to reuse more cached information.
+
+We tested 300 GSM8K questions on one NVIDIA A100 with an 11 GiB KV-cache budget and 32 concurrent jobs. We averaged the results over three seeds. Full-run GPU-seconds per question equal the total elapsed time on that GPU divided by the number of completed questions.
+
+| Metric | Dense debate with shared prompts | Sparse debate |
+|---|---:|---:|
+| Input and output tokens per question | 46,202 | 26,301 |
+| Full-run GPU-seconds per question | 1.915 | 2.257 |
+| Prefix cache hit rate | 79.8% | 11.3% |
+
+Dense debate processed approximately 76% more tokens but used 15.2% less GPU time.
+
+Although this comparison involves differences in both communication patterns and prompt organization, it clearly demonstrates that token count alone cannot explain inference performance.
 
 ![Cache reuse, preemptions and GPU time for five workloads](../report/figures/c_cache.png)
 
-*Figure: 300 GSM8K questions, six agents, three rounds, 32 concurrent jobs, one A100 with FlashInfer, BF16 and 11 GiB KV cache. Bars show means and error bars show sample standard deviations across three seeds. Some configurations used different driver versions.*
+*Figure 1. Prefix-cache reuse, preemptions and steady-state GPU time on the A100 with an 11 GiB cache. Error bars show sample standard deviations across three seeds. Driver versions varied across some configurations.*
 
-The ranking also held on a real NVIDIA L4: with FlashInfer and BF16 KV cache, dense debate with T2 took 6.94 steady-state GPU-seconds per question versus 10.18 for sparse debate (150 GSM8K questions, 32 concurrent jobs, three seeds).
+## Making agents more concise
 
-## Does a higher hit rate always help?
+Improving cache reuse is helpful, but agents can still spend a significant amount of time generating unnecessarily long answers.
 
-With just one dense debate running at a time on the A100, sharing the prompt raised the cache hit rate from 47.8% to 84.8%. But the agents also wrote longer answers. They generated 5,433 tokens per question on average, up from 4,626. The wait grew from 8.44 to 8.90 seconds. With 32 debates in flight, the same change cut steady-state GPU time from 4.52 to 2.55 seconds per question. These earlier tests used FlashAttention 2 and the default cache budget, with 50 and 300 GSM8K questions respectively.
+During debate, agents may repeat reasoning from earlier rounds instead of focusing on what needs to be changed.
 
-## What if we ask agents to be brief?
+We explored several prompt designs to address this problem:
 
-We tested two changes on the lab A100 with FlashInfer and the default cache budget. The first told each agent exactly which previous answer to revise. The second added one sentence to that instruction. “Be concise: avoid repeating reasoning that is unnecessary for the final answer.” Both kept the shared prefix intact in controlled Qwen tokenizer tests.
+- The original baseline prompt.
+- A shared prompt designed to improve cache reuse.
+- A prompt that explicitly tells agents which answer to revise.
+- A revision prompt that also encourages concise responses.
 
-At 32 concurrent jobs, telling agents to revise made their answers longer. Adding the brevity request changed the result.
+We tested all four designs on an A100 with six agents, three rounds and 32 concurrent jobs. We used the same 300 GSM8K questions across three seeds and the default cache budget.
 
-| Dense debate layout | Generated tokens per question | Mean wait | Prefix hit rate | Accuracy |
-|---|---:|---:|---:|---:|
-| Baseline | 5,115 | 83.55 s | 27.5% | 92.44% |
-| Shared (T2) | 5,973 | 45.71 s | 85.2% | 92.44% |
-| Explicit revision | 6,721 | 54.07 s | 84.4% | 91.78% |
-| Revision plus brevity | 3,282 | 21.59 s | 84.3% | 92.33% |
+| Prompt design | Full-run GPU-seconds per question | Accuracy |
+|---|---:|---:|
+| Baseline | 2.806 | 92.44% |
+| Shared prompt | 1.562 | 92.44% |
+| Explicit revision | 1.823 | 91.78% |
+| Concise revision | **0.740** | **92.33%** |
 
-**Why does a 21.59-second wait cost only 0.740 GPU-seconds?** The server works on many questions at once. The wait is the average time from starting one question to its answer. To measure GPU cost, we divide the elapsed time for the entire batch by 300 completed questions on one GPU. Throughput counts how many finish per minute. With concise revision, throughput rose from 38.42 to 81.05 questions per minute. That is a closed-loop benchmark with a fixed number of jobs in flight, not a guarantee about incoming traffic.
+Explicit revision alone increased output length and GPU time. We then asked agents to avoid repeating unnecessary reasoning.
 
-Compared with shared T2, concise revision cut full-run cost from 1.562 to 0.740 GPU-seconds per question, **52.6% less**, while its prefix hit rate fell by less than one percentage point. Steady-state cost fell from 1.515 to 0.709 GPU-seconds per question. The fraction of calls hitting the output limit fell from 3.51% to 1.83%. With one question at a time, the mean wait fell from 8.17 to 4.49 seconds over 50 questions. A shorter response leaves less work for the model to generate and less text for other agents to read. We did not test a brevity instruction on its own.
+Compared with the shared prompt, concise revision reduced generated tokens by 45.1% and full-run GPU time per question by 52.6%. Average job latency fell from 45.71 to 21.59 seconds. Accuracy fell by 0.11 percentage points, and the prefix-cache hit rate stayed high at 84.3%, down from 85.2%. We did not test the brevity instruction on its own.
+
+Why did an answer take 21.59 seconds when the GPU cost was only 0.740 seconds per question? Several questions ran at once. Latency measures how long one question took, while GPU time per question spreads the elapsed time across all completed questions.
+
+## Reducing unnecessary communication
+
+Another potential optimization is to reduce how much information agents exchange.
+
+In sparse debate, each agent communicates with only a subset of other agents. We compared two routing strategies:
+
+- **Ring routing:** Agents communicate with fixed neighboring agents.
+- **Random routing:** Agents communicate with randomly selected peers according to the routing schedule.
+
+Both strategies used the same sparse debate baseline prompt, and each agent read two peers. With an 11 GiB KV-cache budget, random routing averaged 2.1% less GPU time per question than ring routing. All three seeds used the same random peer schedule, so the small difference may depend on which peers were chosen.
+
+Both strategies reached 100% peak cache occupancy and averaged about 1,120 preemptions per run. Changing neighbors did little to ease memory pressure.
 
 ![GPU time for four dense layouts and two sparse routes](../report/figures/c_final.png)
 
-*Each panel compares 300 GSM8K questions at 32 concurrent jobs on the same A100 with FlashInfer, BF16 and prefix caching. Bars show full-run means and error bars show sample standard deviations over three seeds. Dense runs used the default cache budget. Sparse runs used an 11 GiB cap.*
+*Figure 2. Full-run GPU time per question for dense prompts (left) and sparse routes (right). Compare within each panel because cache budgets differed. Error bars show sample standard deviations across three seeds.*
 
-## Does it matter who reads whose answer?
+Our team also explored an optimization for Mixture of Agents: combining the first four available proposals instead of waiting for all six.
 
-For this separate experiment we capped the cache at 11 GiB. In sparse debate, each agent read two peers using the same baseline layout. We compared fixed neighbors on a ring with two randomly selected peers per agent, question and round. Random routing used 2.23 GPU-seconds per question versus 2.28 for the ring, a 2.1% reduction. Both filled the cache. Hit rates were 11.44% and 11.07%, and preemptions averaged 1,122 and 1,120 per run. Changing neighbors did little to relieve cache pressure. The three decoding seeds used the same random peer schedule, so this small timing difference may depend on which peers were drawn.
+At 32 concurrent jobs, this reduced full-run GPU time per question by 16.6%. In a separate test, accuracy met the exploratory equivalence criterion of ±3 percentage points.
 
-## What happened to accuracy?
+Together, these experiments show that reducing communication or waiting time can improve performance, but the benefits depend on the workload and serving conditions.
 
-Compared with the shared prompt, concise revision changed accuracy by −0.11 percentage points (95% paired bootstrap interval −1.22 to +1.00). Random routing scored 92.67% versus 92.22% for the ring, a difference of +0.44 points before rounding the scores (interval −0.22 to +1.22). Both intervals include zero.
+## Looking beyond speed
 
-We also compared the original shared and baseline prompts on FlashAttention 2 with caching enabled. The change was −0.33 points on GSM8K (−1.44 to +0.67) and zero on MMLU-Pro (−1.33 to +1.33). Each comparison used the same 300 questions per dataset over three seeds. We resampled whole questions, keeping the three outcomes together.
+A faster system is not necessarily a better system if it produces less accurate answers.
 
-None of the 42 layout or three routing McNemar tests detected a difference after adjustment. To ask how large a change the data could rule out, we also tested for equivalence within ±3 percentage points. All 14 layout comparisons and the separate routing comparison passed. The margin was exploratory. One historical layout comparison used different drivers for two seeds. All 30 new runs used the same driver.
+We compared answers to the same questions using paired McNemar tests and bootstrap 95% confidence intervals. None of the 45 tests across prompt layouts and routing strategies detected a statistically significant accuracy difference after correction for multiple comparisons.
 
-If you run a debate system, try moving identical text to the front, then measure how much the agents generate. Check both latency and throughput at the load you expect. In our tests, the best layout for GPU time had a slightly lower cache hit rate than the original shared prompt. Choosing by hit rate alone would have missed it.
+We also tested whether accuracy differences fell within an exploratory margin of ±3 percentage points. All 14 prompt comparisons and the separate routing comparison passed. This supports similar accuracy within that margin, but does not establish identical performance.
 
-## Reproducing the experiments
+Our team also investigated GPU profiling, different attention implementations, lower-precision KV caches, serving loads, and energy consumption to better understand the trade-offs between performance and resource usage.
 
-The benchmark harness defines agent topologies and prompt layouts, runs configured workloads and stores per-call timings, per-question outcomes, engine counters, cache usage and energy measurements. It also includes CPU-only scripts for analyzing saved records and comparing configurations.
+These measurements helped us understand not only whether an optimization worked, but also why it worked and under what conditions.
 
-Start with the [benchmark instructions](../README.md#benchmark-your-own-multi-agent-workflow) or [reproduce the cache and accuracy results](module_c.md) from the saved records on a CPU.
+## What we learned
+
+The main takeaway from our project is that **tokens are not time**.
+
+The performance of a multi-agent LLM system depends on several factors:
+
+- How requests are scheduled and executed.
+- How effectively computation and KV caches are reused.
+- How much unnecessary text agents generate.
+- How agents communicate with one another.
+- How efficiently GPU resources are utilized.
+
+Our experiments demonstrate that optimizing the serving system and prompt design can substantially reduce GPU time while maintaining similar answer accuracy in the tested settings.
+
+However, these results depend on the model, hardware, workload, and memory configuration. Further experiments are needed to determine how well these optimizations generalize to larger models and more complex tasks.
+
+Ultimately, building efficient multi-agent systems requires looking beyond token count and understanding how the underlying inference system actually works.
+
+## Reproducing our experiments
+
+Our benchmarking framework lets you change how agents communicate, schedule requests and organize prompts. You can also reproduce the statistical analyses on a CPU using the saved records. See the [README](../README.md) for setup and usage instructions.
+
+## About the Project
+
+This work was completed as part of the High Performance Machine Learning course taught by Dr. Kaoutar El Maghraoui at Columbia University.
+
+**Project Team:** Xinyan Hu, Haoxiang Guo, Forrest Zhu, Chenrui Yan, Tuo Zhang, and Zixuan Lu.
+
+**GitHub:** [Tokens Are Not Time: Measuring and Reducing the Serving Cost of LLM Multi-Agent Systems](https://github.com/Evan007H/tokens-are-not-time)
