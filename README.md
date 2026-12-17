@@ -392,9 +392,7 @@ the A2 estimate.
 | `nvml.csv.gz`, `gauges.csv.gz` | Power, utilization, energy counter (20 Hz); running/waiting requests and KV usage (4 Hz) |
 | `metrics_delta.json` | Change of every vLLM Prometheus counter over the measured window |
 
-Runs are also logged to Weights & Biases: [W&B project dashboard](https://wandb.ai/xinyanhu2773-columbia-university/tokens-are-not-time) (runs grouped by suite). Without
-an API key they are written in offline mode under `results/wandb/`; upload them
-with `wandb sync results/wandb/wandb/offline-run-*`.
+The [team W&B project](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time) groups runs by suite. The tracking owner imports committed records using `scripts/wandb_from_records.py` as described in [issue #9](https://github.com/Evan007H/tokens-are-not-time/issues/9). The runner can also log locally under `results/wandb/` or sync offline logs with `wandb sync`. Use `--no-wandb` for records-only runs.
 
 ## Repository layout
 
@@ -425,11 +423,9 @@ docs/           plan, team split
 
 ## Module C: cache-aware prompt layout
 
-Read the [technical blog](docs/technical_blog.md) and the [lab A100 request](docs/module_c_run_request.md). If the lab is unavailable, use the [Colab guide](docs/module_c_colab.md) and [notebook](notebooks/module_c_colab.ipynb).
+Read the [technical blog](docs/technical_blog.md) or [reproduce the analysis](docs/module_c.md). All 30 formal A100 runs are in the repository. The [lab request](docs/module_c_run_request.md) and [Colab backup](docs/module_c_colab.md) document the experiment setup.
 
-See [Module C experiments and reproduction](docs/module_c.md) for matched T2
-accuracy comparisons, cache statistics, offline prefix checking and the new
-revision-layout and ring/random experiment configurations.
+With 32 concurrent GSM8K jobs, concise revision used 0.740 full-run GPU-seconds per question versus 1.562 for shared T2. Mean job latency fell from 45.71 to 21.59 seconds. These are three-seed FlashInfer results with the default KV budget, separate from the one-seed midpoint table.
 
 ## Benchmark your own multi-agent workflow
 

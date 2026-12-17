@@ -9,7 +9,7 @@ from pathlib import Path
 from run_records import find_runs, load_json, describe, mean_sd, write_csv
 
 METRICS = ("accuracy", "completion_tok_per_q", "total_tok_per_q", "jct_mean_s",
-           "gpu_s_per_q", "gpu_s_per_q_steady", "srv_prefix_hit_rate",
+           "gpu_s_per_q", "gpu_s_per_q_steady", "questions_per_min", "srv_prefix_hit_rate",
            "kv_usage_max", "srv_preemptions", "truncated_frac")
 SUITES = ("midterm_latency", "midterm_throughput", "midterm_mmlupro",
           "midterm_fp8kv", "final_c2_layouts", "final_c3_routing")

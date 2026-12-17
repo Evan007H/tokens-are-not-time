@@ -84,13 +84,15 @@ Shared duty: technical blog.**
 - C2: implemented two opt-in revision-aware layouts in `mas/prompts.py` and
   `mas/topologies.py`, added the CPU prefix-check script, regression checks,
   and matched A100 experiment configuration. Verified prefixes with the pinned
-  Qwen tokenizer and prepared a resumable Colab workflow. GPU results pending.
+  Qwen tokenizer and prepared a resumable Colab workflow. Validated all 30 formal runs executed by
+  the team lead on lab A100 GPU 7 and analyzed the four layouts at both loads.
 - C3: analyzed saved 11 GiB BF16 FlashInfer records and prepared the
-  matched ring/random routing configuration; routing results pending.
-- Report: prepared the T2 methodology, results, accuracy table and cache figure
+  matched ring/random routing configuration. Compared baseline sparse routes
+  under the 11 GiB cap and evaluated paired accuracy separately from layout.
+- Report: wrote the T2 methods and results, built the accuracy table and generated both figures
   from recorded runs.
-- Shared duty: prepared a technical blog draft and README reuse instructions.
-  Publication pending team review.
+- Shared duty: updated the technical blog with verified lab results and README reuse instructions.
+  Blog publication and a public link remain pending.
 
 ## Tuo Zhang (tz2735)
 

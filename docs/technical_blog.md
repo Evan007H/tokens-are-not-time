@@ -2,9 +2,9 @@
 
 *Columbia University, High-Performance Machine Learning (COMS 6998), Fall 2026 — Team 21*
 
-When several language models work together on a problem, it is natural to count the tokens they consume. Fewer tokens seem to mean less computation, lower cost, and shorter waiting times. But what happens when the agents share a GPU running a modern inference engine?
+Would you choose a system that processes 46,202 tokens per math problem over one that processes 26,301? On our GPU, the longer conversation used 15.2% less time per problem. The key was how much of the conversation the agents shared.
 
-In our course project, we measured how the design of a multi-agent system interacts with the way its requests are served. We found cases in which agents exchanged more text yet consumed less GPU time. Understanding why requires looking at the work the GPU performs.
+We ran several agents on the same model. Each agent was a separate conversation, and all of them shared one inference server. That gave us two ways to improve performance. We could change what the agents said, or change how the server handled their requests.
 
 ## Four ways to solve the same problem
 
@@ -22,7 +22,7 @@ These effects mean that input length, output length, batching, and memory pressu
 
 ## Three optimizations
 
-**1. Dispatch independent calls concurrently.** Instead of submitting one agent's request at a time, we allow requests to run as soon as their dependencies have finished. The engine can then batch ready requests. In the three-seed single-job measurements, this reduced job completion time by a factor of 3.69 to 4.87 across the four topologies (50 GSM8K questions, prefix caching on, three seeds, ratio of mean times).
+**1. Dispatch independent calls concurrently.** Instead of submitting one agent's request at a time, we allow requests to run as soon as their dependencies have finished. The engine can then batch ready requests. In the three-seed single-job measurements, this reduced job completion time by a factor of 3.69 to 4.87 across the four designs (50 GSM8K questions with prefix caching, ratio of mean times).
 
 **2. Put shared context first.** In dense debate, each agent sees much of the same conversation. We arrange earlier answers in a fixed order and place agent-specific instructions at the end. This gives agents a longer identical token prefix that can be cached. The design also changes how agents see their own previous answers, so its effect on answer length and accuracy needs to be measured.
 
@@ -30,13 +30,13 @@ These effects mean that input length, output length, batching, and memory pressu
 
 ## More tokens, less GPU time
 
-Imagine choosing between two debate systems by counting tokens. Sparse debate looks cheaper at 26,301 tokens per question. Dense debate with shared context uses 46,202. The timing results reverse that ranking. With 32 jobs in flight, FlashInfer, and the KV cache capped at 11 GiB on the A100, the three-seed means showed:
+Here is the comparison behind the opening numbers. We allowed up to 32 math problems in flight, used FlashInfer and capped the A100’s KV cache at 11 GiB. Each token count includes both inputs and outputs across every call.
 
 | Comparison | Change in tokens per question | Change in full-run GPU time per question |
 | --- | ---: | ---: |
 | Dense debate + shared layout vs. sparse debate | +75.7% | -15.2% |
 
-The denser communication pattern consumed substantially more tokens, but its shared context achieved a 79.8% prefix-cache hit rate versus 11.3% for sparse debate. Across the full run, the two systems used 1.92 and 2.26 GPU-seconds per question, respectively. Between the 10th and 90th percentiles of job completion times, the figures were 1.94 and 2.28. This steady-state measure leaves out the initial ramp-up and the final drain. Both filled the cache at peak load. The server preempted requests an average of 2,787 times per dense run and 1,257 times per sparse run. A preemption pauses a request to free cache space for other work. Cache reuse and the amount of work repeated after eviction matter alongside the number of preemptions. The comparison illustrates how an optimization can change the relative efficiency of two multi-agent designs. A cap on A100 cache capacity models one constraint of a smaller GPU; bandwidth and compute differ across hardware.
+The denser communication pattern consumed substantially more tokens, but its shared context achieved a 79.8% prefix-cache hit rate versus 11.3% for sparse debate. Across the full run, the two systems used 1.92 and 2.26 GPU-seconds per question, respectively. Between the 10th and 90th percentiles of job completion times, the figures were 1.94 and 2.28. This steady-state measure leaves out the initial ramp-up and the final drain. Both filled the cache at peak load. The server preempted requests an average of 2,787 times per dense run and 1,257 times per sparse run. A preemption pauses a request to free cache space for other work. Cache reuse and the amount of work repeated after eviction matter alongside the number of preemptions. This comparison changes both communication and prompt layout, so it cannot isolate the effect of caching. Limiting cache capacity on an A100 also leaves its bandwidth and compute power unchanged.
 
 ![Cache reuse, preemptions and GPU time for five workloads](../report/figures/c_cache.png)
 
@@ -46,17 +46,42 @@ The ranking also held on a real NVIDIA L4: with FlashInfer and BF16 KV cache, de
 
 ## Does a higher hit rate always help?
 
-With just one dense debate running at a time on the A100, sharing the prompt raised the cache hit rate from 47.8% to 84.8%. But the agents also wrote longer answers. They generated 5,433 tokens per question on average, up from 4,626. The wait grew from 8.44 to 8.90 seconds. With 32 debates in flight, the same change cut steady-state GPU time from 4.52 to 2.55 seconds per question. These tests used FlashAttention 2 and the default cache budget, with 50 and 300 GSM8K questions respectively.
+With just one dense debate running at a time on the A100, sharing the prompt raised the cache hit rate from 47.8% to 84.8%. But the agents also wrote longer answers. They generated 5,433 tokens per question on average, up from 4,626. The wait grew from 8.44 to 8.90 seconds. With 32 debates in flight, the same change cut steady-state GPU time from 4.52 to 2.55 seconds per question. These earlier tests used FlashAttention 2 and the default cache budget, with 50 and 300 GSM8K questions respectively.
 
-We designed two follow-ups that explicitly tell each agent which answer to revise. One also asks for brevity. Both preserved the shared token prefix in controlled tokenizer checks. We still need GPU measurements to learn whether they shorten answers or improve latency.
+## What if we ask agents to be brief?
+
+We tested two changes on the lab A100 with FlashInfer and the default cache budget. The first told each agent exactly which previous answer to revise. The second added one sentence to that instruction. “Be concise: avoid repeating reasoning that is unnecessary for the final answer.” Both kept the shared prefix intact in controlled Qwen tokenizer tests.
+
+At 32 concurrent jobs, telling agents to revise made their answers longer. Adding the brevity request changed the result.
+
+| Dense debate layout | Generated tokens per question | Mean wait | Prefix hit rate | Accuracy |
+|---|---:|---:|---:|---:|
+| Baseline | 5,115 | 83.55 s | 27.5% | 92.44% |
+| Shared (T2) | 5,973 | 45.71 s | 85.2% | 92.44% |
+| Explicit revision | 6,721 | 54.07 s | 84.4% | 91.78% |
+| Revision plus brevity | 3,282 | 21.59 s | 84.3% | 92.33% |
+
+**Why does a 21.59-second wait cost only 0.740 GPU-seconds?** The server works on many questions at once. The wait is the average time from starting one question to its answer. To measure GPU cost, we divide the elapsed time for the entire batch by 300 completed questions on one GPU. Throughput counts how many finish per minute. With concise revision, throughput rose from 38.42 to 81.05 questions per minute. That is a closed-loop benchmark with a fixed number of jobs in flight, not a guarantee about incoming traffic.
+
+Compared with shared T2, concise revision cut full-run cost from 1.562 to 0.740 GPU-seconds per question, **52.6% less**, while its prefix hit rate fell by less than one percentage point. Steady-state cost fell from 1.515 to 0.709 GPU-seconds per question. The fraction of calls hitting the output limit fell from 3.51% to 1.83%. With one question at a time, the mean wait fell from 8.17 to 4.49 seconds over 50 questions. A shorter response leaves less work for the model to generate and less text for other agents to read. We did not test a brevity instruction on its own.
+
+![GPU time for four dense layouts and two sparse routes](../report/figures/c_final.png)
+
+*Each panel compares 300 GSM8K questions at 32 concurrent jobs on the same A100 with FlashInfer, BF16 and prefix caching. Bars show full-run means and error bars show sample standard deviations over three seeds. Dense runs used the default cache budget. Sparse runs used an 11 GiB cap.*
+
+## Does it matter who reads whose answer?
+
+For this separate experiment we capped the cache at 11 GiB. In sparse debate, each agent read two peers using the same baseline layout. We compared fixed neighbors on a ring with two randomly selected peers per agent, question and round. Random routing used 2.23 GPU-seconds per question versus 2.28 for the ring, a 2.1% reduction. Both filled the cache. Hit rates were 11.44% and 11.07%, and preemptions averaged 1,122 and 1,120 per run. Changing neighbors did little to relieve cache pressure. The three decoding seeds used the same random peer schedule, so this small timing difference may depend on which peers were drawn.
 
 ## What happened to accuracy?
 
-We use GPU-seconds per completed question to quantify hardware time. Under load, job latency and goodput (correct answers delivered within a latency target per unit time) give additional information about serving behavior. We also track answer quality and pair the same evaluation questions across configurations. On 300 GSM8K questions, original dense debate with T1 achieved 92.22% accuracy and the shared layout 91.89%; on 300 MMLU-Pro questions both achieved 66.22%. These are means over three seeds with FA2, BF16 and prefix caching enabled. Across all nine settings, none of the 27 paired McNemar tests detected a difference after correction for multiple comparisons. That alone cannot show that any loss is small.
+Compared with the shared prompt, concise revision changed accuracy by −0.11 percentage points (95% paired bootstrap interval −1.22 to +1.00). Random routing scored 92.67% versus 92.22% for the ring, a difference of +0.44 points before rounding the scores (interval −0.22 to +1.22). Both intervals include zero.
 
-The paired 95% bootstrap intervals for the accuracy change were −1.44 to +0.67 percentage points on GSM8K and −1.33 to +1.33 on MMLU-Pro. All nine tested A100 layout comparisons passed an exploratory equivalence test with a ±3 percentage-point margin after adjustment for multiple comparisons. We could not verify that the team chose this margin before running the experiments. One of the nine comparisons used different drivers for two seeds. The two examples above used matching drivers.
+We also compared the original shared and baseline prompts on FlashAttention 2 with caching enabled. The change was −0.33 points on GSM8K (−1.44 to +0.67) and zero on MMLU-Pro (−1.33 to +1.33). Each comparison used the same 300 questions per dataset over three seeds. We resampled whole questions, keeping the three outcomes together.
 
-For practitioners, the lesson is to evaluate computation, memory use, latency, and correctness together when comparing agent architectures. A smaller prompt may help, but the way its tokens are processed can be equally important.
+None of the 42 layout or three routing McNemar tests detected a difference after adjustment. To ask how large a change the data could rule out, we also tested for equivalence within ±3 percentage points. All 14 layout comparisons and the separate routing comparison passed. The margin was exploratory. One historical layout comparison used different drivers for two seeds. All 30 new runs used the same driver.
+
+If you run a debate system, try moving identical text to the front, then measure how much the agents generate. Check both latency and throughput at the load you expect. In our tests, the best layout for GPU time had a slightly lower cache hit rate than the original shared prompt. Choosing by hit rate alone would have missed it.
 
 ## Reproducing the experiments
 
