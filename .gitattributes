@@ -1,0 +1,2 @@
+# Preserve PDF cross-reference offsets on Windows checkouts.
+report/figures/*.pdf binary

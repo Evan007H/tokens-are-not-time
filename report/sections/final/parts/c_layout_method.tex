@@ -16,4 +16,10 @@ controls. With the pinned Qwen tokenizer and controlled histories, all three sha
 layouts retained identical common token prefixes across six agents in rounds
 2 and 3 (198 and 336 tokens on a GSM8K-style example, 212 and 350 on an
 MMLU-Pro-style example). These checks do not measure server cache hits.
-GPU validation of the variants is pending.
+We tested these layouts and two degree-two sparse routes on the same
+A100-SXM4-80GB (driver 620.70.10, FlashInfer, BF16, APC on, $N=6$,
+$R=3$, GSM8K, seeds 0--2). Dense debate used the default KV budget.
+Under an 11~GiB cap, sparse MAD retained the baseline layout and read
+either two fixed ring neighbors or two peers sampled without replacement
+per question, round and agent. The peer draw was fixed across decoding
+seeds. We rotated arm order across seeds and reset the cache after warm-up.
