@@ -123,7 +123,7 @@ Both strategies reached 100% peak cache occupancy and averaged about 1,120 preem
 
 Our team also explored an optimization for Mixture of Agents: combining the first four available proposals instead of waiting for all six.
 
-At 32 concurrent jobs, this reduced full-run GPU time per question by 16.6%. In a separate test, accuracy met the exploratory equivalence criterion of ±3 percentage points.
+At 32 concurrent jobs, this reduced full-run GPU time per question by 16.6%. After Holm correction, the four- and six-proposal variants met the prespecified criterion for equivalent accuracy (±3 percentage points).
 
 Together, these experiments show that reducing communication or waiting time can improve performance, but the benefits depend on the workload and serving conditions.
 
