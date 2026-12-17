@@ -80,8 +80,10 @@ FlashInfer BF16:
 python scripts/run_suite.py configs/final_d3_l4_smoke.yaml --gpu 0 --repeat 1 --no-wandb --out "$(mktemp -d)"
 ```
 
-Module D's L4 benchmark records are available. A fresh installation and
-smoke test following the guide are pending.
+Module D's L4 benchmark records are available. The fresh GCP L4 setup
+check passed on Ubuntu 24.04 with three GSM8K questions per backend.
+See the [reproduction guide](docs/reproduction.md#gpu-setup-and-fresh-l4-check)
+for the validated environment, setup fixes, and results.
 
 ## Setup
 
