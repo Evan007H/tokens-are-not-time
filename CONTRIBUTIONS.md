@@ -143,3 +143,26 @@ were conducted on Google Cloud.
 
 - **Presentation (planned).** GPU profiling results and
   cross-platform performance comparisons between the A100 and L4.
+
+## Haoxiang Guo (hg2825)
+
+**Module A: statistics and cost modeling. Shared duty: reproducibility and README.**
+
+- **A1, paired statistics.** Implemented `scripts/stats.py` for
+  seed-level summaries, question-level bootstrap intervals, exact
+  paired McNemar tests, and equivalence tests with family-wise Holm
+  correction. Added CSV and LaTeX outputs for the available matched pairs.
+- **A2, GPU time cost model.** Implemented `scripts/cost_model.py` and
+  evaluated it against token and API-price baselines on held-out A100
+  configurations. Generated the final tables from 352 closed-loop runs.
+- **A3, figure and demo.** Implemented `scripts/tokens_vs_gpu_time.py` and
+  the interactive `notebooks/cost_explorer.ipynb`. Generated the final
+  four-panel figure and the ranking comparison tables from 60 runs.
+- **Reproducibility.** Updated the README and `docs/reproduction.md` with
+  setup, suite commands, and measured GPU time references. Added the
+  CPU-tested `scripts/reproduce_figures.sh` and a supplementary L4
+  smoke configuration. The fresh GCP L4 smoke verification remains pending.
+- **Report and presentation.** Wrote the statistical validation,
+  reproduction, and cost model and tokens-versus-time text. The planned
+  presentation portion covers the cost model, ranking reversals, and the
+  cost explorer.

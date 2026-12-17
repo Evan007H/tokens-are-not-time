@@ -1,0 +1,16 @@
+% Values generated from results/tables/cost_model/final/metrics.csv.
+\begin{table}[t]
+  \centering
+  \caption{Held-out A100 GPU time prediction. Kendall $\tau_b$ is averaged over 16 groups of topologies at matched settings.}
+  \label{tab:final-a-cost-model}
+  \small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Method & MAPE (\%) & $R^2$ & $\tau_b$ \\
+    \midrule
+    GPU time model & 45.88 & 0.9364 & 1.00 \\
+    Total tokens & 172.11 & 0.1888 & 1.00 \\
+    API-price proxy & 171.26 & 0.1733 & 1.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
