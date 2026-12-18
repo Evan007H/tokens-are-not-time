@@ -17,7 +17,7 @@ tokens four times as much as input tokens.
 In Table~\ref{tab:final-a-cost-model}, the model reduces held-out mean
 absolute percentage error by about 73\% relative to either proxy. All
 three methods achieve the same mean Kendall $\tau_b$ over 16 held-out
-groups that compare topologies under matched settings. The model improved estimates of absolute GPU time. The model uses token counts and cache measurements recorded during each run. Predicting cost before execution would require estimates of both.
+groups that compare topologies under matched settings. The model uses token counts and cache measurements recorded during each run.
 
 Figure~\ref{fig:final-a-tokens-time} contains five ranking reversals
 among 40 within-panel pairs. With 32 concurrent jobs and FlashInfer BF16
@@ -26,6 +26,4 @@ $46{,}202\pm208$ tokens per question and $1.915\pm0.021$ GPU-seconds
 per question. Sparse MAD with T1 averaged $26{,}301\pm52$ tokens and
 $2.257\pm0.018$ GPU-seconds per question. Dense MAD with T2 used 75.7\%
 more tokens and took 15.2\% less GPU time per question. Both series
-used driver 620.70.06 for all three seeds. Other comparisons in the
-capped panel span two driver versions. We treat those timing differences
-as descriptive because driver changes limit attribution.
+used driver 620.70.06 for all three seeds.

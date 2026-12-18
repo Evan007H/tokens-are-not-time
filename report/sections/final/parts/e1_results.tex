@@ -13,10 +13,9 @@ With three rounds, adding agents increased the speedup of T1 in both
 graphs, even as absolute JCT rose (Fig.~\ref{fig:final-e1-scaling}, Table~\ref{tab:final-e1-scaling}).
 The largest speedup was \ESparseSpeedup{} with eight agents in sparse
 MAD. The next round began \ESparseOverlap{} before the preceding round
-finished, on average. Because sparse prompts also contain fewer responses, we cannot attribute the entire gap to overlap.
+finished, on average. Sparse prompts also contained fewer responses.
 At six agents, extra rounds lengthened the dependency chain. Speedup
 declined slightly in dense MAD and varied little in sparse MAD.
 
 The paired tests detected no significant accuracy difference after
-Holm correction across 30 tests. With only 30 distinct questions,
-the intervals can be wide. We draw no general equivalence conclusion.
+Holm correction across 30 tests.

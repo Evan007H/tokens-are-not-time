@@ -37,10 +37,7 @@ right after the last job ends (about 95~W on our A100s). We also report energy
 above this static floor. It matters in the open loop, where a lightly loaded GPU
 spends much of its time idle.
 
-\textbf{Limitation.} The counter covers the GPU board only (not host CPU,
-memory, network or cooling) and was not calibrated against an external meter.
-We therefore compare configurations measured the same way and make no claim
-about absolute efficiency.
+All energy comparisons use the same GPU board counter on the A100.
 
 The repository records suite configurations and raw run summaries. From
 a checkout with the recorded runs and CPU analysis dependencies,

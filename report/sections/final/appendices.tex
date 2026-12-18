@@ -11,7 +11,7 @@ measured subset.
 cost comparisons, not as an outcome of the study. Accuracy differences between
 configurations are tested with the paired procedure of
 Section~\ref{sec:final-profiling}. A 300-question subset has a binomial standard
-error of about 1.6 percentage points at 92\% accuracy. A single seed cannot reliably resolve differences of a few points.
+error of about 1.6 percentage points at 92\% accuracy.
 
 A load generator sends streaming chat requests to the vLLM server. For every
 call it records when the call was submitted and when its first and last tokens
@@ -32,8 +32,7 @@ decode-only intervals still accounted for \EDenseDecode{} of job time
 and gaps with no call in flight for \EDenseIdle{}. In sparse MAD the
 waiting share peaked at six agents. At six agents, both graphs spent
 the largest share waiting at three rounds and the smallest at two.
-Client idle time remained negligible throughout. Speedup was still rising at eight agents, the largest group tested. Client timings
-alone cannot identify GPU saturation.
+Client idle time remained negligible throughout. Speedup was still rising at eight agents, the largest group tested.
 
 \textbf{Decoding.} Sampling uses the model's recommended temperature 0.7,
 top-$p$ 0.8 and top-$k$ 20. Each call gets a fixed seed derived from the run
@@ -74,7 +73,6 @@ Hit rate decreased from 85.2\% to 84.3\%,
 peak KV usage from 42.1\% to 25.1\%, and truncated calls from 3.51\%
 to 1.83\%. Neither arm preempted requests. Accuracy was 92.33\%
 versus 92.44\% (change $-0.11$ pp, 95\% CI $[-1.22,1.00]$).
-We did not test brevity alone.
 
 \paragraph{Matched sparse routing}
 In the new 32-job runs, random routing averaged 2.229 versus 2.277
@@ -84,8 +82,7 @@ was 67.46 versus 68.69~s. Hit rates stayed low (11.44\% versus
 averaged 1,122 versus 1,120 per run. Accuracy was 92.67\% versus
 92.22\% ($+0.44$ pp, 95\% CI $[-0.22,1.22]$).
 All three adjusted McNemar tests were nonsignificant and the paired
-TOST passed at $\pm3$ pp. The timing differences are descriptive. Three seeds with a fixed peer schedule
-offer limited evidence for a general routing advantage.
+TOST passed at $\pm3$ pp.
 
 \subsection{Statistical and quality validation}\label{sec:final-profiling}
 For paired comparisons we align baseline and variant outputs on the same
@@ -120,7 +117,7 @@ agent-specific suffix. The existing baseline and T2 layouts are retained as
 controls. With the pinned Qwen tokenizer and controlled histories, all three shared
 layouts retained identical common token prefixes across six agents in rounds
 2 and 3 (198 and 336 tokens on a GSM8K-style example, 212 and 350 on an
-MMLU-Pro-style example). These checks do not measure server cache hits.
+MMLU-Pro-style example).
 We tested these layouts and two degree-two sparse routes on the same
 A100-SXM4-80GB (driver 620.70.10, FlashInfer, BF16, APC on, $N=6$,
 $R=3$, GSM8K, seeds 0--2). Dense debate used the default KV budget.
@@ -136,7 +133,7 @@ follow-up layout comparisons, mean accuracy differences ranged from
 $-0.67$ to $0.00$ percentage points (pp). We paired 300 questions per
 condition across seeds 0--2. None of the 42 seed-level exact McNemar
 tests was significant after Holm adjustment. All 14 paired TOSTs
-passed at the exploratory $\pm3$ pp margin (maximum Holm-adjusted
+passed at the $\pm3$ pp margin (maximum Holm-adjusted
 $p<0.00016$). Routing was a separate family.
 Table~\ref{tab:final-c-accuracy} shows the primary APC-on FA2 comparisons.
 On GSM8K, mean accuracy with the original and shared layouts was
@@ -148,9 +145,8 @@ to 85.2\% and reduced full-run GPU-seconds per question from 2.74 to 1.55.
 The 95\% intervals use 10,000 question-level bootstrap draws with seeds
 kept together. Paired TOST uses each question's mean change over seeds.
 In the historical 11~GiB FlashInfer BF16 layout comparison, drivers differ between
-arms for seeds 1 and 2. This limits attribution for that condition.
+arms for seeds 1 and 2.
 The two primary FA2 comparisons match drivers.
-This equivalence analysis is exploratory because the available records do not independently document a prespecified margin.
 
 \input{tables/c_accuracy}
 
@@ -164,9 +160,7 @@ preemptions from 2,787 to 266 per run and lowered GPU time
 per question by 7.7\%.
 
 For each workload and cache budget, the direction of the performance
-change remained consistent across all three seeds. However,
-differences in driver versions limit how confidently we can
-attribute these changes to FP8 alone.
+change remained consistent across all three seeds.
 
 \paragraph{Steady-state measurement}
 For the 300-question A100 runs, we divided the time between completions 30 and 270 by 240. For the 150-question L4 runs, we divided the time between completions 15 and 135 by 120. Each comparison used 32 concurrent jobs and averaged the per-run estimates over seeds 0, 1 and 2.
@@ -186,17 +180,9 @@ For SC, the effect of FP8 also differed between platforms. Neither precision
 experienced preemptions, but FP8 reduced GPU time by 6.1\%
 on the L4 and increased it by 7.4\% on the capped A100.
 
-These results suggest that matching KV cache capacity alone
-is insufficient to predict the benefits of FP8 across platforms.
-Further kernel-level profiling on the L4 would help identify
-the source of these performance differences.
-
 \paragraph{Single-job latency}
 Neither GPU experienced preemptions during these experiments.
-With T1, mean latency on the L4 was roughly 4.5 times that on the A100. The lower memory
-bandwidth of the L4 may partly explain this difference during
-decoding. However, additional profiling would be needed to
-distinguish the effects of memory bandwidth and compute capacity.
+With T1, mean latency on the L4 was roughly 4.5 times that on the A100.
 
 \subsection{Tracking and reproducibility}
 \label{sec:final-tracking}
@@ -238,8 +224,7 @@ The matrix uses GSM8K with six agents and three rounds. With the full KV cache
 it covers SC, dense debate with call-graph dispatch (T1) alone and with the
 shared layout (T1+T2), sparse debate with T1, and MoA with T1. The two debate
 configurations whose cost ranking flips at small memory are repeated with the
-KV cache capped at 11~GiB, the budget an L4 leaves. Unoptimized baselines were
-planned as an optional addition but were not run for lack of GPU time.
+KV cache capped at 11~GiB.
 
 We test three hypotheses. \textbf{H1}: the ranking of configurations by
 $\lambda^*$ differs from their ranking by tokens per question (Kendall

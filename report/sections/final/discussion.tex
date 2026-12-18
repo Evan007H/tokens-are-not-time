@@ -1,14 +1,16 @@
 \section{Discussion}
-The shared layout raised the A100 prefix hit rate from 47.8\% to 84.8\% in the single-job test, yet answers grew longer and mean latency rose. At 32 concurrent jobs, the same layout reduced steady-state GPU time from 4.52 to 2.55 seconds per question. The single-job latency and throughput measurements answer different questions.
+The shared layout raised the A100 prefix hit rate from 47.8\% to 84.8\% in the single-job test, yet answers grew longer and mean latency rose. At 32 concurrent jobs, the same layout reduced steady-state GPU time from 4.52 to 2.55 seconds per question.
 
-The cost model uses cache and token measurements collected during a run. Predicting cost before deployment would require estimates of reuse and generation length. The same workload can also rank differently under different deadlines. With an 11\,GiB cache, dense debate with T2 sustained 16\% more load than sparse debate at 60~s. At 30~s, sparse debate sustained 20\% more.
+The response deadline changed which workflow sustained more arrivals. With an 11\,GiB cache, dense debate with T2 sustained 16\% more load than sparse debate at 60~s. At 30~s, sparse debate sustained 20\% more.
 
-In the quorum experiment, the first four proposals were shorter on average than the omitted ones. Earlier aggregation and shorter inputs changed together. At 32 jobs, accuracy met the three-point equivalence criterion. The smaller single-job sample left equivalence unresolved.
+In the quorum experiment, the first four proposals were shorter on average than the omitted ones. Earlier aggregation and shorter inputs changed together.
 
 \paragraph{Limitations}
-The L4 runs covered only GSM8K. Repeating questions across seeds measures run-to-run variation, but small observed accuracy changes alone do not establish equivalence. Fourteen of 30 A100 cache precision pairs spanned driver versions. Repeating them on one driver would help isolate precision effects. The A100 traces cover dense debate only. Profiling MoA on both GPUs could help explain why eliminating preemptions produced different timing results.
+The cost model relies on prefix reuse and output length measured during execution. A scheduler must estimate both in advance. In the A100 precision comparison, 14 of 30 pairs spanned driver versions, making it harder to isolate the effect of FP8. The L4 runs covered only GSM8K. The latency measurements cannot separate memory bandwidth from compute effects.
 
-The open-loop tests used finite bursts of 100 to 200 arrivals. A queue can drain after a burst, allowing $\lambda^*$ to exceed steady throughput. Other jobs ran on separate GPUs of the same node during parts of two seeds. The energy estimates use the GPU board counter and exclude the rest of the server.
+The three seeds reused the same questions and, for sparse routing, the same peer schedule. The scaling and single-job quorum tests each used 30 questions. Neither established accuracy equivalence. The layout tests used an exploratory margin of $\pm3$ percentage points because the records do not establish when the margin was chosen.
+
+The open-loop queue could drain after each burst of 100 to 200 arrivals, allowing $\lambda^*$ to exceed steady throughput. Other jobs ran on separate GPUs of the same node during parts of two seeds. The energy counter covered only the GPU board and lacked external calibration.
 
 \paragraph{Future work}
-A scheduler could use estimates of output length and prefix reuse to choose a workflow and serving settings for a given GPU budget or deadline. Sustained arrivals would test whether those choices hold beyond short bursts. For T2, a direct test of cascade attention could measure how much GPU time agents save by reading a shared prefix once per batch during decoding. Further tests across models and GPUs could check which rankings persist and compare board readings with a calibrated external power meter.
+The cost model could guide a scheduler choosing workflows and serving settings under a GPU budget or deadline. Sustained arrivals would test whether those choices hold beyond short bursts. Profiling MoA on both GPUs could explain why FP8 had opposite effects on GPU time. For T2, a direct test of cascade attention could measure how much GPU time agents save by reading a shared prefix once per batch during decoding. Further tests across models and GPUs could check which rankings persist and compare board readings with a calibrated external power meter.
