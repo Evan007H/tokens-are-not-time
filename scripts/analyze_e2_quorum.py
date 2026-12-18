@@ -186,6 +186,7 @@ def report_table(conditions, stats_dir):
                              "^": r"\textasciicircum{}"})
     setup = ", ".join(str(metadata[key]).translate(escapes)
                       for key in ("gpu", "backend", "kv_dtype")) + " KV"
+    setup = setup.replace("FLASHINFER", "FlashInfer").replace("bfloat16 KV", "BF16 KV")
     margin = accuracy["margin_pp"].iloc[0]
     # Keep the two figures quoted in the text synchronized with the table.
     k4 = conditions[conditions["k"] == 4].set_index("concurrency")
@@ -199,7 +200,7 @@ def report_table(conditions, stats_dir):
         row = conditions[(conditions["concurrency"] == 32) & (conditions["k"] == k)].iloc[0]
         context = rf"{row.aggregator_prompt_tokens_mean:.1f} \pm {row.aggregator_prompt_tokens_std:.1f}"
         commands.append(rf"\newcommand{{\EQuorum{name}Context}}{{$ {context}$}}")
-    lines = [*commands, r"\begin{table*}[t]", r"\centering",
+    lines = [*commands, r"\newcommand{\QuorumTable}{", r"\begin{table*}[t]", r"\centering",
              rf"\caption{{MoA quorum on GSM8K ({setup}). Means $\pm$ sample SD across three seeds. "
              r"Savings compare each seed with its $k=6$ control at the same load.}",
              r"\label{tab:e2-quorum}", r"\small", r"\setlength{\tabcolsep}{5pt}",
@@ -236,7 +237,7 @@ def report_table(conditions, stats_dir):
                       r"$p<0.05$. Holm correction covers 12 paired McNemar tests and four TOST "
                       r"comparisons separately. $^{*}$Accuracy is equivalent to the control within "
                       rf"$\pm {margin:g}$ percentage points (adjusted $p<0.05$).}}",
-                      r"\end{table*}", ""])
+                      r"\end{table*}", "}", ""])
 
 
 def main():

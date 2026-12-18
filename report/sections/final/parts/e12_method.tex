@@ -1,4 +1,4 @@
-\paragraph{Scaling debate (E1)}
+\paragraph{Scaling debate}
 Sequential dispatch submits one call at a time. T1 submits each call
 as soon as its dependencies are ready. In dense multi-agent debate
 (MAD), an agent needs all responses from the previous round. In sparse
@@ -10,26 +10,8 @@ number of rounds $R\in\{2,3,4\}$ at six agents. Both sweeps share
 $(N,R)=(6,3)$. With one job in flight, we divide the sequential mean
 job completion time (JCT) by the T1 mean JCT within each sampling seed.
 
-\paragraph{Quorum aggregation (E2)}
-In our mixture-of-agents (MoA) setup, six proposers start together.
+\paragraph{Quorum aggregation}
+In the two-layer MoA quorum experiment ($N=6$, $R=2$), six proposers start together.
 The control waits for all six responses. The alternatives send the first
 $k\in\{4,5\}$ successful responses to the aggregator in agent order.
-JCT ends when the final answer arrives. All proposers finish before the
-job releases its slot, so full-run GPU-seconds per question include
-work that continues after the answer.
-
-\paragraph{Measurement and pairing}
-We serve Qwen3-4B-Instruct-2507 with vLLM 0.32.0 on one
-A100-SXM4-80GB. We use FlashInfer, BF16 weights and KV cache, and prefix
-caching. We pair GSM8K questions and agent sampling seeds
-across policies at each concurrency $C$. We use 30 questions at
-$C=1$ and 300 at $C=32$ (E2 only). We report means and sample standard
-deviations over seeds 0, 1 and 2. For accuracy, we use paired McNemar
-tests within each seed and correct across seeds and comparisons with
-Holm's method separately for debate and quorum. When resampling
-questions, we keep all three seeds together.
-
-Both suites cap generation at 1,024 tokens per call. We retain responses
-that reach the cap. A different limit could change completion order,
-the set of responses seen by the aggregator and the time spent waiting
-for the last agent.
+JCT ends when the final answer arrives. The job retains its slot until every proposer finishes. Full-run GPU-seconds per question therefore include work after the final answer arrives.

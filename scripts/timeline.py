@@ -93,7 +93,7 @@ def load_run(run, policy, seed):
                 or spans.min() < 0 or spans.max() > job.jct + 1e-6):
             raise ValueError(f"Invalid call timing in {run}")
         trace = Trace(job.jct, spans, int(job.completion_tokens))
-    conditions = (f"{env['gpu_name']}  ·  vLLM {env['vllm']}  ·  {engine['attention_backend']}  ·  "
+    conditions = (f"{env['gpu_name']}  ·  vLLM {env['vllm']}  ·  FlashInfer  ·  "
                   f"BF16 KV  ·  concurrency {config['concurrency']}")
     return trace, metrics, settings, list(calls.seed), conditions
 

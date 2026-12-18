@@ -1,40 +1,24 @@
-% Owner: report editor; each module supplies findings and limitations.
 \section{Conclusion}
 \label{sec:final-conclusion}
-For a single question, the order in which agents submitted their
-calls had a large effect on latency. Allowing independent calls to
-run together reduced mean dense debate latency from 160.1 to 38.2
-seconds on the L4 and from 34.4 to 8.4 seconds on the A100.
+A token count can identify the cheaper workflow and still give a poor
+estimate of the savings. Across 16 matched A100 groups, the token baseline and the fitted model
+ranked workflows equally well. On held-out configurations, their mean
+absolute percentage errors were 172\% and 46\%, respectively.
 
-With 32 questions in flight, the choice between dense and sparse
-debate depended on how much of the prompt the server could reuse.
-On the L4 with FlashInfer and a BF16 cache, dense debate with T2
-used 44,371 tokens per question, compared with 25,416 for sparse
-debate. Yet the server had to compute KV entries for only 7,786
-prompt tokens per question with T2, compared with 18,207 for sparse
-debate. Dense debate with T2 took 6.94 GPU-seconds per question
-and sparse debate took 10.18. With the default A100 cache, sparse
-debate had a small lead.
+Concurrent dispatch cut single-question latency for dense debate
+by a factor of about four on both GPUs. In MoA, aggregating four
+proposals instead of six shortened the wait. At 32 jobs, the
+accuracy difference fell within the three-point equivalence margin.
 
-The 11\,GiB cap on the A100 reproduced the L4 ranking for these
-two workloads. It did not predict how MoA would respond to FP8.
-FP8 eliminated preemptions on both GPUs, yet GPU time per question
-fell by 8.2\% on the L4 and rose by 10.2\% on the capped A100.
-For deployment, we would use token counts to describe the workload
-and measure latency and throughput on the target GPU before choosing
-a topology or cache precision.
+With a shared prefix, dense debate required fewer uncached prompt
+tokens than sparse debate. Capping the A100 cache at 11\,GiB
+reproduced the L4 ranking of these workflows. For MoA, FP8 eliminated
+preemptions on both GPUs, yet GPU time fell by 8.2\% on the L4 and
+rose by 10.2\% on the capped A100.
 
-\subsection{Limitations and future work}
-We evaluated one model, and the L4 experiments covered only GSM8K.
-The throughput runs used 150 questions on the L4 and 300 on the A100,
-so we compared workload rankings within each platform. Repeating
-the same questions across seeds gives us a measure of run-to-run
-variation, but small accuracy differences alone do not establish
-equivalent answer quality.
-
-On the A100, 14 of the 30 BF16 and FP8 pairs used different driver
-versions. Repeating those pairs on a single driver would help isolate
-the effect of cache precision. Our Nsight traces cover only dense
-debate on the A100. Profiling MoA on both GPUs with the same
-questions and recording the number of generated tokens would help
-explain why eliminating preemptions led to different outcomes.
+Energy per question followed the GPU time ranking across five A100
+configurations with the default cache budget. Under the 11\,GiB cap,
+dense debate with a shared prefix sustained more arrivals than sparse
+debate at a 60-second deadline. Sparse debate led at 30 seconds.
+The choice therefore depends on the response deadline as well as
+the resources available on the target GPU.

@@ -1,34 +1,5 @@
 % D1: final_t3_profile.
 \paragraph{Where FlashInfer saved time}
-As shown in Table~\ref{tab:d1-kernels}, switching from FA2 to
-FlashInfer with BF16 KV cache reduced cumulative kernel time from
-99.18 to 83.12 seconds. Attention alone accounted for approximately
-88\% of this reduction. Although GEMM time decreased slightly,
-its share increased from 38.6\% to 44.9\% because attention time
-dropped more substantially.
+With BF16, switching from FA2 to FlashInfer cut cumulative kernel time from 99.18 to 83.12 seconds. Attention accounted for 88\% of the reduction (Fig.~\ref{fig:final-d-a100}, left). GEMM time fell slightly, but its share rose as attention time fell faster (Table~\ref{tab:d1-kernels}).
 
-With FP8 KV cache, both attention and GEMM time decreased further,
-bringing the cumulative kernel time down to 63.73 seconds.
-However, the FP8 run also generated 4.5\% fewer output tokens per
-question than the FlashInfer BF16 run, which may have contributed
-to the observed reduction.
-
-None of the three runs experienced preemptions. To investigate
-how cache pressure affects performance, we conducted additional
-experiments with different KV cache capacities under sustained load.
-
-\begin{table}[t]
-\centering\footnotesize
-\caption{A100 dense MAD, 32 jobs. Summed kernel seconds and shares
-of each trace. Totals include all kernel categories.}
-\label{tab:d1-kernels}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Backend / KV & Attention & GEMM & Total (s)\\
-\midrule
-FA2 / BF16 & 54.91 (55.4\%) & 38.32 (38.6\%) & 99.18\\
-FlashInfer / BF16 & 40.84 (49.1\%) & 37.29 (44.9\%) & 83.12\\
-FlashInfer / FP8 & 28.82 (45.2\%) & 30.73 (48.2\%) & 63.73\\
-\bottomrule
-\end{tabular}
-\end{table}
+With FP8, cumulative kernel time fell to 63.73 seconds. This trace also produced 4.5\% fewer output tokens per question than FlashInfer BF16. None of the traces recorded preemptions, prompting a separate test under sustained load.

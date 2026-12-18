@@ -4,23 +4,55 @@
 
 \subsection{Cost model and tokens versus time}
 \input{sections/final/parts/a_results}
-
-\subsection{T1: Scale and dispatch}
+\subsection{T1: Concurrent dispatch}
 \input{sections/final/parts/e1_results}
 \input{sections/final/parts/e2_results}
-\input{sections/final/parts/e3_timeline}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/c_cache.pdf}
+\caption{A100, FlashInfer and BF16 KV cache capped at 11~GiB, GSM8K,
+300 questions, 32 jobs, $N=6$, $R=3$, T1 dispatch and three seeds.
+Bars represent means, error bars sample SD. Preemptions are per run.}
+\label{fig:final-c-cache}
+\end{figure*}
 
-\subsection{T2: Layout and prefix cache}
+\subsection{T2: Shared prompts and cache reuse}
+% Queue the next wide figure before the page break.
+% Regenerate with python scripts/plot_part_d.py from the repository root.
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=.49\textwidth]{figures/d1_kernels.pdf}\hfill
+\includegraphics[width=.49\textwidth]{figures/d2_fp8_savings.pdf}
+\caption{T3 on the A100. Left, summed kernel durations for 32 dense MAD jobs per trace. Overlapping kernels contribute separately. Right, FlashInfer steady-state GPU time saved by switching the KV cache from BF16 to FP8, calculated from the three-seed means (300 questions per run). Positive values favor FP8. Fourteen of 30 pairs span driver versions. Table~\ref{tab:d2-kv} also reports same-driver comparisons.}
+\label{fig:final-d-a100}
+\end{figure*}
 \input{sections/final/parts/c_layout_results}
-
-\subsection{T3: Backend and KV-cache trade-offs}
+\subsection{T3: Attention backend and KV cache precision}
 \input{sections/final/parts/d1_profile_results}
 \input{sections/final/parts/d2_kv_results}
-
 \subsection{Cross-platform validation}
+% Queue the next wide figure before the page break.
+\begin{figure*}[tp]
+\centering
+\IfFileExists{figures/b3a_energy_vs_tokens.pdf}{%
+  \includegraphics[width=0.33\textwidth]{figures/b3a_energy_vs_tokens.pdf}}{%
+  \framebox[0.48\textwidth]{\parbox[c][3.5cm][c]{0.45\textwidth}{\centering\small
+  \placeholder{Fig.~B3(a): energy/question vs.\ tokens/question, nine
+  closed-loop configurations, mean $\pm$ SD.}}}}\hfill
+\IfFileExists{figures/b3b_energy_vs_load.pdf}{%
+  \includegraphics[width=0.66\textwidth]{figures/b3b_energy_vs_load.pdf}}{%
+  \framebox[0.48\textwidth]{\parbox[c][3.5cm][c]{0.45\textwidth}{\centering\small
+  \placeholder{Fig.~B3(b): energy/question vs.\ offered load $\lambda/\mu$ in
+  the open loop, static-floor share shaded.}}}}
+\caption{Energy per question (GPU board, NVML). (a) Against tokens per question
+for nine closed-loop configurations, including dense and sparse baselines (32 jobs in flight, 300 GSM8K questions,
+mean $\pm$ SD over three seeds): no single energy-per-token line fits. (b)
+Against offered load for the seven open-loop configurations; the shaded part is the GPU's static
+power (about 95~W) times the run time.}
+\label{fig:b-energy}
+\end{figure*}
 \input{sections/final/parts/d3_cross_platform}
 \input{sections/final/parts/d4_l4_fp8}
-
 \subsection{Goodput and energy}
 \label{sec:final-goodput-energy}
 \input{sections/final/parts/b_results}

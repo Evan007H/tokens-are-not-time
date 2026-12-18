@@ -17,22 +17,7 @@ tokens four times as much as input tokens.
 In Table~\ref{tab:final-a-cost-model}, the model reduces held-out mean
 absolute percentage error by about 73\% relative to either proxy. All
 three methods achieve the same mean Kendall $\tau_b$ over 16 held-out
-groups that compare topologies under matched settings. The gain was in predicting the magnitude of GPU
-cost. The inputs use token and cache measurements collected during each
-run, so predicting cost before execution would require estimating those
-inputs.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.94\textwidth]{figures/tokens_vs_gpu_time.pdf}
-  \caption{Token count and full-run GPU seconds per question on one
-  A100-SXM4-80GB, with BF16 KV and six agents over three rounds on GSM8K.
-  The single-job panel uses 50 questions per run. The three panels with
-  32 concurrent jobs use 300 questions per run. Markers show means and
-  error bars show one sample standard deviation across seeds 0--2.
-  Panels use different vertical scales.}
-  \label{fig:final-a-tokens-time}
-\end{figure*}
+groups that compare topologies under matched settings. The model improved estimates of absolute GPU time. The model uses token counts and cache measurements recorded during each run. Predicting cost before execution would require estimates of both.
 
 Figure~\ref{fig:final-a-tokens-time} contains five ranking reversals
 among 40 within-panel pairs. With 32 concurrent jobs and FlashInfer BF16

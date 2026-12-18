@@ -2,9 +2,10 @@
 \newcommand{\EQuorumCostSaving}{$16.56\,\mathord{\pm}\,0.69\%$}
 \newcommand{\EQuorumFourContext}{$ 1474.9 \pm 4.8$}
 \newcommand{\EQuorumAllContext}{$ 2223.3 \pm 3.4$}
+\newcommand{\QuorumTable}{
 \begin{table*}[t]
 \centering
-\caption{MoA quorum on GSM8K (NVIDIA A100-SXM4-80GB, FLASHINFER, bfloat16 KV). Means $\pm$ sample SD across three seeds. Savings compare each seed with its $k=6$ control at the same load.}
+\caption{MoA quorum on GSM8K (NVIDIA A100-SXM4-80GB, FlashInfer, BF16 KV). Means $\pm$ sample SD across three seeds. Savings compare each seed with its $k=6$ control at the same load.}
 \label{tab:e2-quorum}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -23,3 +24,4 @@ $C=32$ (300) & 6 & $0.4910 \pm 0.0017$ GPU-s/q & --- & $91.67 \pm 0.33$ & --- & 
 \end{tabular}\par\smallskip
 \parbox{0.96\linewidth}{\footnotesize McNemar counts seeds with adjusted $p<0.05$. Holm correction covers 12 paired McNemar tests and four TOST comparisons separately. $^{*}$Accuracy is equivalent to the control within $\pm 3$ percentage points (adjusted $p<0.05$).}
 \end{table*}
+}

@@ -22,20 +22,21 @@ Chenrui Yan (cy2829), Tuo Zhang (tz2735), Zixuan Lu (zl3796)}
 }
 \maketitle
 
-% Owners are recorded in each section's source comments.
+\begin{center}\footnotesize
+\url{https://github.com/Evan007H/tokens-are-not-time}\\
+\url{https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time}
+\end{center}
+
 \input{sections/final/abstract}
 \input{sections/final/introduction}
 \input{sections/final/model_data}
 \input{sections/final/profiling}
 \input{sections/final/tuning}
 \input{sections/final/results}
+\input{sections/final/discussion}
 \input{sections/final/conclusion}
-
-\iffinalreferences
-  \bibliographystyle{IEEEtran}
-  \bibliography{references}
-\else
-  \section*{References}
-  \placeholder{Add citations and enable the bibliography in final\_main.tex.}
-\fi
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\input{sections/final/appendices}
 \end{document}

@@ -1,20 +1,22 @@
-% Owner: report editor. IEEEtran controls abstract size and weight.
 \begin{abstract}
-Does a multi-agent system that uses fewer tokens also take less
-GPU time to answer a question? We compared self-consistency, dense
-and sparse multi-agent debate, and Mixture-of-Agents using
-Qwen3-4B-Instruct-2507 on vLLM. We measured how scheduling agent
-calls, arranging shared prompts, and changing the attention backend
-and key--value (KV) cache precision affected serving cost.
-On GSM8K, dispatching independent calls together reduced the time
-to complete a single dense debate by about $4\times$ on both an
-NVIDIA A100 and an L4. With 32 concurrent jobs on the L4, dense
-debate with a shared prompt prefix used 75\% more tokens per question
-than sparse debate, yet took 32\% less GPU time with FlashInfer
-and a BF16 KV cache. The server processed fewer than half as many
-uncached prompt tokens for dense debate. Limiting the A100 KV cache
-to 11\,GiB reproduced this ranking. The same cap was less useful
-for predicting the effect of FP8. Switching to FP8 reduced GPU time
-for all five workloads on the L4 but increased it for two on the
-capped A100.
+How much GPU time does a multi-agent system save when its agents
+exchange fewer tokens? We compared four workflows served by vLLM
+with Qwen3-4B-Instruct-2507. For a single question, the sequential
+driver left the GPU decoding one response at a time. Submitting
+independent calls together cut dense debate latency by a factor of
+about four on both an NVIDIA A100 and an L4.
+With 32 jobs in flight, the order of replies in each prompt affected
+how much computation the server could reuse. On the L4 with FlashInfer
+and a BF16 key-value cache, dense debate with a shared prefix used
+75\% more tokens than sparse debate yet took 32\% less steady-state
+GPU time per question. Switching the cache to FP8 reduced GPU time
+for all five L4 workloads but increased it for two on the A100 with
+an 11\,GiB cache budget.
+Across 16 matched A100 groups, a calibrated token baseline and a model
+using cache and execution measurements ranked workflows equally well.
+On held-out configurations, their mean absolute percentage errors
+were 172\% and 46\%, respectively. In A100 burst tests with the
+11\,GiB cap, tightening the deadline from 60 to 30 seconds reversed
+the sustainable load ranking of dense debate with a shared prefix
+and sparse debate.
 \end{abstract}

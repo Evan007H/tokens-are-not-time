@@ -58,9 +58,15 @@ def main():
     ]
     for row in primary.itertuples():
         label = "GSM8K" if row.dataset == "gsm8k" else "MMLU-Pro"
+        pval = row.tost_p_holm
+        if 0 < pval < 0.001:
+            mantissa, exponent = f"{pval:.1e}".split("e")
+            formatted = rf"${mantissa}\times 10^{{{int(exponent)}}}$"
+        else:
+            formatted = f"${pval:.2g}$"
         lines.append(f"{label} & {100*row.baseline_mean:.2f} & {100*row.variant_mean:.2f} & "
-                     f"{100*row.delta:+.2f} [{100*row.delta_ci_low:.2f}, {100*row.delta_ci_high:.2f}] & "
-                     f"{row.tost_p_holm:.2g} " + r"\\")
+                     f"${100*row.delta:+.2f}$ [${100*row.delta_ci_low:.2f}$, ${100*row.delta_ci_high:.2f}$] & "
+                     f"{formatted} " + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (REPORT_TABLES / "c_accuracy.tex").write_text("\n".join(lines) + "\n")
     performance = pd.read_csv(TABLES / "performance_summary.csv")

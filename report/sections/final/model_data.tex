@@ -1,5 +1,5 @@
 % Owner: B (Forrest Zhu); each module verifies its experiment settings.
-\section{Model and Data}
+\section{Methodology}
 \label{sec:final-model-data}
 
 \subsection{Model and benchmarks}
@@ -7,24 +7,8 @@
 
 \textbf{Model.} Every run serves Qwen3-4B-Instruct-2507~\cite{yang2025qwen3}, a
 4B-parameter non-thinking instruct model, with BF16 weights, pinned to a fixed
-Hugging Face revision. We do not train or fine-tune it: the project
-measures the serving cost of inference-only multi-agent workloads, so the model
-is fixed and only the serving stack, the dispatch policy, and the prompt layout
-change. Its KV cache takes 144~KiB per token (36 layers, 8 KV heads of dimension
-128) in BF16. In the last round a dense-debate job holds about 26k tokens of
-context without prefix sharing (six agents with about 4.3k tokens each), so the
-KV budget left by an A100-80GB at 90\% memory utilization (453k tokens) holds
-about 17 such jobs, and the 11~GiB budget of a 24~GB L4 (about 80k tokens) about
-three. A 4B model fits on one GPU, so tensor-parallel communication stays out
-of the measurements.
-
-\textbf{Decoding.} Sampling uses the model's recommended temperature 0.7,
-top-$p$ 0.8 and top-$k$ 20. Each call gets a fixed seed derived from the run
-seed, the question, and the call's position in the job's call graph. Matched
-calls use the same sampling seeds across dispatch policies and load levels.
-Seeds 0, 1 and 2 change the sampled answers and, in the open
-loop, the arrival sequence. Output is capped at 1024 new tokens for GSM8K and
-512 for MMLU-Pro. At 32 jobs in flight the cap truncates 2--6\% of GSM8K calls.
+Hugging Face revision. The experiments measure inference cost with the model fixed throughout.
+Only the serving stack, dispatch policy and prompt layout change.
 
 \textbf{Benchmarks.} We use the test splits of two public benchmarks, pinned to
 fixed Hugging Face revisions:
@@ -32,26 +16,11 @@ fixed Hugging Face revisions:
 \item \textbf{GSM8K}~\cite{cobbe2021gsm8k} (1,319 grade-school math word
 problems), with the debate prompts of the original MAD code~\cite{madcode}. The
 answer is the last number in the final boxed expression, or else the last
-number in the response. Responses run to a few hundred tokens, so GSM8K is
-decode-heavy.
+number in the response. Generating several hundred tokens per answer makes GSM8K decode-heavy.
 \item \textbf{MMLU-Pro}~\cite{wang2024mmlupro} (12,032 ten-option questions in
 14 domains), with an instruction to answer in at most three sentences. The
-answer is the option letter after ``answer is'' or in a boxed expression. Prompts
-are long and answers short, so MMLU-Pro is prefill-heavy.
+answer is the option letter after ``answer is'' or in a boxed expression. Long prompts and short answers make prefill the main workload on MMLU-Pro.
 \end{itemize}
-Both use one fixed shuffle of the test split (seed 0). A run with $n$ questions
-uses the first $n$ of that order, so the 30-, 50-, 100-, 150- and 200-question
-subsets are prefixes of the 300-question subset and runs of different size share
-their questions. Warm-up jobs use questions from position 1000 on, outside every
-measured subset.
-
-\textbf{What the data does and does not show.} Accuracy serves as a check on the
-cost comparisons, not as an outcome of the study. Accuracy differences between
-configurations are tested with the paired procedure of
-Section~\ref{sec:final-profiling}. A 300-question subset has a binomial standard
-error of about 1.6 percentage points at 92\% accuracy, so a single seed cannot
-resolve differences of a few points.
-
 \subsection{Multi-agent topologies}
 \label{sec:final-topologies}
 
@@ -71,9 +40,4 @@ that receives all refinements ($N(R{-}1){+}1$ calls).
 \end{itemize}
 Each job forms a DAG in which a call depends on the calls whose outputs
 appear in its prompt. The dispatch policy determines when each call is sent
-(Section~\ref{sec:final-tuning}). Module E varies $N$ and $R$.
-
-E2 uses two-layer MoA ($N{=}6$, $R{=}2$) with six proposers and one
-aggregator. The control waits for all six proposals. Under quorum dispatch,
-the aggregator reads only the first four or five completed proposals.
-Completion order therefore determines which responses enter its prompt.
+(Section~\ref{sec:final-tuning}). The scaling experiments vary $N$ and $R$.

@@ -4,22 +4,6 @@ and receives its peers' answers in a new user turn. Different histories
 cause the prompts to diverge early. T2 instead places the common question
 and the complete answers of each finished round in fixed agent order, with
 an agent-specific instruction as the last user message. This allows vLLM
-automatic prefix caching to reuse identical KV blocks across agents.
+automatic prefix caching (APC) to reuse identical KV blocks across agents.
 The DAG, sampling settings and majority-vote grading are held fixed when
 comparing layouts.
-
-Longer outputs under T2 motivate testing whether explicit revision cues help. We implement two candidate extensions: an explicit
-revision instruction identifying the agent's most recent answer, and the
-same instruction with a concise-answer request. Both change only the
-agent-specific suffix. The existing baseline and T2 layouts are retained as
-controls. With the pinned Qwen tokenizer and controlled histories, all three shared
-layouts retained identical common token prefixes across six agents in rounds
-2 and 3 (198 and 336 tokens on a GSM8K-style example, 212 and 350 on an
-MMLU-Pro-style example). These checks do not measure server cache hits.
-We tested these layouts and two degree-two sparse routes on the same
-A100-SXM4-80GB (driver 620.70.10, FlashInfer, BF16, APC on, $N=6$,
-$R=3$, GSM8K, seeds 0--2). Dense debate used the default KV budget.
-Under an 11~GiB cap, sparse MAD retained the baseline layout and read
-either two fixed ring neighbors or two peers sampled without replacement
-per question, round and agent. The peer draw was fixed across decoding
-seeds. We rotated arm order across seeds and reset the cache after warm-up.

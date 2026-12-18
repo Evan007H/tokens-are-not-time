@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Rankings by tokens, by GPU time and by sustainable load. Tokens, GPU time and energy per question: closed loop, 32 jobs in flight, 300 questions, three seeds. $\lambda^*$: highest Poisson arrival rate with at least 90\% of jobs within the 60~s SLO (interpolated); peak goodput: correct answers within the SLO per second; open loop, 3 seeds. Mean $\pm$ SD over seeds; ranks: 1 = best. Kendall $\tau_b$ between the $\lambda^*$ ranking and the token ranking: 0.52 (60~s) and 0.71 (30~s); and the GPU-time ranking: 1.00 (60~s) and 0.81 (30~s). $^\ddagger$ Still met the SLO at the highest tested rate in at least one seed, so the mean is a lower bound. A100-80GB, vLLM, BF16 weights and KV cache, GSM8K, six agents, three rounds.}
+\caption{Rankings by tokens, by GPU time and by sustainable load. Tokens, full-run GPU time and energy per question: closed loop, 32 jobs in flight, 300 questions, three seeds. $\lambda^*$: highest Poisson arrival rate with at least 90\% of jobs within the 60~s SLO (interpolated); peak goodput: correct answers within the SLO per second; open loop, 3 seeds. Mean $\pm$ SD over seeds; ranks: 1 = best. Kendall $\tau_b$ between the $\lambda^*$ ranking and the token ranking: 0.52 (60~s) and 0.71 (30~s); and the GPU-time ranking: 1.00 (60~s) and 0.81 (30~s). $^\ddagger$ Still met the SLO at the highest tested rate in at least one seed, so the mean is a lower bound. A100-80GB, vLLM, BF16 weights and KV cache, GSM8K, six agents, three rounds.}
 \label{tab:b-ranking}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}

@@ -191,7 +191,7 @@ def report_table(avg, stats, folder):
         rf"\newcommand{{\ESparseOverlap}}{{{overlap}}}",
         rf"\newcommand{{\EDenseDecode}}{{{decode}}}",
         rf"\newcommand{{\EDenseIdle}}{{{idle}}}",
-        r"\begin{table*}[t]",
+        r"\newcommand{\ScalingTable}{", r"\begin{table*}[t]",
         r"\centering",
         r"\caption{Single-job debate on one A100-SXM4-80GB (FlashInfer, BF16 KV, "
         r"30 GSM8K questions, $C=1$). Times, speedups and T1 phase shares show mean $\pm$ "
@@ -223,7 +223,7 @@ def report_table(avg, stats, folder):
         r"\parbox{0.96\linewidth}{\footnotesize Wait includes queueing and prefill whenever "
         r"any call awaits its first token. Decode counts intervals with only decoding calls. "
         r"Idle means no call in flight. Accuracy is T1 minus sequential in percentage points.}",
-        r"\end{table*}", "",
+        r"\end{table*}", "}", "",
     ]
     return "\n".join(lines)
 

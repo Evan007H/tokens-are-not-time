@@ -180,7 +180,7 @@ def table_b1(design: dict, closed: dict, res, path: str, csv_path: str) -> list[
         name = r["config"].split(",")[0]
         seeds = r["seeds_done"] if any_done else r["seeds_planned"]
         lines.append(f"{name} & {ENGINE_TEXT.get(r['engine'], ('', 'full'))[1]} & {r['mu']:.3g} & "
-                     f"{r['rate_lo']:.3g}--{r['rate_hi']:.3g} & {seeds}"
+                     f"{r['rate_lo']:.3f}--{r['rate_hi']:.3f} & {seeds}"
                      + (r"$^\dagger$" if r["optional"] else "") + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\\[2pt]{\footnotesize $^\dagger$ Unoptimized baselines (sequential dispatch, FlashAttention~2), run only if GPU time allows.}"
@@ -290,7 +290,7 @@ def table_b2(res, closed: dict, path: str, csv_path: str) -> list[dict]:
     ns = sorted({r["n_seeds"] for r in rows})
     cens = any(r["censored"] for r in rows)
     lines = [r"\begin{table*}[t]", r"\centering",
-             r"\caption{Rankings by tokens, by GPU time and by sustainable load. Tokens, GPU time and energy per "
+             r"\caption{Rankings by tokens, by GPU time and by sustainable load. Tokens, full-run GPU time and energy per "
              r"question: closed loop, 32 jobs in flight, 300 questions, three seeds. $\lambda^*$: highest Poisson "
              r"arrival rate with at least 90\% of jobs within the 60~s SLO (interpolated); peak goodput: correct "
              r"answers within the SLO per second; open loop, "
@@ -337,7 +337,7 @@ def fig_b3a(design: dict, closed: dict, path: str, csv_path: str) -> list[dict]:
         ax.plot([0, xmax], [0, v * xmax * 1000], color=GRID, lw=1.0, zorder=0)
         if v * xmax * 1000 < 0.97 * ymax:
             ax.text(0.99 * xmax, v * 0.99 * xmax * 1000, f"{v * 1000:.0f} mJ/token", fontsize=6, color=INK2,
-                    ha="right", va="bottom")
+                    ha="right", va="top")
         else:
             ax.text(0.97 * ymax / (v * 1000), 0.97 * ymax, f" {v * 1000:.0f} mJ/token", fontsize=6, color=INK2,
                     ha="left", va="center")
@@ -348,8 +348,9 @@ def fig_b3a(design: dict, closed: dict, path: str, csv_path: str) -> list[dict]:
         ax.errorbar(x, y, yerr=r["energy_j_per_q_sd"], fmt=mk, color=col, ms=6, elinewidth=1, capsize=0,
                     mec=col if hollow else "white", mew=1.3 if hollow else 0.8, mfc="white" if hollow else col)
         left = r["key"][2] in ("dense_mad", "sparse_mad")  # debate labels left, the rest right
+        lifted = hollow and r["key"][2] == "dense_mad"
         ax.annotate(r["config"].replace("Dense MAD", "Dense").replace("Sparse MAD", "Sparse"), (x, y),
-                    xytext=(-5 if left else 5, 0), textcoords="offset points", fontsize=5.8, color=INK,
+                    xytext=(8 if lifted else (-5 if left else 5), 8 if lifted else 0), textcoords="offset points", fontsize=5.8, color=INK,
                     ha="right" if left else "left", va="center")
     ax.set_xlim(0, xmax)
     ax.set_ylim(0, ymax)
@@ -396,7 +397,7 @@ def fig_b3b(erows: list[dict], closed: dict, path: str, csv_path: str) -> list[d
                     label=label_of(k).split(",")[0])
         ax.set_yscale("log")
         ax.set_xlabel(r"Offered load $\lambda/\mu$", fontsize=8)
-        ax.legend(fontsize=6.5, frameon=False, loc="best")
+        ax.legend(fontsize=6.5, frameon=False, loc="lower center", bbox_to_anchor=(.5, 1.13), ncol=3, columnspacing=.9)
     axes[0].set_ylabel("Energy per question (J)", fontsize=8)
     fig.text(0.995, 0.01, "(b) open loop; shaded = static power × run time", ha="right", va="bottom",
              fontsize=6, color=INK2)

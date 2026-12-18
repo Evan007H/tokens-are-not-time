@@ -15,11 +15,8 @@ model, engine, sampling and hardware configuration, the summary metrics and the
 per-job table. Its time series cover GPU utilization, memory and power, the
 engine's queue and KV-cache usage, and server tokens per second. Because no model
 is trained, each run also logs its running accuracy and throughput as questions
-complete, in place of training and validation curves. Tags mark baseline runs,
-which have no optimization on, and optimized runs, with one tag for each of T1,
-T2 and the two T3 settings, so the two can be filtered and compared directly.
-The upload tool derives each
-run's identifier from its record, so uploading again never creates a duplicate.
+complete, in place of training and validation curves. Separate tags for T1, T2 and the two T3 settings let readers compare optimized runs with the baseline, which has all optimizations disabled.
+The upload tool derives a stable identifier from each run record to prevent duplicate uploads.
 The project is public and read-only
 (\url{https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time}).
 A companion W\&B report has one section per part of this paper, each
@@ -44,3 +41,12 @@ spends much of its time idle.
 memory, network or cooling) and was not calibrated against an external meter.
 We therefore compare configurations measured the same way and make no claim
 about absolute efficiency.
+
+The repository records suite configurations and raw run summaries. From
+a checkout with the recorded runs and CPU analysis dependencies,
+\nolinkurl{bash scripts/reproduce_figures.sh} regenerates the main
+tokens-versus-time figure and its source tables. We verified this CPU
+path against the final A100 records. The reproduction guide lists suite
+commands, recorded GPU times, and the fresh GCP L4 installation and
+two-backend smoke procedure. The fresh GCP L4 smoke test passed, with
+FA2 and FlashInfer BF16 each completing three GSM8K questions.

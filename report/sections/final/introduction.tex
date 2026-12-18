@@ -1,32 +1,43 @@
-% Owner: report editor; each module supplies background and citations.
 \section{Introduction}
 \label{sec:final-intro}
-In multi-agent debate (MAD), several agents answer the same question.
-In later rounds, each agent reads its peers' replies and revises its
-own answer~\cite{du2024debate}. A natural way to cut costs is to let
-each agent read just a few of those replies~\cite{li2024sparse}.
-The prompts get shorter, but every agent still generates an answer
-in every round. How much GPU time do we actually save?
+In multi-agent debate (MAD), several agents answer the same question
+and revise their answers after reading their peers' replies~\cite{du2024debate}.
+Limiting each agent to a few replies shortens its prompt~\cite{li2024sparse},
+but every agent still generates an answer in every round. How much
+GPU time does the shorter prompt actually save?
 
-Consider two agents that read all the replies from the previous
-round. If their prompts start with the same replies in the same
-order, the server can reuse the key--value (KV) cache for that
-prefix. Now suppose each agent reads a different subset of replies.
-The shorter prompts may have so little in common at the beginning
-that the server ends up processing more tokens from scratch.
+A shorter prompt saves work during prefill, when the server processes
+input tokens in parallel. During decoding, each agent still generates
+its answer one token at a time. In the original sequential driver,
+only one call was active at a time, even when several agents were
+ready to respond. Profiling a single question on the A100 showed
+that decoding dominated the wait. Submitting independent calls as
+soon as their inputs are ready lets vLLM batch them (T1).
 
-Timing matters too. Once a round ends, several agents may be ready
-to respond at once. Sending their requests together lets the server
-batch them. Sending them one at a time can make the debate last
-longer even if the agents generate exactly the same answers.
+With 32 questions in flight, dense debate filled the key-value (KV)
+cache and requests were preempted. Agents reading the same replies
+can share cached computation if their prompts begin with identical
+text. Placing the common replies first (T2) makes that reuse possible.
+Shorter prompts that begin with different replies can leave more
+tokens to process from scratch.
 
-These examples motivate our main question. When we rank multi-agent
-systems by the number of tokens they use per question, how often
-does that ranking agree with the GPU time they consume? We examine
-how the answer changes with request load and available KV cache
-space, and track answer accuracy alongside serving cost.
+The A100 profile also showed that attention accounted for over half
+of cumulative kernel time in dense debate with FlashAttention~2.
+That finding motivated the comparison with FlashInfer (T3).
+A separate comparison with FlashInfer held fixed tests whether
+doubling cache capacity with FP8 saves GPU time. Model weights
+remain in BF16 throughout.
 
-\subsection{Related work}
+The A100 experiments compare self-consistency (SC), dense and sparse
+MAD, and Mixture-of-Agents (MoA) on GSM8K. MMLU-Pro adds a prefill-heavy
+case for cost prediction and T2 accuracy checks. Selected GSM8K runs
+on the L4 test whether the A100 rankings carry over.
+
+We compare token counts with measured GPU time, both for ranking
+workflows and for estimating cost per question. Under load, we also
+measure throughput, energy, accuracy, and deadline attainment.
+
+\section{Literature Review}
 Sparse debate and communication pruning limit how much information
 agents exchange~\cite{li2024sparse,zhang2025agentprune}.
 Mixture-of-Agents (MoA) takes a different approach. Agents in each
@@ -49,23 +60,3 @@ sometimes took longer to finish after compression reduced their
 token counts. In multi-agent debate, even the choice of which
 replies to share can change both the length of a prompt and the
 amount of work the server can reuse.
-
-\subsection{Contributions}
-We compare SC, dense MAD, sparse MAD, and MoA on GSM8K and MMLU-Pro.
-For a single question, we measure how long it takes to produce the
-final answer. With multiple questions in flight, we measure GPU time
-and energy per question. We also let requests arrive independently
-of completions to study how often the system meets a response
-deadline as demand rises.
-
-Call timelines and GPU profiles help us explain where the time goes.
-We test whether agents can start sooner by dispatching each call as
-soon as its inputs are ready (T1), and whether a shared prompt prefix
-reduces repeated computation in dense debate (T2). For T3, we first
-compare FlashAttention 2 and FlashInfer with a BF16 cache, then
-switch the cache to FP8 with FlashInfer fixed.
-
-Finally, we test how well a restricted KV cache on an A100 predicts
-performance on an L4. On GSM8K, an 11\,GiB cap reproduced the L4's
-ranking of dense MAD with T2 and sparse MAD. The two GPUs differed,
-however, in which workloads benefited from FP8.

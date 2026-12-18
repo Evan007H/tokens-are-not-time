@@ -1,10 +1,5 @@
-% Owners: D (platforms/profiling), B (load/tracking/energy), A (statistics).
-% The course heading includes training; this project measures inference.
-\section{Training and Profiling Methodology}
-\label{sec:final-profiling}
-
 \subsection{Hardware and serving configuration}
-We conducted our experiments on two platforms, an NVIDIA A100
+We ran the experiments on an NVIDIA A100
 (80\,GB) on our lab server and an NVIDIA L4 (24\,GB) on Google
 Cloud. Each experiment used a single GPU. Both platforms ran
 vLLM 0.32.0 with PyTorch 2.13.0 and the CUDA 13.0 runtime.
@@ -12,49 +7,33 @@ vLLM 0.32.0 with PyTorch 2.13.0 and the CUDA 13.0 runtime.
 The model, Qwen3-4B-Instruct-2507, used BF16 weights with a
 maximum context length of 32,768 tokens. We evaluated two
 attention backends, FlashAttention 2 (FA2) and FlashInfer,
-both with BF16 KV caches. For FlashInfer, we also tested
-FP8 KV cache to investigate the effect of reduced precision.
+both with BF16 KV caches. With FlashInfer, we also tested an FP8 KV cache.
 
-By default, GPU memory utilization was set to 90\%, allowing
-vLLM to allocate the remaining available memory to the KV cache
+By default, vLLM could use up to 90\% of GPU memory. Within that budget, it allocated the remaining memory to the KV cache
 after accounting for model weights and runtime overhead.
 To approximate the KV cache capacity of the L4, we additionally
 limited the A100's KV cache to 11\,GiB. This allowed us to
 examine the effect of cache capacity without changing the
 underlying hardware.
 
-\subsection{Load generation and metrics}
-\label{sec:final-load}
-\input{sections/final/parts/b_load}
+\subsection{Load generation and metrics}\label{sec:final-load}
 
+\input{sections/final/parts/b_load}
 \subsection{GPU profiling}
 \input{sections/final/parts/d1_profile}
 
-\subsection{Statistical and quality validation}
-For paired comparisons we align baseline and variant outputs on the same
-question IDs and RNG seeds. We report means and sample standard deviations
-over three seeds when all three are available. For accuracy, latency per
-question, and tokens per question, we compute percentile 95\% confidence
-intervals by bootstrapping question-level values averaged over seeds,
-resampling the paired difference for contrasts. For GPU-seconds per
-question, a run-level measure, we report across-seed variability.
 
-We use exact McNemar tests for paired correctness within each seed and
-paired two one-sided tests (TOST) on question-level accuracy differences
-averaged over seeds. We use the prespecified tolerance for each analysis.
-Holm correction is applied separately to McNemar and TOST within each
-optimization family. We claim equivalence when the adjusted TOST
-$p$-value is below 0.05.
+\subsection{Quality checks}
+We paired questions and seeds across configurations, tested paired correctness with McNemar's test, and used two one-sided tests for equivalence. Appendix~\ref{app:checks} describes the confidence intervals and Holm corrections.
 
-\subsection{Tracking and reproducibility}
-\label{sec:final-tracking}
-\input{sections/final/parts/b_tracking_energy}
-
-The repository records suite configurations and raw run summaries. From
-a checkout with the recorded runs and CPU analysis dependencies,
-\nolinkurl{bash scripts/reproduce_figures.sh} regenerates the main
-tokens-versus-time figure and its source tables. We verified this CPU
-path against the final A100 records. The reproduction guide lists suite
-commands, recorded GPU times, and the fresh GCP L4 installation and
-two-backend smoke procedure. The fresh GCP L4 smoke test passed, with
-FA2 and FlashInfer BF16 each completing three GSM8K questions.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figures/tokens_vs_gpu_time.pdf}
+  \caption{Token count and full-run GPU seconds per question on one
+  A100-SXM4-80GB, with BF16 KV and six agents over three rounds on GSM8K.
+  The single-job panel uses 50 questions per run. The three panels with
+  32 concurrent jobs use 300 questions per run. Markers show means and
+  error bars show one sample standard deviation across seeds 0--2.
+  Panels use different vertical scales.}
+  \label{fig:final-a-tokens-time}
+\end{figure*}

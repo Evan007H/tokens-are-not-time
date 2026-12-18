@@ -3,6 +3,7 @@
 \newcommand{\ESparseOverlap}{$(0.87 \pm 0.08)\,\mathrm{s}$}
 \newcommand{\EDenseDecode}{$(79.86 \pm 1.73)\%$}
 \newcommand{\EDenseIdle}{$(0.0072 \pm 0.0003)\%$}
+\newcommand{\ScalingTable}{
 \begin{table*}[t]
 \centering
 \caption{Single-job debate on one A100-SXM4-80GB (FlashInfer, BF16 KV, 30 GSM8K questions, $C=1$). Times, speedups and T1 phase shares show mean $\pm$ sample SD across three seeds. Accuracy differences use paired 95\% bootstrap intervals over questions.}
@@ -28,3 +29,4 @@ Sparse & 6 & 4 & $42.86 \pm 1.61$ & $9.48 \pm 0.63$ & $4.53 \pm 0.15$ & $8.67 \p
 \end{tabular}\par\smallskip
 \parbox{0.96\linewidth}{\footnotesize Wait includes queueing and prefill whenever any call awaits its first token. Decode counts intervals with only decoding calls. Idle means no call in flight. Accuracy is T1 minus sequential in percentage points.}
 \end{table*}
+}

@@ -1,0 +1,7 @@
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=.49\textwidth]{figures/d3_platforms.pdf}\hfill
+\includegraphics[width=.49\textwidth]{figures/d4_l4_cost.pdf}
+\caption{Mean steady-state GPU-seconds per GSM8K question over three seeds at 32 concurrent jobs. Left, dense MAD with T2 and sparse MAD under FlashInfer BF16. Compare the workloads within each setting because the A100 runs used 300 questions and the L4 runs used 150. Right, five L4 workloads with BF16 model weights. Precision labels refer to the KV cache. Error bars show one sample standard deviation across seeds.}
+\label{fig:final-d-platforms}
+\end{figure*}
