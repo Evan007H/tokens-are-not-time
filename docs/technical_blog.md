@@ -1,6 +1,8 @@
 # Tokens Are Not Time: Making Multi-Agent LLM Systems More Efficient
 
-*High Performance Machine Learning | Columbia University | Team 21 | Fall 2026*
+*High Performance Machine Learning | Columbia University | Fall 2026*
+
+[Read the published article on Medium](https://medium.com/@lzx201012023/tokens-are-not-time-making-multi-agent-llm-systems-more-efficient-3b9e54f1539e)
 
 ## Why are multi-agent LLM systems expensive?
 
@@ -165,6 +167,6 @@ Our benchmarking framework lets you change how agents communicate, schedule requ
 
 This work was completed as part of the High Performance Machine Learning course taught by Dr. Kaoutar El Maghraoui at Columbia University.
 
-**Project Team:** Xinyan Hu, Haoxiang Guo, Forrest Zhu, Chenrui Yan, Tuo Zhang, and Zixuan Lu.
+**Project Team:** Xinyan Hu, Haoxiang Guo, Forrest Zhu, Chenrui Yan, Zixuan Lu, and Tuo Zhang.
 
 **GitHub:** [Tokens Are Not Time: Measuring and Reducing the Serving Cost of LLM Multi-Agent Systems](https://github.com/Evan007H/tokens-are-not-time)
