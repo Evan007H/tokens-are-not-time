@@ -562,7 +562,7 @@ What each W&B run logs (all 592 runs, public, opens without a login):
 
 #### Module C: cache-aware prompt layout
 
-Read the [technical blog](docs/technical_blog.md) or [reproduce the analysis](docs/module_c.md). All 30 formal A100 runs are in the repository. The [lab request](docs/module_c_run_request.md) and [Colab backup](docs/module_c_colab.md) document the experiment setup.
+Read the [technical blog on Medium](https://medium.com/@lzx201012023/tokens-are-not-time-making-multi-agent-llm-systems-more-efficient-3b9e54f1539e) ([repository version](docs/technical_blog.md)) or [reproduce the analysis](docs/module_c.md). All 30 formal A100 runs are in the repository. The [lab request](docs/module_c_run_request.md) and [Colab backup](docs/module_c_colab.md) document the experiment setup.
 
 With 32 concurrent GSM8K jobs, concise revision used 0.740 full-run GPU-seconds per question versus 1.562 for shared T2. Mean job latency fell from 45.71 to 21.59 seconds. These are three-seed FlashInfer results with the default KV budget, from a separate suite.
 
