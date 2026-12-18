@@ -611,8 +611,7 @@ Each point averages three seeds. Error bars show one sample standard deviation. 
 
 ## 9. AI Use Disclosure
 
-Editorial draft. Pending team confirmation. Insert the same
-disclosure as in the repository README before submission.
+We used AI tools to help us understand research papers related to our project and clarify technical concepts, such as multi-agent inference, KV caching, and GPU performance optimization. We also occasionally consulted AI tools when debugging code to better understand error messages and explore possible solutions. We reviewed the suggestions and verified the results through our own experiments and testing.
 
 ## 10. License and Citation
 
