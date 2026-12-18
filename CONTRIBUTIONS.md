@@ -3,6 +3,39 @@
 One section per team member: module and sub-questions, code, report sections,
 presentation part. See the team plan for the module definitions.
 
+## Xinyan Hu (xh2773)
+
+**Project lead, measurement harness, T1 dispatch, T2 prompt layout and final presentation.**
+
+- **Research direction and project outline.** Defined the central question of
+  the project: how well do token counts predict the GPU time needed to serve
+  different multi-agent workflows? Developed the project outline around a
+  common baseline, profiling, controlled optimization experiments and checks
+  on answer quality.
+- **Team coordination.** Divided the work into five modules covering cost
+  modeling, load and energy, prompt layout, GPU profiling and dispatch.
+  Assigned responsibilities and coordinated the shared A100 experiments
+  through GitHub issues. Each module owner designed the comparisons for
+  that module and requested the runs needed for analysis.
+- **Measurement harness.** Built the shared infrastructure for running
+  multi-agent workloads and recording results in a consistent format.
+  The harness linked each run's configuration to per-call timings, job
+  completion times, token counts and final answers so the team could
+  compare workflows using the same measurements.
+- **T1 and T2 implementation.** Implemented dependency-aware dispatch (T1)
+  so independent calls could run together as soon as their inputs were
+  ready. Implemented the shared-prefix prompt layout (T2), placing common
+  debate history before agent-specific instructions so vLLM could reuse
+  cached prompt blocks across agents.
+- **A100 experiments.** Ran the requested suites on the lab A100 and
+  collected the records used by the module owners for paired quality
+  checks, cost modeling, load tests, profiling and dispatch comparisons.
+- **Final presentation.** Created the team's slide deck. Organized the
+  presentation around the dense-versus-sparse debate example, then brought
+  together the team's profiling evidence, optimization results, cost model
+  and L4 validation. Documented each member's role and the team's shared
+  experiment workflow on the teamwork slide.
+
 ## Forrest Zhu (fz2426)
 
 *Draft, 2026-12-10; items marked (pending) depend on the final runs.*
@@ -148,25 +181,34 @@ were conducted on Google Cloud.
 
 ## Haoxiang Guo (hg2825)
 
-**Module A: statistics and cost modeling. Shared duty: reproducibility and README.**
+**Module A: statistical validation, GPU cost modeling and visualization.
+Shared responsibilities: reproducibility, the final README and submission preparation.**
 
-- **A1, paired statistics.** Implemented `scripts/stats.py` for
-  seed-level summaries, question-level bootstrap intervals, exact
-  paired McNemar tests, and equivalence tests with family-wise Holm
-  correction. Added CSV and LaTeX outputs for the available matched pairs.
-- **A2, GPU time cost model.** Implemented `scripts/cost_model.py` and
-  evaluated it against token and API-price baselines on held-out A100
-  configurations. Generated the final tables from 352 closed-loop runs.
-- **A3, figure and demo.** Implemented `scripts/tokens_vs_gpu_time.py` and
-  the interactive `notebooks/cost_explorer.ipynb`. Generated the final
-  four-panel figure and the ranking comparison tables from 60 runs.
-- **Reproducibility.** Updated the README and `docs/reproduction.md` with
-  setup, suite commands, and measured GPU time references. Added the
-  CPU-tested `scripts/reproduce_figures.sh` and a supplementary L4
-  smoke configuration. Verified the fresh GCP L4 setup with three GSM8K
-  questions each on FA2 and FlashInfer BF16 and documented the driver and
-  CUDA toolchain fixes in the reproduction guide.
-- **Report and presentation.** Wrote the statistical validation,
-  reproduction, and cost model and tokens-versus-time text. The planned
-  presentation portion covers the cost model, ranking reversals, and the
-  cost explorer.
+- **A1, paired statistical evaluation.** Implemented `scripts/stats.py` to
+  match answers by question ID and seed, summarize variation across runs
+  and compute paired bootstrap confidence intervals. Added exact McNemar
+  tests, equivalence tests and Holm correction within each comparison
+  family. Exported CSV and LaTeX tables for the team's quality checks.
+- **A2, GPU cost model.** Developed `scripts/cost_model.py` to estimate GPU
+  seconds per completed question using cache, decoding and serving features.
+  Aggregated 352 closed-loop A100 runs into 124 configurations and evaluated
+  the model against calibrated token-count and API-price baselines on 62
+  held-out configurations.
+- **A3, ranking analysis and visualization.** Built
+  `scripts/tokens_vs_gpu_time.py` and `notebooks/cost_explorer.ipynb`.
+  Used 60 runs to generate the four-panel figure and comparison tables,
+  tracking when token counts and GPU time ranked the workflows differently.
+- **Reproducibility and GCP validation.** Added and tested the CPU workflow
+  in `scripts/reproduce_figures.sh`. Verified a fresh GCP L4 setup with
+  three GSM8K questions per backend using FA2 and FlashInfer with BF16 KV.
+  Documented the driver and CUDA toolchain fixes, suite commands and
+  measured GPU times in `docs/reproduction.md`.
+- **Final README.** Edited the full `README.md` to follow the HPML submission
+  template. Consolidated the team's setup instructions, profiling procedures,
+  baseline and optimized results, W&B links and module-specific reproduction
+  guides. Checked the quickstart and paired evaluation commands against
+  the saved experiment records.
+- **Final submission preparation.** Organized the comparison CSV and figure
+  referenced by the README, checked the repository against the course
+  submission checklist and added the final presentation PDF to
+  `deliverables/` using the required Team 21 filename.
