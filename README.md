@@ -41,7 +41,7 @@ See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the detailed module records.
 | --- | --- |
 | GitHub repository | [Evan007H/tokens-are-not-time](https://github.com/Evan007H/tokens-are-not-time) |
 | Public experiment tracking | [W&B overview](https://forge.coreweave.com/wandb/forrest-zhu-columbia-university/tokens-are-not-time?nw=kvigpukw1w5) · [Experiment records by module][records] |
-| Final report | [LaTeX source](report/final_main.tex) · CourseWorks copy pending at `deliverables/Team21_HPML_Final_Report.pdf` |
+| Final report | [LaTeX source](report/final_main.tex) · [Final Report (PDF)](deliverables/Team21_HPML_Final_Report.pdf) |
 | Final presentation | [Final Presentation](deliverables/Team21_HPML_Final_Presentation.pdf) |
 
 ## 1. Problem Statement
@@ -109,6 +109,7 @@ At low load, sequential dispatch leaves independent calls waiting. At 32 jobs, N
 ├── tests/                      # validation
 ├── notebooks/                  # interactive cost explorer
 ├── results/                    # runs, logs, tables and ranking figure
+├── deliverables/               # Final report and presentation
 ├── docs/                       # reproduction guide and module notes
 └── report/                     # LaTeX sources, figures and tables
 ```
