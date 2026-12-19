@@ -28,12 +28,10 @@ We paired questions and seeds across configurations, tested paired correctness w
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.70\textwidth]{figures/tokens_vs_gpu_time.pdf}
+  \includegraphics[width=\textwidth]{figures/tokens_vs_gpu_time.pdf}
   \caption{Token count and full-run GPU seconds per question on one
   A100-SXM4-80GB, with BF16 KV and six agents over three rounds on GSM8K.
-  The single-job panel uses 50 questions per run. The three panels with
-  32 concurrent jobs use 300 questions per run. Markers show means and
-  error bars show one sample standard deviation across seeds 0--2.
-  Panels use different vertical scales.}
+  Circles use T1; the diamond uses T1+T2. Markers show means and error bars
+  show $\pm 1$ SD across seeds 0--2. Panels use different vertical scales.}
   \label{fig:final-a-tokens-time}
 \end{figure*}

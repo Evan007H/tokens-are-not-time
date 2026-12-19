@@ -99,24 +99,40 @@ def collect_points(runs, panels, preview, complete_only=False):
     return pd.DataFrame(points), pd.DataFrame(comparisons)
 
 
+def _short_panel_title(label: str, dataset: str, n_questions: int) -> str:
+    pretty = label.replace("default attention", "default attn").replace(", 11 GiB KV", " (11 GiB)")
+    return f"{pretty}\n{dataset.upper().replace('_', '-')} · {n_questions} q."
+
+
 def plot(points, panels, preview, gpu, agents, rounds, complete_only=False):
-    n_rows = (len(panels) + 1) // 2
-    fig, axes = plt.subplots(n_rows, 2, figsize=(7.15, 2.25 * n_rows + 1.05),
-                             squeeze=False, sharex=True)
-    fig.subplots_adjust(left=0.13, right=0.975, bottom=0.16, top=0.80,
-                        wspace=0.25, hspace=0.43)
+    single_row = len(panels) <= 4
+    n_rows = 1 if single_row else (len(panels) + 1) // 2
+    n_cols = len(panels) if single_row else 2
+    figsize = (7.16, 2.02) if single_row else (7.15, 2.25 * n_rows + 1.05)
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=figsize, squeeze=False, sharex=True)
+    if single_row:
+        fig.subplots_adjust(left=0.075, right=0.975, bottom=0.22, top=0.73, wspace=0.21)
+    else:
+        fig.subplots_adjust(left=0.13, right=0.975, bottom=0.16, top=0.80,
+                            wspace=0.25, hspace=0.43)
     token_upper = (points["tokens_mean"] + points["tokens_sd"].fillna(0)).max()
     for index, (label, _, _, dataset, _, n_questions) in enumerate(panels):
         ax = axes.flat[index]
         style(ax, grid_axis="both")
-        ax.set_title(f"{label}\n{dataset.upper().replace('_', '-')} · {n_questions} questions",
-                     loc="left", pad=7)
+        title = (_short_panel_title(label, dataset, n_questions) if single_row else
+                 f"{label}\n{dataset.upper().replace('_', '-')} · {n_questions} questions")
+        ax.set_title(title, loc="left", pad=5 if single_row else 7,
+                     fontsize=7.2 if single_row else None)
         panel_points = points.loc[points["panel_index"] == index]
         gpu_upper = (panel_points["gpu_mean"] + panel_points["gpu_sd"].fillna(0)).max()
         ax.set_ylim(0, 1.14 * gpu_upper if pd.notna(gpu_upper) else 1)
         ax.set_xlim(0, 1.10 * token_upper / 1000)
-        if index % 2 == 0:
-            ax.set_ylabel("GPU seconds / question")
+        if single_row:
+            ax.set_xticks([0, 20, 40])
+            ax.tick_params(labelsize=7)
+        if index % n_cols == 0:
+            ax.set_ylabel("GPU-s / question" if single_row else "GPU seconds / question",
+                          fontsize=7.5 if single_row else None)
         for row in panel_points.itertuples():
             color = COLOR[row.topology]
             marker = "D" if row.optimization == "T1+T2" else "o"
@@ -124,30 +140,36 @@ def plot(points, panels, preview, gpu, agents, rounds, complete_only=False):
                 row.tokens_mean / 1000, row.gpu_mean,
                 xerr=None if pd.isna(row.tokens_sd) else row.tokens_sd / 1000,
                 yerr=None if pd.isna(row.gpu_sd) else row.gpu_sd,
-                color=color, marker=marker, linestyle="none", markersize=5,
+                color=color, marker=marker, linestyle="none",
+                markersize=4.6 if single_row else 5,
                 markerfacecolor=color if row.n_seeds == 3 else "white",
-                capsize=2, elinewidth=0.9,
+                capsize=1.8 if single_row else 2, elinewidth=0.9,
             )
     for ax in list(axes.flat)[len(panels):]:
         ax.set_visible(False)
 
     handles = [
         Line2D([], [], color=COLOR[topology], marker="D" if opt == "T1+T2" else "o",
-               linestyle="none", markersize=5, label=name)
+               linestyle="none", markersize=4.8 if single_row else 5, label=name)
         for topology, opt, name in SERIES
     ]
-    fig.suptitle("Tokens vs. GPU time", x=0.13, y=0.98, ha="left", fontsize=13, weight="bold")
-    fig.text(0.13, 0.925, f"{gpu.replace('NVIDIA ', '')}  ·  N = {agents}, R = {rounds}",
-             fontsize=8)
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.12, 0.898), ncol=5)
-    fig.supxlabel("Total tokens / question (thousands)", y=0.094, fontsize=8)
-    note = "Error bars show ±1 SD across seeds. Circles use T1; the diamond uses T1+T2."
-    if complete_only:
-        excluded = len(panels) * len(SERIES) - len(points)
-        note += f"\nAvailable subset: {excluded} series with incomplete seed coverage excluded."
-    if preview:
-        note += "\nPreview: hollow markers have fewer than 3 seeds in this snapshot."
-    fig.text(0.13, 0.022, note, fontsize=7, color="#52514e")
+    if single_row:
+        fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.995),
+                   ncol=5, frameon=False, fontsize=7.5, columnspacing=1.2, handletextpad=0.35)
+        fig.supxlabel("Total tokens / question (thousands)", x=0.53, y=0.04, fontsize=7.5)
+    else:
+        fig.suptitle("Tokens vs. GPU time", x=0.13, y=0.98, ha="left", fontsize=13, weight="bold")
+        fig.text(0.13, 0.925, f"{gpu.replace('NVIDIA ', '')}  ·  N = {agents}, R = {rounds}",
+                 fontsize=8)
+        fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.12, 0.898), ncol=5)
+        fig.supxlabel("Total tokens / question (thousands)", y=0.094, fontsize=8)
+        note = "Error bars show ±1 SD across seeds. Circles use T1; the diamond uses T1+T2."
+        if complete_only:
+            excluded = len(panels) * len(SERIES) - len(points)
+            note += f"\nAvailable subset: {excluded} series with incomplete seed coverage excluded."
+        if preview:
+            note += "\nPreview: hollow markers have fewer than 3 seeds in this snapshot."
+        fig.text(0.13, 0.022, note, fontsize=7, color="#52514e")
     return fig
 
 
