@@ -1,5 +1,5 @@
 % D1: final_t3_profile.
 \paragraph{Where FlashInfer saved time}
-With BF16, switching from FA2 to FlashInfer cut cumulative kernel time from 99.18 to 83.12 seconds. Attention accounted for 88\% of the reduction (Fig.~\ref{fig:final-d-a100}, left). GEMM time fell slightly, but its share rose as attention time fell faster (Table~\ref{tab:d1-kernels}).
+With BF16, switching from FA2 to FlashInfer cut cumulative kernel time from 99.18 to 83.12 seconds. Attention accounted for 88\% of the reduction (Fig.~\ref{fig:final-d-a100}, left). GEMM time fell slightly, but its share rose as attention time fell faster (Appendix Table~\ref{tab:d1-kernels}).
 
 With FP8, cumulative kernel time fell to 63.73 seconds. This trace also produced 4.5\% fewer output tokens per question than FlashInfer BF16. None of the traces recorded preemptions, prompting a separate test under sustained load.

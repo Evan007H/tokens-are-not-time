@@ -10,9 +10,10 @@
 
 \paragraph{More agents expose parallel work}
 With three rounds, adding agents increased the speedup of T1 in both
-graphs, even as absolute JCT rose (Fig.~\ref{fig:final-e1-scaling}, Table~\ref{tab:final-e1-scaling}).
-The largest speedup was \ESparseSpeedup{} with eight agents in sparse
-MAD. The next round began \ESparseOverlap{} before the preceding round
+graphs, even as absolute JCT rose (Fig.~\ref{fig:final-e1-scaling}, Appendix Table~\ref{tab:final-e1-scaling}).
+At the default six agents and three rounds, T1 cut dense MAD latency
+from 36.0 to 8.6~s ($4.20\times$). The largest speedup was \ESparseSpeedup{}
+with eight agents in sparse MAD. The next round began \ESparseOverlap{} before the preceding round
 finished on average, alongside shorter prompts.
 At six agents, extra rounds lengthened the dependency chain. Speedup
 declined slightly in dense MAD and varied little in sparse MAD.

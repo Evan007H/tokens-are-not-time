@@ -17,10 +17,11 @@ tokens four times as much as input tokens.
 In Table~\ref{tab:final-a-cost-model}, the model reduces held-out mean
 absolute percentage error by about 73\% relative to either proxy. All
 three methods achieve the same mean Kendall $\tau_b$ over 16 held-out
-groups that compare topologies under matched settings.
+groups that compare topologies under matched prompt layouts and serving settings.
 
-Figure~\ref{fig:final-a-tokens-time} contains five ranking reversals
-among 40 within-panel pairs. With 32 concurrent jobs and FlashInfer BF16
+Once prompt layouts vary within the same serving configuration, token counts
+fail even for ranking: Figure~\ref{fig:final-a-tokens-time} contains five
+ranking reversals among 40 within-panel pairs. With 32 concurrent jobs and FlashInfer BF16
 under an 11\,GiB KV cap, Dense MAD with T1 and T2 averaged
 $46{,}202\pm208$ tokens per question and $1.915\pm0.021$ GPU-seconds
 per question. Sparse MAD with T1 averaged $26{,}301\pm52$ tokens and

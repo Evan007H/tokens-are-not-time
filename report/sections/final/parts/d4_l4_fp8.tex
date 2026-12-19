@@ -1,4 +1,4 @@
 \paragraph{FP8 on the L4}
-With FlashInfer, FP8 doubled cache capacity to 158,848 tokens and reduced steady-state GPU time in all 15 pairs matched by workload, question IDs and seed. Savings reached 35.0\% for sparse MAD, 33.6\% for dense MAD and 23.5\% for dense T2 (Table~\ref{tab:final-l4-cost}).
-For MoA, FP8 eliminated preemptions on both GPUs. GPU time per question fell by 8.2\% on the L4 but rose by 10.2\% on the capped A100 (Table~\ref{tab:d2-kv}).
+With FlashInfer, FP8 doubled cache capacity to 158,848 tokens and reduced steady-state GPU time in all 15 pairs matched by workload, question IDs and seed. Savings reached 35.0\% for sparse MAD, 33.6\% for dense MAD and 23.5\% for dense T2 (Appendix Table~\ref{tab:final-l4-cost}).
+For MoA, FP8 eliminated preemptions on both GPUs. GPU time per question fell by 8.2\% on the L4 but rose by 10.2\% on the capped A100 (Appendix Table~\ref{tab:d2-kv}).
 Mean accuracy changes ranged from $-0.22$ to $+1.56$ percentage points; dense T2 differed by one question across 450 evaluations (150 questions $\times$ 3 seeds).
