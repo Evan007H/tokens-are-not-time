@@ -9,7 +9,7 @@
 \input{sections/final/parts/e2_results}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/c_cache.pdf}
+\includegraphics[width=0.84\textwidth]{figures/c_cache.pdf}
 \caption{A100, FlashInfer and BF16 KV cache capped at 11~GiB, GSM8K,
 300 questions, 32 jobs, $N=6$, $R=3$, T1 dispatch and three seeds.
 Bars represent means, error bars sample SD. Preemptions are per run.}
@@ -21,8 +21,8 @@ Bars represent means, error bars sample SD. Preemptions are per run.}
 % Regenerate with python scripts/plot_part_d.py from the repository root.
 \begin{figure*}[tp]
 \centering
-\includegraphics[width=.49\textwidth]{figures/d1_kernels.pdf}\hfill
-\includegraphics[width=.49\textwidth]{figures/d2_fp8_savings.pdf}
+\includegraphics[width=.43\textwidth]{figures/d1_kernels.pdf}\hspace{0.03\textwidth}%
+\includegraphics[width=.43\textwidth]{figures/d2_fp8_savings.pdf}
 \caption{T3 on the A100. Left, summed kernel durations for 32 dense MAD jobs per trace. Overlapping kernels contribute separately. Right, FlashInfer steady-state GPU time saved by switching the KV cache from BF16 to FP8, calculated from the three-seed means (300 questions per run). Positive values favor FP8; same-driver subsets appear in Appendix Table~\ref{tab:d2-kv}.}
 \label{fig:final-d-a100}
 \end{figure*}
@@ -35,12 +35,12 @@ Bars represent means, error bars sample SD. Preemptions are per run.}
 \begin{figure*}[tp]
 \centering
 \IfFileExists{figures/b3a_energy_vs_tokens.pdf}{%
-  \includegraphics[width=0.33\textwidth]{figures/b3a_energy_vs_tokens.pdf}}{%
+  \includegraphics[width=0.30\textwidth]{figures/b3a_energy_vs_tokens.pdf}}{%
   \framebox[0.48\textwidth]{\parbox[c][3.5cm][c]{0.45\textwidth}{\centering\small
   \placeholder{Fig.~B3(a): energy/question vs.\ tokens/question, nine
-  closed-loop configurations, mean $\pm$ SD.}}}}\hfill
+  closed-loop configurations, mean $\pm$ SD.}}}}\hspace{0.02\textwidth}%
 \IfFileExists{figures/b3b_energy_vs_load.pdf}{%
-  \includegraphics[width=0.66\textwidth]{figures/b3b_energy_vs_load.pdf}}{%
+  \includegraphics[width=0.60\textwidth]{figures/b3b_energy_vs_load.pdf}}{%
   \framebox[0.48\textwidth]{\parbox[c][3.5cm][c]{0.45\textwidth}{\centering\small
   \placeholder{Fig.~B3(b): energy/question vs.\ offered load $\lambda/\mu$ in
   the open loop, static-floor share shaded.}}}}

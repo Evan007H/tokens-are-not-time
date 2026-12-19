@@ -64,7 +64,7 @@ amount of work the server can reuse.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/method_overview.pdf}
+\includegraphics[width=0.92\textwidth]{figures/method_overview.pdf}
 \caption{Three-layer optimization and evaluation pipeline: (a) client-side dependency-aware dispatch (T1) overlaps independent agent calls, (b) canonical prefix ordering (T2) exposes shared KV blocks to vLLM automatic prefix caching, and (c) serving-engine tuning (T3) swaps FlashAttention~2 for FlashInfer and evaluates FP8 KV cache capacity across A100 and L4 GPUs.}
 \label{fig:method-overview}
 \end{figure*}

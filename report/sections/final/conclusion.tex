@@ -1,24 +1,7 @@
 \section{Conclusion}
 \label{sec:final-conclusion}
-A token count can identify the cheaper workflow and still give a poor
-estimate of the savings. Across 16 matched A100 groups, the token baseline and the fitted model
-ranked workflows equally well. On held-out configurations, their mean
-absolute percentage errors were 172\% and 46\%, respectively.
+Token counts can preserve workflow order under matched settings yet still misestimate serving cost: across held-out A100 configurations, our serving-feature model cut MAPE from 172\% to 46\%.
 
-Concurrent dispatch cut single-question latency for dense debate
-by a factor of about four on both GPUs. In MoA, aggregating four
-proposals instead of six shortened the wait. At 32 jobs, the
-accuracy difference fell within the three-point equivalence margin.
+Concurrent dispatch (T1) cut single-question dense debate latency by about $4\times$ on both GPUs, and aggregating four of six MoA proposals lowered latency and GPU time while staying within the $\pm3$ percentage-point equivalence margin at 32 jobs. With a shared prefix (T2), dense debate recomputed fewer prompt tokens than sparse debate and beat it under tight KV budgets on both the 11\,GiB A100 and the L4. Switching to FP8 KV eliminated MoA preemptions on both GPUs, yet lowered GPU time by 8.2\% on the L4 and raised it by 10.2\% on the capped A100.
 
-With a shared prefix, dense debate required fewer uncached prompt
-tokens than sparse debate. Capping the A100 cache at 11\,GiB
-reproduced the L4 ranking of these workflows. For MoA, FP8 eliminated
-preemptions on both GPUs, yet GPU time fell by 8.2\% on the L4 and
-rose by 10.2\% on the capped A100.
-
-Energy per question followed the GPU time ranking across five A100
-configurations with the default cache budget. Under the 11\,GiB cap,
-dense debate with a shared prefix sustained more arrivals than sparse
-debate at a 60-second deadline. Sparse debate led at 30 seconds.
-The choice therefore depends on the response deadline as well as
-the resources available on the target GPU.
+Under the default cache, energy per question matched the GPU-time ranking. Under the 11\,GiB cap, dense debate with T2 sustained more load at 60~s while sparse debate led at 30~s. Choosing an efficient multi-agent workflow therefore depends on the response deadline and target GPU as well as the call graph.

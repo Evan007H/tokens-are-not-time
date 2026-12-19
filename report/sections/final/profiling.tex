@@ -1,20 +1,7 @@
 \subsection{Hardware and serving configuration}
-We ran the experiments on an NVIDIA A100
-(80\,GB) on our lab server and an NVIDIA L4 (24\,GB) on Google
-Cloud. Each experiment used a single GPU. Both platforms ran
-vLLM 0.32.0 with PyTorch 2.13.0 and the CUDA 13.0 runtime.
+Each run used one GPU: an NVIDIA A100 (80\,GB) on our lab server or an NVIDIA L4 (24\,GB) on Google Cloud, both running vLLM 0.32.0, PyTorch 2.13.0, and CUDA 13.0 with a 32,768-token context limit. We compared FlashAttention 2 (FA2) and FlashInfer with BF16 KV caches, plus an FP8 KV cache under FlashInfer.
 
-The model, Qwen3-4B-Instruct-2507, used BF16 weights with a
-maximum context length of 32,768 tokens. We evaluated two
-attention backends, FlashAttention 2 (FA2) and FlashInfer,
-both with BF16 KV caches. With FlashInfer, we also tested an FP8 KV cache.
-
-By default, vLLM could use up to 90\% of GPU memory. Within that budget, it allocated the remaining memory to the KV cache
-after accounting for model weights and runtime overhead.
-To approximate the KV cache capacity of the L4, we additionally
-limited the A100's KV cache to 11\,GiB. This allowed us to
-examine the effect of cache capacity without changing the
-underlying hardware.
+By default, vLLM could use up to 90\% of GPU memory, allocating the remainder after weights and runtime overhead to the KV cache. To match the L4's cache capacity on the A100 without changing hardware, we also tested an 11\,GiB KV cap.
 
 \subsection{Load generation and metrics}\label{sec:final-load}
 
@@ -28,7 +15,7 @@ We paired questions and seeds across configurations, tested paired correctness w
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/tokens_vs_gpu_time.pdf}
+  \includegraphics[width=0.92\textwidth]{figures/tokens_vs_gpu_time.pdf}
   \caption{Token count and full-run GPU seconds per question on one
   A100-SXM4-80GB, with BF16 KV and six agents over three rounds on GSM8K.
   Circles use T1; the diamond uses T1+T2. Markers show means and error bars
