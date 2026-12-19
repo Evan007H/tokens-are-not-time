@@ -35,7 +35,8 @@ on the L4 test whether the A100 rankings carry over.
 
 We compare token counts with measured GPU time, both for ranking
 workflows and for estimating cost per question. Under load, we also
-measure throughput, energy, accuracy, and deadline attainment.
+measure throughput, energy, accuracy, and deadline attainment
+(Fig.~\ref{fig:method-overview}).
 
 \section{Literature Review}
 Sparse debate and communication pruning limit how much information
@@ -60,3 +61,10 @@ sometimes took longer to finish after compression reduced their
 token counts. In multi-agent debate, even the choice of which
 replies to share can change both the length of a prompt and the
 amount of work the server can reuse.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/method_overview.pdf}
+\caption{Three-layer optimization and evaluation pipeline: (a) client-side dependency-aware dispatch (T1) overlaps independent agent calls, (b) canonical prefix ordering (T2) exposes shared KV blocks to vLLM automatic prefix caching, and (c) serving-engine tuning (T3) swaps FlashAttention~2 for FlashInfer and evaluates FP8 KV cache capacity across A100 and L4 GPUs.}
+\label{fig:method-overview}
+\end{figure*}

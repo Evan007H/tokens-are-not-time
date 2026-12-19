@@ -23,7 +23,7 @@ Bars represent means, error bars sample SD. Preemptions are per run.}
 \centering
 \includegraphics[width=.49\textwidth]{figures/d1_kernels.pdf}\hfill
 \includegraphics[width=.49\textwidth]{figures/d2_fp8_savings.pdf}
-\caption{T3 on the A100. Left, summed kernel durations for 32 dense MAD jobs per trace. Overlapping kernels contribute separately. Right, FlashInfer steady-state GPU time saved by switching the KV cache from BF16 to FP8, calculated from the three-seed means (300 questions per run). Positive values favor FP8. Fourteen of 30 pairs span driver versions. Table~\ref{tab:d2-kv} also reports same-driver comparisons.}
+\caption{T3 on the A100. Left, summed kernel durations for 32 dense MAD jobs per trace. Overlapping kernels contribute separately. Right, FlashInfer steady-state GPU time saved by switching the KV cache from BF16 to FP8, calculated from the three-seed means (300 questions per run). Positive values favor FP8; same-driver subsets appear in Table~\ref{tab:d2-kv}.}
 \label{fig:final-d-a100}
 \end{figure*}
 \input{sections/final/parts/c_layout_results}

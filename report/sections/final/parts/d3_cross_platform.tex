@@ -1,4 +1,4 @@
 \paragraph{Matching cache capacity}
-The A100 with an 11\,GiB cap held 80,096 BF16 tokens, close to the L4's 79,424. With FlashInfer and 32 jobs, sparse debate led dense T2 on the default A100 (1.42 vs.\ 1.51 steady-state GPU-seconds per question). Dense T2 led under the cap (1.94 vs.\ 2.28) and on the L4 (6.94 vs.\ 10.18). Figure~\ref{fig:final-d-platforms} compares rankings within each setting because runs used 300 questions on the A100 and 150 on the L4.
+The A100 with an 11\,GiB cap held 80,096 BF16 tokens, close to the L4's 79,424. With FlashInfer and 32 jobs, sparse debate led dense T2 on the default A100 (1.42 vs.\ 1.51 steady-state GPU-seconds per question). Dense T2 led under the cap (1.94 vs.\ 2.28) and on the L4 (6.94 vs.\ 10.18). Figure~\ref{fig:final-d-platforms} summarizes the rankings across all three settings.
 \paragraph{Single-job latency}
 On 20 matched GSM8K questions per seed with FA2, BF16 and prefix caching, T1 cut mean dense MAD latency from 160.1 to 38.2 seconds on the L4 and from 34.4 to 8.4 on the A100. SC fell from 60.8 to 12.7 seconds and from 13.4 to 2.8, respectively.
